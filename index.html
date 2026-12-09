@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="pageTitle">Tharanga Studio | Creative Printing & Framing</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Montserrat:wght@400;700&family=Playfair+Display:wght@600;700&family=Roboto:wght@400;500;700&family=Oswald:wght@500;700&family=Noto+Sans+Sinhala:wght@400;600;700&family=Abhaya+Libre:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="logo"><span id="logoMain">THARANGA</span> <span id="logoAccent" class="accent-span">STUDIO</span></div>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#home" id="navHome">Home</a></li>
+            <li><a href="#services" id="navServices">Services</a></li>
+            <li><a href="#gallery" id="navGallery">Gallery</a></li>
+            <li><a href="#payment" id="navPayment">Payment</a></li>
+            <li><a href="#contact" id="navContact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <header id="home" class="hero">
+        <div class="hero-content">
+            <h1 id="heroTitle">කලාත්මක උසස් නිමාවකින් යුත් කල්පවතින ඡායාරූප සඳහා</h1>
+            <p id="heroSubtitle">UV DT Print • Sublimation Print • Photo Frames • Light Frames</p>
+            <div class="hero-btns">
+                <a href="#services" id="heroPrimaryBtn" class="btn primary-btn">අපගේ සේවාවන්</a>
+                <a href="https://wa.me/94705537057" id="heroWhatsappBtn" target="_blank" class="btn secondary-btn"><i class="fab fa-whatsapp"></i> WhatsApp Order</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Services Section -->
+    <section id="services" class="section">
+        <h2 class="section-title"><span id="servicesTitleMain">අපගේ</span> <span id="servicesTitleAccent" class="accent-span">සේවාවන්</span></h2>
+
+        <!-- Category Tabs -->
+        <div class="category-tabs">
+            <button type="button" class="cat-tab active" data-cat="all" onclick="filterServiceTab('all', this)">
+                <i class="fas fa-th-large"></i> <span id="tabLabel-all">සියල්ල (All)</span>
+            </button>
+            <button type="button" class="cat-tab" data-cat="uvdt" onclick="filterServiceTab('uvdt', this)">
+                <i class="fas fa-print"></i> <span id="tabLabel-uvdt">UV DT Print</span>
+            </button>
+            <button type="button" class="cat-tab" data-cat="sublimation" onclick="filterServiceTab('sublimation', this)">
+                <i class="fas fa-fire"></i> <span id="tabLabel-sublimation">Sublimation Print</span>
+            </button>
+            <button type="button" class="cat-tab" data-cat="photoframe" onclick="filterServiceTab('photoframe', this)">
+                <i class="fas fa-image"></i> <span id="tabLabel-photoframe">Photo Frames</span>
+            </button>
+            <button type="button" class="cat-tab" data-cat="lightframe" onclick="filterServiceTab('lightframe', this)">
+                <i class="fas fa-lightbulb"></i> <span id="tabLabel-lightframe">Light Frames</span>
+            </button>
+        </div>
+
+        <!-- Category 1: UV DT Print -->
+        <div id="group-uvdt" class="service-group" data-group="uvdt">
+            <h3 class="group-heading"><i class="fas fa-print"></i> <span id="catHeading-uvdt">UV DT Print</span></h3>
+            <div id="uvdtGrid" class="services-grid"></div>
+        </div>
+
+        <!-- Category 2: Sublimation Print -->
+        <div id="group-sublimation" class="service-group" data-group="sublimation">
+            <h3 class="group-heading"><i class="fas fa-fire"></i> <span id="catHeading-sublimation">Sublimation Print</span></h3>
+            <div id="sublimationGrid" class="services-grid"></div>
+        </div>
+
+        <!-- Category 3: Photo Frames -->
+        <div id="group-photoframe" class="service-group" data-group="photoframe">
+            <h3 class="group-heading"><i class="fas fa-image"></i> <span id="catHeading-photoframe">Photo Frames</span></h3>
+            <div id="photoframeGrid" class="services-grid"></div>
+        </div>
+
+        <!-- Category 4: Light Frames -->
+        <div id="group-lightframe" class="service-group" data-group="lightframe">
+            <h3 class="group-heading"><i class="fas fa-lightbulb"></i> <span id="catHeading-lightframe">Light Frames</span></h3>
+            <div id="lightframeGrid" class="services-grid"></div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section id="gallery" class="section dark-bg">
+        <h2 class="section-title"><span id="galleryTitleMain">අපගේ</span> <span id="galleryTitleAccent" class="accent-span">නිර්මාණ (Gallery)</span></h2>
+        <div id="galleryContainer" class="gallery-grid"></div>
+    </section>
+
+    <!-- Payment Details Section -->
+    <section id="payment" class="section">
+        <h2 class="section-title"><span id="paymentTitleMain">ගෙවීම්</span> <span id="paymentTitleAccent" class="accent-span">විස්තර (Payment Details)</span></h2>
+        <div id="paymentContainer" class="payment-box"></div>
+    </section>
+
+    <!-- Contact & Footer Section -->
+    <footer id="contact" class="footer">
+        <h2><span id="footerLogoMain">THARANGA</span> <span id="footerLogoAccent" class="accent-span">STUDIO</span></h2>
+        <p id="footerTagline">ඔබේ ඕනෑම ඇණවුමක් සඳහා අපව සම්බන්ධ කරගන්න</p>
+        <div class="contact-info">
+            <a href="tel:0705537057" id="footerPhoneLink" class="contact-item"><i class="fas fa-phone-alt"></i> <span id="footerPhoneText">070 553 7057</span></a>
+            <a href="https://wa.me/94705537057" id="footerWhatsappLink" target="_blank" class="contact-item whatsapp"><i class="fab fa-whatsapp"></i> <span id="footerWhatsappText">WhatsApp: 070 553 7057</span></a>
+        </div>
+        <p class="copyright" id="footerCopyright">&copy; 2026 Tharanga Studio. All Rights Reserved.</p>
+        <p class="developer-credit" id="developerCredit">Developed by Savindu lakshan</p>
+    </footer>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>
