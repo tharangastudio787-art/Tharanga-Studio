@@ -1,191 +1,234 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+const STORAGE_KEY = "tharanga_studio_site_config_v1";
 
-const STORAGE_KEY = "tharangaStudioData";
-
-// ඔයාගේ Firebase Config එක (ඇත්නම් මෙතන දාන්න)
-const firebaseConfig = {
-    apiKey: "",
-    authDomain: "",
-    projectId: "",
-    storageBucket: "",
-    messagingSenderId: "",
-    appId: ""
-};
-
-const DEFAULT_DATA = {
-    brandMain: "THARANGA",
-    brandAccent: "STUDIO",
-    pageTitle: "Tharanga Studio | Creative Printing & Framing",
-    heroTitle: "කලාත්මක උසස් නිමාවකින් යුත් කල්පවතින ඡායාරූප සඳහා",
-    heroSubtitle: "UV DT Print • Sublimation Print • Photo Frames • Light Frames",
-    primaryBtnText: "අපගේ සේවාවන්",
-    whatsappNumber: "94705537057",
-    phoneDisplay: "070 553 7057",
-    phoneRaw: "0705537057",
-    footerTagline: "ඔබේ ඕනෑම ඇණවුමක් සඳහා අපව සම්බන්ධ කරගන්න",
-    copyright: "© 2026 Tharanga Studio. All Rights Reserved.",
+const DEFAULT_CONFIG = {
+  site: {
+    brandName: "Tharanga Studio",
+    tagline: "Professional Photography & Creative Studio",
+    heroBadge: "Studio Showcase",
+    heroTitle: "Capture Every Moment With Timeless Quality",
+    heroSubtitle:
+      "Portraits, studio sessions, events, and creative visuals crafted with care.",
+    heroCtaText: "Explore Work",
+    heroCtaSecondary: "Contact Us",
+    heroImage:
+      "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1600&q=80",
+    overlayOpacity: 0.68,
+    aboutTitle: "About Tharanga Studio",
+    aboutText:
+      "We deliver clean, expressive photography and studio creative work tailored to every client.",
+    phone: "",
+    whatsapp: "",
+    email: "",
+    location: "Sri Lanka",
+    footerText: "© 2026 Tharanga Studio. All rights reserved.",
     developerCredit: "Developed by Savindu lakshan",
-    services: {
-        uvdt: [],
-        sublimation: [],
-        photoframe: [],
-        lightframe: []
+    sections: {
+      hero: true,
+      gallery: true,
+      about: true,
+      contact: true,
+      footer: true
+    }
+  },
+  theme: {
+    bg: "#0b0f17",
+    surface: "#131a26",
+    text: "#f3f6fb",
+    muted: "#9aa6bc",
+    primary: "#3b82f6",
+    accent: "#f59e0b",
+    buttonBg: "#2563eb",
+    buttonText: "#ffffff",
+    footerBg: "#070a10"
+  },
+  admin: {
+    username: "tharanga",
+    passwordHash: null, // hashed on first use if default "2026" is used
+    plainFallback: "2026",
+    panelTitle: "Tharanga Studio — Master Control Panel",
+    panelSubtitle: "Control colors, hero photo, gallery & introductions, sections, and admin settings",
+    accentColor: "#3b82f6",
+    bgColor: "#0b0f17",
+    cardColor: "#131a26"
+  },
+  photos: [
+    {
+      id: "photo-1",
+      title: "Studio Portrait Session",
+      description: "Clean lighting and natural tones captured in our studio setup.",
+      image:
+        "https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=1000&q=80"
     },
-    gallery: [],
-    payment: {
-        bankName: "",
-        accName: "",
-        accNumber: "",
-        branch: "",
-        note: ""
+    {
+      id: "photo-2",
+      title: "Creative Editorial Frame",
+      description: "Thoughtful composition and color balance for memorable visuals.",
+      image:
+        "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=1000&q=80"
     }
+  ]
 };
 
-function removeBadgeNodes() {
-    document.querySelectorAll(
-        '[class*="netlify"], [id*="netlify"], a[href*="netlify.com"], [data-netlify-badge], .netlify-badge, .powered-by-netlify'
-    ).forEach((el) => {
-        if (el && el.parentNode) el.remove();
-    });
-
-    document.querySelectorAll("*").forEach((el) => {
-        if (el.shadowRoot) {
-            el.shadowRoot
-                .querySelectorAll('[class*="netlify"], [id*="netlify"], a[href*="netlify.com"]')
-                .forEach((node) => node.remove());
-        }
-    });
+async function hashText(str) {
+  const data = new TextEncoder().encode(String(str));
+  const buf = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(buf))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
 }
 
-removeBadgeNodes();
-new MutationObserver(removeBadgeNodes).observe(document.documentElement, { childList: true, subtree: true });
+function deepMerge(target, source) {
+  const out = Array.isArray(target) ? [...target] : { ...target };
+  if (!source || typeof source !== "object") return out;
 
-function setText(id, val) {
+  for (const key of Object.keys(source)) {
+    const val = source[key];
+    if (Array.isArray(val)) {
+      out[key] = val.map((item) =>
+        item && typeof item === "object" ? { ...item } : item
+      );
+    } else if (val && typeof val === "object") {
+      out[key] = deepMerge(target[key] || {}, val);
+    } else if (val !== undefined) {
+      out[key] = val;
+    }
+  }
+  return out;
+}
+
+function loadConfig() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return deepMerge({}, DEFAULT_CONFIG);
+    const parsed = JSON.parse(raw);
+    return deepMerge(DEFAULT_CONFIG, parsed);
+  } catch (err) {
+    console.error("Failed to load config:", err);
+    return deepMerge({}, DEFAULT_CONFIG);
+  }
+}
+
+function saveConfig(cfg) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+  window.dispatchEvent(new CustomEvent("studioConfigUpdated", { detail: cfg }));
+}
+
+function applyThemeToDocument(theme, heroOverlayOpacity = 0.68) {
+  const root = document.documentElement;
+  if (!theme) return;
+  root.style.setProperty("--bg", theme.bg || "#0b0f17");
+  root.style.setProperty("--surface", theme.surface || "#131a26");
+  root.style.setProperty("--text", theme.text || "#f3f6fb");
+  root.style.setProperty("--muted", theme.muted || "#9aa6bc");
+  root.style.setProperty("--primary", theme.primary || "#3b82f6");
+  root.style.setProperty("--accent", theme.accent || "#f59e0b");
+  root.style.setProperty("--button-bg", theme.buttonBg || "#2563eb");
+  root.style.setProperty("--button-text", theme.buttonText || "#ffffff");
+  root.style.setProperty("--footer-bg", theme.footerBg || "#070a10");
+  const alpha = Math.min(0.95, Math.max(0.05, Number(heroOverlayOpacity) || 0.68));
+  root.style.setProperty("--hero-overlay", `rgba(7, 10, 16, ${alpha})`);
+}
+
+function escapeHtml(text) {
+  return String(text ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function renderPublicSite(cfg) {
+  const data = cfg || loadConfig();
+  applyThemeToDocument(data.theme, data.site.overlayOpacity);
+
+  document.title = `${data.site.brandName} — ${data.site.tagline}`;
+
+  const setText = (id, value) => {
     const el = document.getElementById(id);
-    if (el && val !== undefined && val !== null) {
-        el.textContent = val;
+    if (el) el.textContent = value ?? "";
+  };
+
+  setText("brand-name", data.site.brandName);
+  setText("hero-badge", data.site.heroBadge);
+  setText("hero-title", data.site.heroTitle);
+  setText("hero-subtitle", data.site.heroSubtitle);
+  setText("hero-cta-primary", data.site.heroCtaText);
+  setText("hero-cta-secondary", data.site.heroCtaSecondary);
+  setText("about-title", data.site.aboutTitle);
+  setText("about-text", data.site.aboutText);
+  setText("footer-text", data.site.footerText);
+  setText("footer-credit", data.site.developerCredit);
+
+  const heroEl = document.getElementById("hero-section");
+  if (heroEl) {
+    heroEl.style.backgroundImage = data.site.heroImage
+      ? `url("${data.site.heroImage.replaceAll('"', "%22")}")`
+      : "none";
+  }
+
+  // Contact details (only show populated fields)
+  const contactGrid = document.getElementById("contact-grid");
+  if (contactGrid) {
+    const items = [];
+    if (data.site.phone) items.push({ label: "Phone", value: data.site.phone });
+    if (data.site.whatsapp) items.push({ label: "WhatsApp", value: data.site.whatsapp });
+    if (data.site.email) items.push({ label: "Email", value: data.site.email });
+    if (data.site.location) items.push({ label: "Location", value: data.site.location });
+
+    contactGrid.innerHTML = items
+      .map(
+        (it) => `
+      <div class="contact-item">
+        <small>${escapeHtml(it.label)}</small>
+        <strong>${escapeHtml(it.value)}</strong>
+      </div>`
+      )
+      .join("");
+  }
+
+  // Gallery photos + introductions
+  const galleryGrid = document.getElementById("gallery-grid");
+  if (galleryGrid) {
+    const photos = Array.isArray(data.photos) ? data.photos : [];
+    if (!photos.length) {
+      galleryGrid.innerHTML = `<p class="card-desc">No photos added yet.</p>`;
+    } else {
+      galleryGrid.innerHTML = photos
+        .map(
+          (p) => `
+        <article class="card">
+          <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.title || "Photo")}" loading="lazy" />
+          <div class="card-body">
+            <h3 class="card-title">${escapeHtml(p.title || "Untitled")}</h3>
+            <p class="card-desc">${escapeHtml(p.description || "")}</p>
+          </div>
+        </article>`
+        )
+        .join("");
     }
+  }
+
+  // Section visibility controls
+  const secMap = {
+    "hero-section": data.site.sections?.hero !== false,
+    "gallery-section": data.site.sections?.gallery !== false,
+    "about-section": data.site.sections?.about !== false,
+    "contact-section": data.site.sections?.contact !== false,
+    "site-footer": data.site.sections?.footer !== false
+  };
+
+  Object.entries(secMap).forEach(([id, visible]) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle("hidden-section", !visible);
+  });
 }
 
-function renderServiceGrid(containerId, items, waNum) {
-    const grid = document.getElementById(containerId);
-    if (!grid) return;
-    grid.innerHTML = "";
-
-    (items || []).forEach(item => {
-        const card = document.createElement("div");
-        card.className = "card";
-        const msg = encodeURIComponent(`Hello Tharanga Studio, I want to order: ${item.title}`);
-        card.innerHTML = `
-            ${item.img ? `<img src="${item.img}" alt="${item.title}" class="service-img">` : ""}
-            <div class="card-body">
-                <h3>${item.title}</h3>
-                <p>${item.desc || ""}</p>
-                <a href="https://wa.me/${waNum}?text=${msg}" target="_blank" class="order-link">WhatsApp Order</a>
-            </div>
-        `;
-        grid.appendChild(card);
-    });
-}
-
-function renderGallery(items) {
-    const container = document.getElementById("galleryContainer");
-    if (!container) return;
-    container.innerHTML = "";
-
-    (items || []).forEach(media => {
-        const box = document.createElement("div");
-        box.className = "gallery-item";
-        box.innerHTML = media.type === "video"
-            ? `<video src="${media.src}" controls></video><div class="gallery-caption">${media.title || ""}</div>`
-            : `<img src="${media.src}" alt="${media.title || ""}"><div class="gallery-caption">${media.title || ""}</div>`;
-        container.appendChild(box);
-    });
-}
-
-function renderPayment(payment) {
-    const container = document.getElementById("paymentContainer");
-    if (!container || !payment) return;
-    container.innerHTML = `
-        <div class="payment-details">
-            ${payment.bankName ? `<p><strong>Bank:</strong> ${payment.bankName}</p>` : ""}
-            ${payment.accName ? `<p><strong>Account Name:</strong> ${payment.accName}</p>` : ""}
-            ${payment.accNumber ? `<p><strong>Account Number:</strong> ${payment.accNumber}</p>` : ""}
-            ${payment.branch ? `<p><strong>Branch:</strong> ${payment.branch}</p>` : ""}
-            ${payment.note ? `<p class="payment-note">${payment.note}</p>` : ""}
-        </div>
-    `;
-}
-
-function renderWebsite(incoming = {}) {
-    const data = {
-        ...DEFAULT_DATA,
-        ...incoming,
-        services: { ...DEFAULT_DATA.services, ...(incoming.services || {}) },
-        payment: { ...DEFAULT_DATA.payment, ...(incoming.payment || {}) }
-    };
-
-    document.title = data.pageTitle || `${data.brandMain} ${data.brandAccent}`;
-    setText("logoMain", data.brandMain);
-    setText("logoAccent", data.brandAccent);
-    setText("heroTitle", data.heroTitle);
-    setText("heroSubtitle", data.heroSubtitle);
-    setText("heroPrimaryBtn", data.primaryBtnText);
-
-    const waUrl = `https://wa.me/${data.whatsappNumber}`;
-    const heroWa = document.getElementById("heroWhatsappBtn");
-    if (heroWa) heroWa.href = waUrl;
-
-    const footerWa = document.getElementById("footerWhatsappLink");
-    if (footerWa) footerWa.href = waUrl;
-    setText("footerWhatsappText", `WhatsApp: ${data.phoneDisplay}`);
-
-    const phoneLink = document.getElementById("footerPhoneLink");
-    if (phoneLink) phoneLink.href = `tel:${data.phoneRaw}`;
-    setText("footerPhoneText", data.phoneDisplay);
-
-    setText("footerLogoMain", data.brandMain);
-    setText("footerLogoAccent", data.brandAccent);
-    setText("footerTagline", data.footerTagline);
-    setText("footerCopyright", data.copyright);
-    setText("developerCredit", data.developerCredit);
-
-    renderServiceGrid("uvdtGrid", data.services.uvdt, data.whatsappNumber);
-    renderServiceGrid("sublimationGrid", data.services.sublimation, data.whatsappNumber);
-    renderServiceGrid("photoframeGrid", data.services.photoframe, data.whatsappNumber);
-    renderServiceGrid("lightframeGrid", data.services.lightframe, data.whatsappNumber);
-    renderGallery(data.gallery);
-    renderPayment(data.payment);
-}
-
-window.filterServiceTab = function (category, btnEl) {
-    document.querySelectorAll(".cat-tab").forEach(b => b.classList.remove("active"));
-    if (btnEl) btnEl.classList.add("active");
-
-    document.querySelectorAll(".service-group").forEach(group => {
-        group.style.display = (category === "all" || group.dataset.group === category) ? "block" : "none";
-    });
-};
-
-const initialLocal = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-renderWebsite(initialLocal);
-
-window.addEventListener("storage", e => {
-    if (e.key === STORAGE_KEY && e.newValue) {
-        renderWebsite(JSON.parse(e.newValue));
-    }
-});
-
-if (firebaseConfig.apiKey && firebaseConfig.projectId) {
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const docRef = doc(db, "studio", "websiteData");
-    onSnapshot(docRef, snap => {
-        if (snap.exists()) {
-            const cloud = snap.data();
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(cloud));
-            renderWebsite(cloud);
-        }
-    });
-}
+// Auto-render when loaded on index.html
+if (document.getElementById("hero-section") || document.getElementById("gallery-grid")) {
+  document.addEventListener("DOMContentLoaded", () => {
+    renderPublicSite(loadConfig());
+  });
+  window.addEventListener("storage", () => renderPublicSite(loadConfig()));
+  window.addEventListener("studioConfigUpdated", (e) => renderPublicSite(e.detail));
+}           

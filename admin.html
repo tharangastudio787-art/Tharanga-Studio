@@ -1,482 +1,404 @@
 <!DOCTYPE html>
-<html lang="si">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Panel | Tharanga Studio</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Montserrat:wght@400;700&family=Playfair+Display:wght@600;700&family=Roboto:wght@400;500;700&family=Oswald:wght@500;700&family=Noto+Sans+Sinhala:wght@400;600;700&family=Abhaya+Libre:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        * { box-sizing: border-box; font-family: 'Noto Sans Sinhala', 'Segoe UI', sans-serif; }
-        body { margin: 0; background: #0d0d0d; color: #fff; padding: 20px; }
-        .container { max-width: 980px; margin: 0 auto; }
-
-        .login-box { max-width: 380px; margin: 80px auto; background: #1a1a1a; padding: 30px; border-radius: 12px; border-top: 4px solid #e60000; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.6); }
-        .login-box h2 span { color: #e60000; }
-        .login-box input { width: 100%; padding: 12px; margin: 10px 0; border-radius: 6px; border: 1px solid #333; background: #262626; color: #fff; font-size: 1rem; }
-
-        #dashboard { display: none; }
-        .top-bar { display: flex; justify-content: space-between; align-items: center; background: #1a1a1a; padding: 15px 22px; border-radius: 10px; border-left: 5px solid #e60000; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; }
-        .top-bar h2 { margin: 0; font-size: 1.25rem; }
-        .top-bar span { color: #e60000; }
-
-        .sync-bar { display: flex; justify-content: space-between; align-items: center; background: #151515; padding: 10px 18px; border-radius: 8px; border: 1px solid #2b2b2b; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; font-size: 0.9rem; }
-        .sync-status { font-weight: 600; color: #4dff88; }
-        .sync-status.saving { color: #ffd43b; }
-        .sync-status.error { color: #ff6b6b; }
-
-        .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-        .tab-btn { padding: 10px 16px; border: none; border-radius: 6px; background: #242424; color: #fff; cursor: pointer; font-weight: 600; }
-        .tab-btn.active { background: #e60000; }
-
-        .panel-card { display: none; background: #1a1a1a; padding: 25px; border-radius: 10px; border: 1px solid #2c2c2c; }
-        .panel-card.active { display: block; }
-
-        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 15px; }
-        label { display: block; margin-top: 12px; font-size: 0.9rem; color: #ddd; }
-        input[type="text"], input[type="password"], select, textarea { width: 100%; padding: 10px; margin-top: 6px; border-radius: 6px; border: 1px solid #383838; background: #262626; color: #fff; }
-
-        .svc-editor-card { background: #222; border: 1px solid #333; border-left: 4px solid #e60000; border-radius: 8px; padding: 15px; margin-bottom: 14px; }
-        .svc-editor-top { display: flex; gap: 15px; align-items: flex-start; flex-wrap: wrap; }
-        .svc-thumb { width: 95px; height: 75px; object-fit: cover; border-radius: 6px; border: 1px solid #444; }
-        .svc-fields { flex: 1; min-width: 220px; }
-
-        .btn { padding: 10px 18px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; margin-top: 15px; margin-right: 8px; text-decoration: none; display: inline-block; }
-        .btn-sm { padding: 7px 12px; font-size: 0.85rem; margin-top: 8px; }
-        .btn-red { background: #e60000; color: #fff; }
-        .btn-gray { background: #333; color: #fff; }
-        .btn-green { background: #198754; color: #fff; }
-        .btn-del { background: #990000; color: #fff; }
-
-        .media-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 15px; margin-top: 20px; }
-        .media-card { background: #242424; padding: 10px; border-radius: 8px; text-align: center; }
-        .media-card img, .media-card video { width: 100%; height: 110px; object-fit: cover; border-radius: 6px; }
-        .del-btn { width: 100%; background: #b30000; color: #fff; border: none; padding: 7px; border-radius: 5px; margin-top: 8px; cursor: pointer; }
-        .msg { margin-top: 12px; color: #4dff88; font-weight: 600; }
-        .err { color: #ff5555; margin-top: 10px; font-weight: 600; }
-        .dev-footer { text-align: center; color: #999; font-size: 0.85rem; margin-top: 25px; }
-
-        [class*="netlify"],
-        [id*="netlify"],
-        a[href*="netlify.com"],
-        body > div[style*="position: fixed"][style*="bottom"],
-        body > a[style*="position: fixed"][style*="bottom"],
-        [data-netlify-badge],
-        .netlify-badge,
-        .powered-by-netlify {
-            display: none !important;
-            visibility: hidden !important;
-            opacity: 0 !important;
-            pointer-events: none !important;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tharanga Studio — Admin Control Panel</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .admin-wrap {
+      max-width: 1040px;
+      margin: 32px auto 80px;
+      padding: 0 20px;
+    }
+    .login-card {
+      max-width: 400px;
+      margin: 80px auto;
+      background: #131a26;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 28px;
+    }
+    .login-card h1 {
+      font-size: 1.4rem;
+      margin-bottom: 18px;
+    }
+    .admin-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      background: var(--admin-card, #131a26);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 22px;
+    }
+    .admin-top h1 {
+      color: var(--admin-accent, #3b82f6);
+      font-size: 1.5rem;
+    }
+    .panel-box {
+      background: var(--admin-card, #131a26);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 22px;
+    }
+    .panel-box h2 {
+      font-size: 1.15rem;
+      margin-bottom: 16px;
+      color: var(--admin-accent, #3b82f6);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .field label {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(0, 0, 0, 0.28);
+      color: #f8fafc;
+      font-size: 0.95rem;
+    }
+    .color-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .color-row input[type="color"] {
+      width: 44px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    .checks-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+    .checks-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .photo-item {
+      display: grid;
+      grid-template-columns: 110px 1fr auto;
+      gap: 14px;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .thumb {
+      width: 110px;
+      height: 78px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+    .photo-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .photo-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .sticky-bar {
+      position: sticky;
+      bottom: 14px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 14px 20px;
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    .muted-text {
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+    #hero-preview-img {
+      max-height: 160px;
+      border-radius: 10px;
+      margin-top: 8px;
+      display: none;
+    }
+    @media (max-width: 680px) {
+      .photo-item {
+        grid-template-columns: 1fr;
+      }
+      .thumb {
+        width: 100%;
+        height: 160px;
+      }
+    }
+  </style>
 </head>
 <body>
+  <div id="login-screen" class="login-card">
+    <h1>Admin Login</h1>
+    <form id="login-form">
+      <div class="field">
+        <label for="login-user">Username</label>
+        <input id="login-user" type="text" class="input" required autocomplete="username" />
+      </div>
+      <div class="field">
+        <label for="login-pass">Password</label>
+        <input id="login-pass" type="password" class="input" required autocomplete="current-password" />
+      </div>
+      <p id="login-error" style="color: #f87171; font-size: 0.9rem; margin-bottom: 10px;"></p>
+      <button type="submit" class="btn" style="width: 100%;">Login</button>
+    </form>
+  </div>
 
-    <div id="loginBox" class="login-box">
-        <h2>Tharanga <span>Admin</span></h2>
-        <form id="loginForm">
-            <input type="text" id="username" placeholder="Username" autocomplete="off" required>
-            <input type="password" id="password" placeholder="Password" autocomplete="new-password" required>
-            <button type="submit" id="loginBtn" class="btn btn-red" style="width:100%;">Login</button>
-        </form>
-        <p id="loginErr" class="err"></p>
+  <div id="admin-dashboard" class="admin-wrap hidden-section">
+    <div class="admin-top">
+      <div>
+        <h1 id="admin-panel-title">Tharanga Studio — Master Control Panel</h1>
+        <p id="admin-panel-subtitle" class="muted-text"></p>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="index.html" target="_blank" class="btn btn-outline btn-sm">View Website</a>
+        <button type="button" id="logout-btn" class="btn btn-danger btn-sm">Logout</button>
+      </div>
     </div>
 
-    <div id="dashboard" class="container">
-        <div class="top-bar">
-            <h2>THARANGA STUDIO <span>ADMIN PANEL</span></h2>
-            <div>
-                <a href="index.html" target="_blank" class="btn btn-green" style="margin-top:0;"><i class="fas fa-external-link-alt"></i> View Website</a>
-                <button type="button" class="btn btn-red" style="margin-top:0;" onclick="forceSaveNow()"><i class="fas fa-cloud-upload-alt"></i> Save Now</button>
-                <button type="button" class="btn btn-gray" style="margin-top:0;" onclick="logoutAdmin()"><i class="fas fa-sign-out-alt"></i> Logout</button>
-            </div>
+    <!-- 1. All Colors -->
+    <section class="panel-box">
+      <h2>1. Website Colors (සියලුම තැන්වල වර්ණ)</h2>
+      <div class="form-grid">
+        <div class="color-row"><span>Page Background</span><input type="color" id="color-bg" /></div>
+        <div class="color-row"><span>Card / Surface</span><input type="color" id="color-surface" /></div>
+        <div class="color-row"><span>Main Text</span><input type="color" id="color-text" /></div>
+        <div class="color-row"><span>Muted Text</span><input type="color" id="color-muted" /></div>
+        <div class="color-row"><span>Primary Color</span><input type="color" id="color-primary" /></div>
+        <div class="color-row"><span>Accent Color</span><input type="color" id="color-accent" /></div>
+        <div class="color-row"><span>Button Background</span><input type="color" id="color-button-bg" /></div>
+        <div class="color-row"><span>Button Text</span><input type="color" id="color-button-text" /></div>
+        <div class="color-row"><span>Footer Background</span><input type="color" id="color-footer-bg" /></div>
+      </div>
+    </section>
+
+    <!-- 2. Hero / Background Photo & Main Texts -->
+    <section class="panel-box">
+      <h2>2. Background / Hero Photo & Website Content</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="site-brand-name">Brand / Studio Name</label>
+          <input type="text" id="site-brand-name" class="input" />
         </div>
-
-        <div class="sync-bar">
-            <div>
-                <label style="display:inline-flex; align-items:center; gap:8px; margin:0; cursor:pointer;">
-                    <input type="checkbox" id="autoSaveToggle" checked onchange="onAutoSaveToggleChange()">
-                    <span><b>Auto Save</b> (වෙනස් කරන සැණින් Automatically Save වේ)</span>
-                </label>
-            </div>
-            <div id="syncStatus" class="sync-status">Ready</div>
+        <div class="field">
+          <label for="site-tagline">Tagline</label>
+          <input type="text" id="site-tagline" class="input" />
         </div>
-
-        <div class="tabs">
-            <button type="button" class="tab-btn active" onclick="switchTab('siteTextsBox', this)"><i class="fas fa-edit"></i> Website Texts & Contact</button>
-            <button type="button" class="tab-btn" onclick="switchTab('servicesBox', this)"><i class="fas fa-boxes"></i> Services</button>
-            <button type="button" class="tab-btn" onclick="switchTab('mediaBox', this)"><i class="fas fa-photo-video"></i> Gallery</button>
-            <button type="button" class="tab-btn" onclick="switchTab('paymentBox', this)"><i class="fas fa-credit-card"></i> Payment Details</button>
+        <div class="field">
+          <label for="hero-badge-input">Hero Badge</label>
+          <input type="text" id="hero-badge-input" class="input" />
         </div>
-
-        <!-- Tab 1 -->
-        <div id="siteTextsBox" class="panel-card active">
-            <h3>Website Texts & Contact</h3>
-            <div class="grid-2">
-                <div><label>Browser Tab Title</label><input type="text" id="pageTitleInput" class="auto-watch"></div>
-                <div><label>WhatsApp Number</label><input type="text" id="whatsappNumberInput" class="auto-watch"></div>
-                <div><label>Navbar Logo Main Text</label><input type="text" id="logoMainInput" class="auto-watch"></div>
-                <div><label>Navbar Logo Accent Text</label><input type="text" id="logoAccentInput" class="auto-watch"></div>
-            </div>
-
-            <label>Hero Main Heading</label>
-            <input type="text" id="heroTitleInput" class="auto-watch">
-            <label>Hero Subtitle</label>
-            <input type="text" id="heroSubtitleInput" class="auto-watch">
-
-            <div class="grid-2">
-                <div><label>Hero Primary Button Text</label><input type="text" id="heroPrimaryBtnInput" class="auto-watch"></div>
-                <div><label>Phone Display</label><input type="text" id="footerPhoneTextInput" class="auto-watch"></div>
-                <div><label>Phone Raw (tel:)</label><input type="text" id="phoneRawInput" class="auto-watch"></div>
-                <div><label>Copyright Line</label><input type="text" id="footerCopyrightInput" class="auto-watch"></div>
-            </div>
-
-            <label>Footer Tagline</label>
-            <input type="text" id="footerTaglineInput" class="auto-watch">
-            <p id="siteTextsMsg" class="msg"></p>
+        <div class="field">
+          <label for="hero-overlay-input">Hero Dark Overlay (0.1 – 0.9)</label>
+          <input type="number" id="hero-overlay-input" class="input" step="0.05" min="0.05" max="0.95" />
         </div>
+      </div>
 
-        <!-- Tab 2 -->
-        <div id="servicesBox" class="panel-card">
-            <h3>Services</h3>
-            <h4 style="color:#ff4d4d; margin-top:15px;">UV DT Print</h4>
-            <div id="adminUvdtList"></div>
-            <button type="button" class="btn btn-sm btn-green" onclick="addServiceItem('uvdt')"><i class="fas fa-plus"></i> Add UV DT Item</button>
+      <div class="field">
+        <label for="hero-title-input">Hero Main Heading</label>
+        <input type="text" id="hero-title-input" class="input" />
+      </div>
 
-            <h4 style="color:#ff4d4d; margin-top:20px;">Sublimation Print</h4>
-            <div id="adminSublimationList"></div>
-            <button type="button" class="btn btn-sm btn-green" onclick="addServiceItem('sublimation')"><i class="fas fa-plus"></i> Add Sublimation Item</button>
+      <div class="field">
+        <label for="hero-subtitle-input">Hero Subtitle</label>
+        <textarea id="hero-subtitle-input" rows="2" class="input"></textarea>
+      </div>
 
-            <h4 style="color:#ff4d4d; margin-top:20px;">Photo Frames</h4>
-            <div id="adminPhotoframeList"></div>
-            <button type="button" class="btn btn-sm btn-green" onclick="addServiceItem('photoframe')"><i class="fas fa-plus"></i> Add Photo Frame</button>
-
-            <h4 style="color:#ff4d4d; margin-top:20px;">Light Frames</h4>
-            <div id="adminLightframeList"></div>
-            <button type="button" class="btn btn-sm btn-green" onclick="addServiceItem('lightframe')"><i class="fas fa-plus"></i> Add Light Frame</button>
-
-            <p id="servicesMsg" class="msg"></p>
+      <div class="form-grid">
+        <div class="field">
+          <label for="hero-cta-primary-input">Primary Button Text</label>
+          <input type="text" id="hero-cta-primary-input" class="input" />
         </div>
-
-        <!-- Tab 3 -->
-        <div id="mediaBox" class="panel-card">
-            <h3>Gallery Photos / Videos</h3>
-            <label>Title / Caption</label>
-            <input type="text" id="mediaTitle" placeholder="Title / Caption">
-            <label>Choose Image or Video</label>
-            <input type="file" id="mediaFile" accept="image/*,video/mp4,video/webm" style="margin-top:8px;">
-            <br>
-            <button type="button" class="btn btn-red" onclick="uploadMedia()"><i class="fas fa-upload"></i> Upload</button>
-            <p id="mediaMsg" class="msg"></p>
-            <div id="mediaList" class="media-list"></div>
+        <div class="field">
+          <label for="hero-cta-secondary-input">Secondary Button Text</label>
+          <input type="text" id="hero-cta-secondary-input" class="input" />
         </div>
+      </div>
 
-        <!-- Tab 4 -->
-        <div id="paymentBox" class="panel-card">
-            <h3>Payment Details</h3>
-            <div class="grid-2">
-                <div><label>Bank Name</label><input type="text" id="bankName" class="auto-watch"></div>
-                <div><label>Account Holder Name</label><input type="text" id="accName" class="auto-watch"></div>
-                <div><label>Account Number</label><input type="text" id="accNumber" class="auto-watch"></div>
-                <div><label>Branch</label><input type="text" id="bankBranch" class="auto-watch"></div>
-            </div>
-            <label>Payment Note</label>
-            <textarea id="paymentNote" class="auto-watch" rows="3"></textarea>
-            <p id="paymentMsg" class="msg"></p>
+      <div class="form-grid">
+        <div class="field">
+          <label for="hero-file-input">Upload Hero / Background Photo</label>
+          <input type="file" id="hero-file-input" accept="image/*" class="input" />
         </div>
+        <div class="field">
+          <label for="hero-image-url">Or Hero Photo URL</label>
+          <input type="text" id="hero-image-url" class="input" />
+        </div>
+      </div>
+      <img id="hero-preview-img" alt="Hero preview" />
+    </section>
 
-        <p class="dev-footer">Developed by Savindu lakshan</p>
+    <!-- 3. Photo Upload + Introduction -->
+    <section class="panel-box">
+      <h2>3. Photo Upload & හඳුන්වාදීම (Gallery + Descriptions)</h2>
+      <form id="add-photo-form" style="margin-bottom: 20px;">
+        <div class="form-grid">
+          <div class="field">
+            <label for="new-photo-file">Upload Photo</label>
+            <input type="file" id="new-photo-file" accept="image/*" class="input" />
+          </div>
+          <div class="field">
+            <label for="new-photo-url">Or Image URL</label>
+            <input type="text" id="new-photo-url" class="input" placeholder="https://..." />
+          </div>
+          <div class="field">
+            <label for="new-photo-title">Photo Title / Heading</label>
+            <input type="text" id="new-photo-title" class="input" placeholder="e.g. Wedding Shoot" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="new-photo-desc">හඳුන්වාදීම / Description</label>
+          <textarea id="new-photo-desc" rows="2" class="input" placeholder="Write introduction or details about this photo..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-accent">+ Add Photo & Introduction</button>
+      </form>
+
+      <div id="photo-manager-list"></div>
+    </section>
+
+    <!-- 4. Sections, About, Contact & Footer -->
+    <section class="panel-box">
+      <h2>4. Sections Visibility, About, Contact & Footer</h2>
+      <div class="checks-row" style="margin-bottom: 18px;">
+        <label><input type="checkbox" id="sec-hero" /> Hero</label>
+        <label><input type="checkbox" id="sec-gallery" /> Gallery</label>
+        <label><input type="checkbox" id="sec-about" /> About</label>
+        <label><input type="checkbox" id="sec-contact" /> Contact</label>
+        <label><input type="checkbox" id="sec-footer" /> Footer</label>
+      </div>
+
+      <div class="field">
+        <label for="about-title-input">About Heading</label>
+        <input type="text" id="about-title-input" class="input" />
+      </div>
+      <div class="field">
+        <label for="about-text-input">About Content</label>
+        <textarea id="about-text-input" rows="3" class="input"></textarea>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="contact-phone-input">Phone</label>
+          <input type="text" id="contact-phone-input" class="input" />
+        </div>
+        <div class="field">
+          <label for="contact-whatsapp-input">WhatsApp</label>
+          <input type="text" id="contact-whatsapp-input" class="input" />
+        </div>
+        <div class="field">
+          <label for="contact-email-input">Email</label>
+          <input type="text" id="contact-email-input" class="input" />
+        </div>
+        <div class="field">
+          <label for="contact-location-input">Location</label>
+          <input type="text" id="contact-location-input" class="input" />
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="footer-text-input">Footer Copyright Text</label>
+          <input type="text" id="footer-text-input" class="input" />
+        </div>
+        <div class="field">
+          <label for="footer-credit-input">Developer Credit</label>
+          <input type="text" id="footer-credit-input" class="input" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Admin Panel Customization & Security -->
+    <section class="panel-box">
+      <h2>5. Admin Panel Customization & Login Settings</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="admin-panel-title-input">Admin Panel Title</label>
+          <input type="text" id="admin-panel-title-input" class="input" />
+        </div>
+        <div class="field">
+          <label for="admin-panel-subtitle-input">Admin Panel Subtitle</label>
+          <input type="text" id="admin-panel-subtitle-input" class="input" />
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="color-row"><span>Admin Accent</span><input type="color" id="admin-accent-color" /></div>
+        <div class="color-row"><span>Admin Background</span><input type="color" id="admin-bg-color" /></div>
+        <div class="color-row"><span>Admin Card</span><input type="color" id="admin-card-color" /></div>
+      </div>
+
+      <div class="form-grid" style="margin-top: 14px;">
+        <div class="field">
+          <label for="admin-username-input">Admin Username</label>
+          <input type="text" id="admin-username-input" class="input" />
+        </div>
+        <div class="field">
+          <label for="admin-new-password">New Password (leave blank to keep current)</label>
+          <input type="password" id="admin-new-password" class="input" placeholder="Enter new password" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Backup & Restore -->
+    <section class="panel-box">
+      <h2>6. Backup & Restore (JSON)</h2>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+        <button type="button" id="export-json-btn" class="btn btn-outline">Export Config JSON</button>
+        <label class="btn btn-outline" style="cursor: pointer;">
+          Import Config JSON
+          <input type="file" id="import-json-file" accept="application/json" style="display: none;" />
+        </label>
+        <button type="button" id="reset-defaults-btn" class="btn btn-danger btn-sm">Reset Defaults</button>
+      </div>
+    </section>
+
+    <div class="sticky-bar">
+      <span id="admin-notice" style="font-weight: 600;"></span>
+      <button type="button" id="save-all-btn" class="btn">Save All Changes</button>
     </div>
+  </div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        function removeBadgeNodes() {
-            document.querySelectorAll(
-                '[class*="netlify"], [id*="netlify"], a[href*="netlify.com"], [data-netlify-badge], .netlify-badge, .powered-by-netlify'
-            ).forEach((el) => {
-                if (el && el.parentNode) el.remove();
-            });
-
-            document.querySelectorAll("*").forEach((el) => {
-                if (el.shadowRoot) {
-                    el.shadowRoot
-                        .querySelectorAll('[class*="netlify"], [id*="netlify"], a[href*="netlify.com"]')
-                        .forEach((node) => node.remove());
-                }
-            });
-        }
-
-        removeBadgeNodes();
-        new MutationObserver(removeBadgeNodes).observe(document.documentElement, { childList: true, subtree: true });
-
-        const ADMIN_USER = "tharanga";
-        const ADMIN_PASS = "2026";
-        const STORAGE_KEY = "tharangaStudioData";
-
-        // ඔයාගේ Firebase Config එක (ඇත්නම් මෙතන දාන්න)
-        const firebaseConfig = {
-            apiKey: "",
-            authDomain: "",
-            projectId: "",
-            storageBucket: "",
-            messagingSenderId: "",
-            appId: ""
-        };
-
-        let db = null;
-        let docRef = null;
-        if (firebaseConfig.apiKey && firebaseConfig.projectId) {
-            const app = initializeApp(firebaseConfig);
-            db = getFirestore(app);
-            docRef = doc(db, "studio", "websiteData");
-        }
-
-        let state = {
-            brandMain: "THARANGA",
-            brandAccent: "STUDIO",
-            pageTitle: "Tharanga Studio | Creative Printing & Framing",
-            heroTitle: "කලාත්මක උසස් නිමාවකින් යුත් කල්පවතින ඡායාරූප සඳහා",
-            heroSubtitle: "UV DT Print • Sublimation Print • Photo Frames • Light Frames",
-            primaryBtnText: "අපගේ සේවාවන්",
-            whatsappNumber: "94705537057",
-            phoneDisplay: "070 553 7057",
-            phoneRaw: "0705537057",
-            footerTagline: "ඔබේ ඕනෑම ඇණවුමක් සඳහා අපව සම්බන්ධ කරගන්න",
-            copyright: "© 2026 Tharanga Studio. All Rights Reserved.",
-            developerCredit: "Developed by Savindu lakshan",
-            services: {
-                uvdt: [{ title: "Bottle Print", desc: "UV DT Bottle Printing", img: "" }],
-                sublimation: [{ title: "Mug Print", desc: "Sublimation Mug Printing", img: "" }],
-                photoframe: [{ title: "Classic Wooden Frame", desc: "Wooden Photo Frame", img: "" }],
-                lightframe: [{ title: "Magic Mirror Light Frame", desc: "LED Magic Mirror Frame", img: "" }]
-            },
-            gallery: [],
-            payment: { bankName: "", accName: "", accNumber: "", branch: "", note: "" }
-        };
-
-        document.getElementById("loginForm").addEventListener("submit", function (e) {
-            e.preventDefault();
-            const u = document.getElementById("username").value.trim();
-            const p = document.getElementById("password").value;
-            const err = document.getElementById("loginErr");
-
-            if (u === ADMIN_USER && p === ADMIN_PASS) {
-                err.textContent = "";
-                document.getElementById("loginBox").style.display = "none";
-                document.getElementById("dashboard").style.display = "block";
-                loadInitialState();
-            } else {
-                err.textContent = "Username හෝ Password වැරදියි.";
-            }
-        });
-
-        window.logoutAdmin = function () {
-            document.getElementById("dashboard").style.display = "none";
-            document.getElementById("loginBox").style.display = "block";
-            document.getElementById("username").value = "";
-            document.getElementById("password").value = "";
-        };
-
-        window.switchTab = function (tabId, btn) {
-            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-            document.querySelectorAll(".panel-card").forEach(c => c.classList.remove("active"));
-            if (btn) btn.classList.add("active");
-            document.getElementById(tabId).classList.add("active");
-        };
-
-        function populateInputs() {
-            document.getElementById("pageTitleInput").value = state.pageTitle || "";
-            document.getElementById("whatsappNumberInput").value = state.whatsappNumber || "";
-            document.getElementById("logoMainInput").value = state.brandMain || "";
-            document.getElementById("logoAccentInput").value = state.brandAccent || "";
-            document.getElementById("heroTitleInput").value = state.heroTitle || "";
-            document.getElementById("heroSubtitleInput").value = state.heroSubtitle || "";
-            document.getElementById("heroPrimaryBtnInput").value = state.primaryBtnText || "";
-            document.getElementById("footerPhoneTextInput").value = state.phoneDisplay || "";
-            document.getElementById("phoneRawInput").value = state.phoneRaw || "";
-            document.getElementById("footerCopyrightInput").value = state.copyright || "";
-            document.getElementById("footerTaglineInput").value = state.footerTagline || "";
-
-            document.getElementById("bankName").value = state.payment?.bankName || "";
-            document.getElementById("accName").value = state.payment?.accName || "";
-            document.getElementById("accNumber").value = state.payment?.accNumber || "";
-            document.getElementById("bankBranch").value = state.payment?.branch || "";
-            document.getElementById("paymentNote").value = state.payment?.note || "";
-
-            renderServiceEditors();
-            renderGalleryEditor();
-        }
-
-        function collectInputs() {
-            state.pageTitle = document.getElementById("pageTitleInput").value.trim();
-            state.whatsappNumber = document.getElementById("whatsappNumberInput").value.trim();
-            state.brandMain = document.getElementById("logoMainInput").value.trim() || "THARANGA";
-            state.brandAccent = document.getElementById("logoAccentInput").value.trim() || "STUDIO";
-            state.heroTitle = document.getElementById("heroTitleInput").value.trim();
-            state.heroSubtitle = document.getElementById("heroSubtitleInput").value.trim();
-            state.primaryBtnText = document.getElementById("heroPrimaryBtnInput").value.trim();
-            state.phoneDisplay = document.getElementById("footerPhoneTextInput").value.trim();
-            state.phoneRaw = document.getElementById("phoneRawInput").value.trim();
-            state.copyright = document.getElementById("footerCopyrightInput").value.trim();
-            state.footerTagline = document.getElementById("footerTaglineInput").value.trim();
-            state.developerCredit = "Developed by Savindu lakshan";
-
-            state.payment = {
-                bankName: document.getElementById("bankName").value.trim(),
-                accName: document.getElementById("accName").value.trim(),
-                accNumber: document.getElementById("accNumber").value.trim(),
-                branch: document.getElementById("bankBranch").value.trim(),
-                note: document.getElementById("paymentNote").value.trim()
-            };
-        }
-
-        function renderServiceEditors() {
-            const cats = [
-                { key: "uvdt", el: "adminUvdtList" },
-                { key: "sublimation", el: "adminSublimationList" },
-                { key: "photoframe", el: "adminPhotoframeList" },
-                { key: "lightframe", el: "adminLightframeList" }
-            ];
-
-            cats.forEach(({ key, el }) => {
-                const wrap = document.getElementById(el);
-                wrap.innerHTML = "";
-                (state.services[key] || []).forEach((item, idx) => {
-                    const card = document.createElement("div");
-                    card.className = "svc-editor-card";
-                    card.innerHTML = `
-                        <div class="svc-editor-top">
-                            ${item.img ? `<img src="${item.img}" class="svc-thumb">` : ""}
-                            <div class="svc-fields">
-                                <input type="text" value="${item.title || ""}" placeholder="Title" oninput="updateSvc('${key}', ${idx}, 'title', this.value)">
-                                <input type="text" value="${item.desc || ""}" placeholder="Description" oninput="updateSvc('${key}', ${idx}, 'desc', this.value)">
-                                <input type="text" value="${item.img || ""}" placeholder="Image URL" oninput="updateSvc('${key}', ${idx}, 'img', this.value)">
-                                <button type="button" class="btn btn-sm btn-del" onclick="deleteSvc('${key}', ${idx})">Delete</button>
-                            </div>
-                        </div>
-                    `;
-                    wrap.appendChild(card);
-                });
-            });
-        }
-
-        window.updateSvc = function (key, idx, field, val) {
-            state.services[key][idx][field] = val;
-            scheduleSave();
-        };
-
-        window.deleteSvc = function (key, idx) {
-            state.services[key].splice(idx, 1);
-            renderServiceEditors();
-            scheduleSave();
-        };
-
-        window.addServiceItem = function (key) {
-            state.services[key].push({ title: "New Item", desc: "", img: "" });
-            renderServiceEditors();
-            scheduleSave();
-        };
-
-        window.uploadMedia = function () {
-            const title = document.getElementById("mediaTitle").value.trim();
-            const file = document.getElementById("mediaFile").files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                const isVideo = file.type.startsWith("video/");
-                state.gallery.push({
-                    title: title || file.name,
-                    type: isVideo ? "video" : "image",
-                    src: e.target.result
-                });
-                document.getElementById("mediaTitle").value = "";
-                document.getElementById("mediaFile").value = "";
-                renderGalleryEditor();
-                scheduleSave();
-            };
-            reader.readAsDataURL(file);
-        };
-
-        function renderGalleryEditor() {
-            const list = document.getElementById("mediaList");
-            list.innerHTML = "";
-            (state.gallery || []).forEach((item, idx) => {
-                const card = document.createElement("div");
-                card.className = "media-card";
-                card.innerHTML = `
-                    ${item.type === "video" ? `<video src="${item.src}" controls></video>` : `<img src="${item.src}">`}
-                    <p style="font-size:0.8rem; margin-top:6px;">${item.title || ""}</p>
-                    <button type="button" class="del-btn" onclick="deleteGallery(${idx})">Delete</button>
-                `;
-                list.appendChild(card);
-            });
-        }
-
-        window.deleteGallery = function (idx) {
-            state.gallery.splice(idx, 1);
-            renderGalleryEditor();
-            scheduleSave();
-        };
-
-        let saveTimer = null;
-        function scheduleSave() {
-            if (!document.getElementById("autoSaveToggle").checked) return;
-            clearTimeout(saveTimer);
-            setSyncStatus("Saving...", "saving");
-            saveTimer = setTimeout(() => {
-                window.forceSaveNow();
-            }, 400);
-        }
-
-        window.onAutoSaveToggleChange = function () {
-            if (document.getElementById("autoSaveToggle").checked) {
-                window.forceSaveNow();
-            }
-        };
-
-        function setSyncStatus(text, type = "") {
-            const el = document.getElementById("syncStatus");
-            el.textContent = text;
-            el.className = `sync-status ${type}`.trim();
-        }
-
-        window.forceSaveNow = async function () {
-            collectInputs();
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                if (docRef) {
-                    await setDoc(docRef, state, { merge: true });
-                }
-                setSyncStatus("Saved", "");
-            } catch (err) {
-                setSyncStatus("Save error", "error");
-            }
-        };
-
-        async function loadInitialState() {
-            const localSaved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-            if (localSaved) {
-                state = { ...state, ...localSaved };
-            }
-            if (docRef) {
-                try {
-                    const snap = await getDoc(docRef);
-                    if (snap.exists()) {
-                        state = { ...state, ...snap.data() };
-                        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                    }
-                } catch (e) {}
-            }
-            populateInputs();
-            document.querySelectorAll(".auto-watch").forEach(inp => {
-                inp.addEventListener("input", scheduleSave);
-                inp.addEventListener("change", scheduleSave);
-            });
-        }
-    </script>
+  <script src="script.js"></script>
+  <script src="admin.js"></script>
 </body>
 </html>
