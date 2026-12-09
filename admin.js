@@ -1,4 +1,4 @@
-const SESSION_KEY = "tharanga_admin_logged_in_v1";
+const AUTH_KEY = "tharanga_admin_auth_v2";
 
 function readFileAsDataUrl(file) {
   return new Promise((resolve, reject) => {
@@ -9,399 +9,328 @@ function readFileAsDataUrl(file) {
   });
 }
 
-function applyAdminPanelTheme(adminCfg) {
-  const panel = document.getElementById("admin-dashboard");
-  if (!panel || !adminCfg) return;
-  panel.style.setProperty("--admin-accent", adminCfg.accentColor || "#3b82f6");
-  panel.style.setProperty("--admin-bg", adminCfg.bgColor || "#0b0f17");
-  panel.style.setProperty("--admin-card", adminCfg.cardColor || "#131a26");
-
-  const titleEl = document.getElementById("admin-panel-title");
-  const subEl = document.getElementById("admin-panel-subtitle");
-  if (titleEl) titleEl.textContent = adminCfg.panelTitle || "Admin Panel";
-  if (subEl) subEl.textContent = adminCfg.panelSubtitle || "";
+function setStatus(msg, isErr = false) {
+  const el = document.getElementById("save-status");
+  if (!el) return;
+  el.textContent = msg;
+  el.style.color = isErr ? "#f87171" : "#4ade80";
 }
 
-async function verifyCredentials(cfg, inputUser, inputPass) {
-  const validUser = (cfg.admin?.username || "tharanga").trim();
-  if (inputUser.trim() !== validUser) return false;
+function applyAdminTheme(adminCfg) {
+  const shell = document.getElementById("admin-shell");
+  if (!shell || !adminCfg) return;
+  shell.style.setProperty("--adm-bg", adminCfg.bgColor || "#0a0a0b");
+  shell.style.setProperty("--adm-card", adminCfg.cardColor || "#141416");
+  shell.style.setProperty("--adm-accent", adminCfg.accentColor || "#dc2626");
+  shell.style.setProperty("--adm-text", adminCfg.textColor || "#f5f5f7");
 
-  const inputHash = await hashText(inputPass);
-  if (cfg.admin?.passwordHash) {
-    return inputHash === cfg.admin.passwordHash;
-  }
-  const fallbackPass = cfg.admin?.plainFallback || "2026";
-  return inputPass === fallbackPass;
+  const titleEl = document.getElementById("adm-header-title");
+  if (titleEl) titleEl.textContent = adminCfg.title || "THARANGA STUDIO ADMIN PANEL";
 }
 
-function populateInputsFromConfig(cfg) {
-  // Colors
-  const colorFields = [
-    ["color-bg", cfg.theme.bg],
-    ["color-surface", cfg.theme.surface],
-    ["color-text", cfg.theme.text],
-    ["color-muted", cfg.theme.muted],
-    ["color-primary", cfg.theme.primary],
-    ["color-accent", cfg.theme.accent],
-    ["color-button-bg", cfg.theme.buttonBg],
-    ["color-button-text", cfg.theme.buttonText],
-    ["color-footer-bg", cfg.theme.footerBg]
-  ];
-  colorFields.forEach(([id, val]) => {
+function populateForm(cfg) {
+  const val = (id, v) => {
     const el = document.getElementById(id);
-    if (el && val) el.value = val;
-  });
-
-  // Hero & Site content
-  const mapVal = (id, val) => {
-    const el = document.getElementById(id);
-    if (el) el.value = val ?? "";
+    if (el && v !== undefined && v !== null) el.value = v;
   };
 
-  mapVal("site-brand-name", cfg.site.brandName);
-  mapVal("site-tagline", cfg.site.tagline);
-  mapVal("hero-badge-input", cfg.site.heroBadge);
-  mapVal("hero-title-input", cfg.site.heroTitle);
-  mapVal("hero-subtitle-input", cfg.site.heroSubtitle);
-  mapVal("hero-cta-primary-input", cfg.site.heroCtaText);
-  mapVal("hero-cta-secondary-input", cfg.site.heroCtaSecondary);
-  mapVal("hero-image-url", cfg.site.heroImage);
-  mapVal("hero-overlay-input", cfg.site.overlayOpacity ?? 0.68);
-  mapVal("about-title-input", cfg.site.aboutTitle);
-  mapVal("about-text-input", cfg.site.aboutText);
-  mapVal("contact-phone-input", cfg.site.phone);
-  mapVal("contact-whatsapp-input", cfg.site.whatsapp);
-  mapVal("contact-email-input", cfg.site.email);
-  mapVal("contact-location-input", cfg.site.location);
-  mapVal("footer-text-input", cfg.site.footerText);
-  mapVal("footer-credit-input", cfg.site.developerCredit);
+  // Tab 1: Website Color
+  val("c-bg", cfg.colors.bg);
+  val("c-surface", cfg.colors.surface);
+  val("c-text", cfg.colors.text);
+  val("c-muted", cfg.colors.muted);
+  val("c-primary", cfg.colors.primary);
+  val("c-accent", cfg.colors.accent);
+  val("c-button-bg", cfg.colors.buttonBg);
+  val("c-button-text", cfg.colors.buttonText);
+  val("c-footer-bg", cfg.colors.footerBg);
 
-  const heroPreview = document.getElementById("hero-preview-img");
-  if (heroPreview) {
-    heroPreview.src = cfg.site.heroImage || "";
-    heroPreview.style.display = cfg.site.heroImage ? "block" : "none";
+  // Tab 2: Website Text & Font
+  val("t-page-title", cfg.textFont.pageTitle);
+  val("t-logo-main", cfg.textFont.logoMain);
+  val("t-logo-accent", cfg.textFont.logoAccent);
+  val("t-hero-heading", cfg.textFont.heroHeading);
+  val("t-hero-subtitle", cfg.textFont.heroSubtitle);
+  val("t-hero-btn", cfg.textFont.heroButtonText);
+  val("t-whatsapp", cfg.textFont.whatsapp);
+  val("t-phone-display", cfg.textFont.phoneDisplay);
+  val("t-phone-raw", cfg.textFont.phoneRaw);
+  val("t-copyright", cfg.textFont.copyright);
+  val("t-footer-tagline", cfg.textFont.footerTagline);
+  val("t-developer-credit", cfg.textFont.developerCredit);
+  val("f-body-font", cfg.textFont.bodyFont);
+  val("f-heading-font", cfg.textFont.headingFont);
+  val("f-base-size", cfg.textFont.baseFontSize);
+
+  // Tab 3: Upload Image (Background photo + items)
+  val("img-bg-url", cfg.images.backgroundPhoto);
+  val("img-overlay", cfg.images.overlayOpacity ?? 0.65);
+  const bgPrev = document.getElementById("img-bg-preview");
+  if (bgPrev) {
+    bgPrev.src = cfg.images.backgroundPhoto || "";
+    bgPrev.style.display = cfg.images.backgroundPhoto ? "block" : "none";
   }
 
-  // Section checkboxes
-  const secChecks = [
-    ["sec-hero", cfg.site.sections?.hero !== false],
-    ["sec-gallery", cfg.site.sections?.gallery !== false],
-    ["sec-about", cfg.site.sections?.about !== false],
-    ["sec-contact", cfg.site.sections?.contact !== false],
-    ["sec-footer", cfg.site.sections?.footer !== false]
-  ];
-  secChecks.forEach(([id, checked]) => {
-    const el = document.getElementById(id);
-    if (el) el.checked = checked;
-  });
+  renderUploadItems("service-items-list", cfg.images.serviceItems, "serviceItems");
+  renderUploadItems("gallery-items-list", cfg.images.galleryItems, "galleryItems");
 
-  // Admin panel appearance & username
-  mapVal("admin-username-input", cfg.admin.username || "tharanga");
-  mapVal("admin-panel-title-input", cfg.admin.panelTitle || "");
-  mapVal("admin-panel-subtitle-input", cfg.admin.panelSubtitle || "");
-  mapVal("admin-accent-color", cfg.admin.accentColor || "#3b82f6");
-  mapVal("admin-bg-color", cfg.admin.bgColor || "#0b0f17");
-  mapVal("admin-card-color", cfg.admin.cardColor || "#131a26");
+  // Tab 4: Admin Panel Settings
+  val("adm-title-input", cfg.adminPanel.title);
+  val("adm-user-input", cfg.adminPanel.username);
+  val("adm-bg-color", cfg.adminPanel.bgColor);
+  val("adm-card-color", cfg.adminPanel.cardColor);
+  val("adm-accent-color", cfg.adminPanel.accentColor);
+  val("adm-text-color", cfg.adminPanel.textColor);
 
-  applyAdminPanelTheme(cfg.admin);
-  renderPhotoManagerList(cfg);
+  applyAdminTheme(cfg.adminPanel);
 }
 
-function collectConfigFromInputs(currentCfg) {
-  const next = deepMerge({}, currentCfg);
-  const val = (id) => document.getElementById(id)?.value ?? "";
-  const checked = (id) => Boolean(document.getElementById(id)?.checked);
+function gatherForm(baseCfg) {
+  const next = deepMerge({}, baseCfg);
+  const g = (id) => document.getElementById(id)?.value ?? "";
 
-  next.theme = {
-    bg: val("color-bg"),
-    surface: val("color-surface"),
-    text: val("color-text"),
-    muted: val("color-muted"),
-    primary: val("color-primary"),
-    accent: val("color-accent"),
-    buttonBg: val("color-button-bg"),
-    buttonText: val("color-button-text"),
-    footerBg: val("color-footer-bg")
+  next.colors = {
+    bg: g("c-bg"),
+    surface: g("c-surface"),
+    text: g("c-text"),
+    muted: g("c-muted"),
+    primary: g("c-primary"),
+    accent: g("c-accent"),
+    buttonBg: g("c-button-bg"),
+    buttonText: g("c-button-text"),
+    footerBg: g("c-footer-bg")
   };
 
-  next.site = {
-    ...next.site,
-    brandName: val("site-brand-name"),
-    tagline: val("site-tagline"),
-    heroBadge: val("hero-badge-input"),
-    heroTitle: val("hero-title-input"),
-    heroSubtitle: val("hero-subtitle-input"),
-    heroCtaText: val("hero-cta-primary-input"),
-    heroCtaSecondary: val("hero-cta-secondary-input"),
-    heroImage: val("hero-image-url"),
-    overlayOpacity: Number(val("hero-overlay-input")) || 0.68,
-    aboutTitle: val("about-title-input"),
-    aboutText: val("about-text-input"),
-    phone: val("contact-phone-input"),
-    whatsapp: val("contact-whatsapp-input"),
-    email: val("contact-email-input"),
-    location: val("contact-location-input"),
-    footerText: val("footer-text-input"),
-    developerCredit: val("footer-credit-input"),
-    sections: {
-      hero: checked("sec-hero"),
-      gallery: checked("sec-gallery"),
-      about: checked("sec-about"),
-      contact: checked("sec-contact"),
-      footer: checked("sec-footer")
-    }
+  next.textFont = {
+    pageTitle: g("t-page-title"),
+    logoMain: g("t-logo-main"),
+    logoAccent: g("t-logo-accent"),
+    heroHeading: g("t-hero-heading"),
+    heroSubtitle: g("t-hero-subtitle"),
+    heroButtonText: g("t-hero-btn"),
+    whatsapp: g("t-whatsapp"),
+    phoneDisplay: g("t-phone-display"),
+    phoneRaw: g("t-phone-raw"),
+    copyright: g("t-copyright"),
+    footerTagline: g("t-footer-tagline"),
+    developerCredit: g("t-developer-credit"),
+    bodyFont: g("f-body-font"),
+    headingFont: g("f-heading-font"),
+    baseFontSize: Number(g("f-base-size")) || 16
   };
 
-  next.admin = {
-    ...next.admin,
-    username: val("admin-username-input").trim() || "tharanga",
-    panelTitle: val("admin-panel-title-input"),
-    panelSubtitle: val("admin-panel-subtitle-input"),
-    accentColor: val("admin-accent-color"),
-    bgColor: val("admin-bg-color"),
-    cardColor: val("admin-card-color")
+  next.images = {
+    ...next.images,
+    backgroundPhoto: g("img-bg-url"),
+    overlayOpacity: Number(g("img-overlay")) || 0.65
+  };
+
+  next.adminPanel = {
+    ...next.adminPanel,
+    title: g("adm-title-input") || "THARANGA STUDIO ADMIN PANEL",
+    username: g("adm-user-input").trim() || "tharanga",
+    bgColor: g("adm-bg-color"),
+    cardColor: g("adm-card-color"),
+    accentColor: g("adm-accent-color"),
+    textColor: g("adm-text-color")
   };
 
   return next;
 }
 
-function showNotice(msg, isError = false) {
-  const el = document.getElementById("admin-notice");
-  if (!el) return;
-  el.textContent = msg;
-  el.style.color = isError ? "#f87171" : "#34d399";
-  clearTimeout(showNotice._t);
-  showNotice._t = setTimeout(() => {
-    el.textContent = "";
-  }, 4000);
+async function persistAll(auto = false) {
+  const current = loadConfig();
+  const updated = gatherForm(current);
+
+  const newPass = document.getElementById("adm-new-password")?.value || "";
+  if (newPass.trim().length > 0) {
+    updated.adminPanel.passwordHash = await sha256(newPass.trim());
+    updated.adminPanel.plainFallback = null;
+    if (!auto) document.getElementById("adm-new-password").value = "";
+  }
+
+  saveConfig(updated);
+  applyAdminTheme(updated.adminPanel);
+  setStatus(auto ? "Auto Saved" : "Saved Now");
 }
 
-function renderPhotoManagerList(cfg) {
-  const list = document.getElementById("photo-manager-list");
-  if (!list) return;
+function renderUploadItems(containerId, list, keyName) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  const items = Array.isArray(list) ? list : [];
 
-  const photos = Array.isArray(cfg.photos) ? cfg.photos : [];
-  if (!photos.length) {
-    list.innerHTML = `<p class="muted-text">No gallery photos yet. Upload one above.</p>`;
+  if (!items.length) {
+    container.innerHTML = `<p class="hint">තවම item එකක් එකතු කර නැත.</p>`;
     return;
   }
 
-  list.innerHTML = photos
+  container.innerHTML = items
     .map(
-      (p, idx) => `
-    <div class="photo-item" data-id="${escapeHtml(p.id)}">
-      <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.title || "Photo")}" class="thumb" />
-      <div class="photo-fields">
-        <input type="text" class="input photo-title-edit" value="${escapeHtml(p.title || "")}" placeholder="Photo title / heading" />
-        <textarea rows="2" class="input photo-desc-edit" placeholder="හඳුන්වාදීම / Description">${escapeHtml(p.description || "")}</textarea>
+      (it) => `
+    <div class="item-card" data-id="${escapeHtml(it.id)}">
+      <img src="${escapeHtml(it.image)}" alt="${escapeHtml(it.title || "")}" class="item-thumb" />
+      <div class="item-inputs">
+        <input type="text" class="ctrl item-title" value="${escapeHtml(it.title || "")}" placeholder="නම / Title" />
+        <textarea rows="2" class="ctrl item-desc" placeholder="හඳුන්වාදීම / Description">${escapeHtml(it.description || "")}</textarea>
       </div>
-      <div class="photo-actions">
-        <button type="button" class="btn btn-sm btn-outline move-up" ${idx === 0 ? "disabled" : ""}>↑</button>
-        <button type="button" class="btn btn-sm btn-outline move-down" ${idx === photos.length - 1 ? "disabled" : ""}>↓</button>
-        <button type="button" class="btn btn-sm save-photo-item">Save</button>
-        <button type="button" class="btn btn-sm btn-danger delete-photo-item">Delete</button>
+      <div class="item-btns">
+        <button type="button" class="btn btn-sm item-save">Update</button>
+        <button type="button" class="btn btn-sm btn-danger item-del">Delete</button>
       </div>
     </div>`
     )
     .join("");
 
-  list.querySelectorAll(".photo-item").forEach((row, idx) => {
-    const id = row.getAttribute("data-id");
+  container.querySelectorAll(".item-card").forEach((card) => {
+    const id = card.getAttribute("data-id");
 
-    row.querySelector(".save-photo-item")?.addEventListener("click", () => {
-      const current = loadConfig();
-      const titleVal = row.querySelector(".photo-title-edit")?.value ?? "";
-      const descVal = row.querySelector(".photo-desc-edit")?.value ?? "";
-      current.photos = current.photos.map((item) =>
-        item.id === id ? { ...item, title: titleVal, description: descVal } : item
+    card.querySelector(".item-save")?.addEventListener("click", () => {
+      const cfg = loadConfig();
+      const title = card.querySelector(".item-title")?.value ?? "";
+      const description = card.querySelector(".item-desc")?.value ?? "";
+      cfg.images[keyName] = cfg.images[keyName].map((x) =>
+        x.id === id ? { ...x, title, description } : x
       );
-      saveConfig(current);
-      showNotice("Photo & introduction updated.");
+      saveConfig(cfg);
+      setStatus("Item Updated");
     });
 
-    row.querySelector(".delete-photo-item")?.addEventListener("click", () => {
-      const current = loadConfig();
-      current.photos = current.photos.filter((item) => item.id !== id);
-      saveConfig(current);
-      populateInputsFromConfig(current);
-      showNotice("Photo removed.");
-    });
-
-    row.querySelector(".move-up")?.addEventListener("click", () => {
-      if (idx <= 0) return;
-      const current = loadConfig();
-      const arr = [...current.photos];
-      [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
-      current.photos = arr;
-      saveConfig(current);
-      populateInputsFromConfig(current);
-    });
-
-    row.querySelector(".move-down")?.addEventListener("click", () => {
-      const current = loadConfig();
-      const arr = [...current.photos];
-      if (idx >= arr.length - 1) return;
-      [arr[idx], arr[idx + 1]] = [arr[idx + 1], arr[idx]];
-      current.photos = arr;
-      saveConfig(current);
-      populateInputsFromConfig(current);
+    card.querySelector(".item-del")?.addEventListener("click", () => {
+      const cfg = loadConfig();
+      cfg.images[keyName] = cfg.images[keyName].filter((x) => x.id !== id);
+      saveConfig(cfg);
+      populateForm(cfg);
+      setStatus("Item Deleted");
     });
   });
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  const loginScreen = document.getElementById("login-screen");
-  const dashboard = document.getElementById("admin-dashboard");
-  const loginForm = document.getElementById("login-form");
-  const loginError = document.getElementById("login-error");
+function activateTab(tabName) {
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
+  });
+  document.querySelectorAll(".tab-pane").forEach((pane) => {
+    pane.classList.toggle("hidden", pane.getAttribute("data-pane") !== tabName);
+  });
+}
 
-  const unlockPanel = () => {
-    const cfg = loadConfig();
-    loginScreen?.classList.add("hidden-section");
-    dashboard?.classList.remove("hidden-section");
-    populateInputsFromConfig(cfg);
+async function checkLogin(u, p) {
+  const cfg = loadConfig();
+  const validUser = (cfg.adminPanel.username || "tharanga").trim();
+  if (u.trim() !== validUser) return false;
+  if (cfg.adminPanel.passwordHash) {
+    return (await sha256(p)) === cfg.adminPanel.passwordHash;
+  }
+  return p === (cfg.adminPanel.plainFallback || "2026");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const loginBox = document.getElementById("login-box");
+  const shell = document.getElementById("admin-shell");
+
+  const showDashboard = () => {
+    loginBox?.classList.add("hidden");
+    shell?.classList.remove("hidden");
+    populateForm(loadConfig());
+    activateTab("colors");
   };
 
-  if (sessionStorage.getItem(SESSION_KEY) === "1") {
-    unlockPanel();
+  if (sessionStorage.getItem(AUTH_KEY) === "1") {
+    showDashboard();
   }
 
-  loginForm?.addEventListener("submit", async (e) => {
+  document.getElementById("login-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const u = document.getElementById("login-user")?.value || "";
     const p = document.getElementById("login-pass")?.value || "";
-    const cfg = loadConfig();
-    const ok = await verifyCredentials(cfg, u, p);
-    if (ok) {
-      sessionStorage.setItem(SESSION_KEY, "1");
-      if (loginError) loginError.textContent = "";
-      unlockPanel();
-    } else if (loginError) {
-      loginError.textContent = "Invalid username or password.";
+    if (await checkLogin(u, p)) {
+      sessionStorage.setItem(AUTH_KEY, "1");
+      showDashboard();
+    } else {
+      const err = document.getElementById("login-err");
+      if (err) err.textContent = "Username හෝ Password වැරදියි.";
     }
   });
 
   document.getElementById("logout-btn")?.addEventListener("click", () => {
-    sessionStorage.removeItem(SESSION_KEY);
+    sessionStorage.removeItem(AUTH_KEY);
     location.reload();
   });
 
-  // Save all main settings
-  document.getElementById("save-all-btn")?.addEventListener("click", async () => {
-    const current = loadConfig();
-    const updated = collectConfigFromInputs(current);
-
-    const newPass = document.getElementById("admin-new-password")?.value || "";
-    if (newPass.trim().length > 0) {
-      updated.admin.passwordHash = await hashText(newPass.trim());
-      updated.admin.plainFallback = null;
-      document.getElementById("admin-new-password").value = "";
-    }
-
-    saveConfig(updated);
-    applyAdminPanelTheme(updated.admin);
-    showNotice("All changes saved across the website & admin panel.");
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => activateTab(btn.getAttribute("data-tab")));
   });
 
-  // Hero file upload -> Data URL
-  document.getElementById("hero-file-input")?.addEventListener("change", async (e) => {
+  document.getElementById("save-now-btn")?.addEventListener("click", () => persistAll(false));
+
+  // Auto save when changing inputs
+  shell?.addEventListener("input", () => {
+    if (document.getElementById("auto-save-toggle")?.checked) {
+      clearTimeout(persistAll._t);
+      persistAll._t = setTimeout(() => persistAll(true), 250);
+    }
+  });
+
+  // Upload Background / Hero photo
+  document.getElementById("img-bg-file")?.addEventListener("change", async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    try {
-      const dataUrl = await readFileAsDataUrl(file);
-      const urlInput = document.getElementById("hero-image-url");
-      const preview = document.getElementById("hero-preview-img");
-      if (urlInput) urlInput.value = dataUrl;
-      if (preview) {
-        preview.src = dataUrl;
-        preview.style.display = "block";
-      }
-      const current = collectConfigFromInputs(loadConfig());
-      current.site.heroImage = dataUrl;
-      saveConfig(current);
-      showNotice("Hero / background photo uploaded & saved.");
-    } catch {
-      showNotice("Failed to read image file.", true);
+    const dataUrl = await readFileAsDataUrl(file);
+    const urlInput = document.getElementById("img-bg-url");
+    if (urlInput) urlInput.value = dataUrl;
+    const prev = document.getElementById("img-bg-preview");
+    if (prev) {
+      prev.src = dataUrl;
+      prev.style.display = "block";
     }
+    await persistAll(true);
   });
 
-  // Add new gallery photo + introduction
-  document.getElementById("add-photo-form")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const fileInput = document.getElementById("new-photo-file");
-    const urlInput = document.getElementById("new-photo-url");
-    const titleInput = document.getElementById("new-photo-title");
-    const descInput = document.getElementById("new-photo-desc");
+  // Add Service Item Photo + Introduction
+  document.getElementById("add-service-btn")?.addEventListener("click", async () => {
+    const file = document.getElementById("srv-file")?.files?.[0];
+    const urlVal = (document.getElementById("srv-url")?.value || "").trim();
+    const title = (document.getElementById("srv-title")?.value || "").trim() || "Service Item";
+    const description = (document.getElementById("srv-desc")?.value || "").trim();
 
-    let imageSrc = (urlInput?.value || "").trim();
-    const file = fileInput?.files?.[0];
+    const image = file ? await readFileAsDataUrl(file) : urlVal;
+    if (!image) return setStatus("Service photo එකක් තෝරන්න හෝ URL දාන්න.", true);
 
-    if (file) {
-      imageSrc = await readFileAsDataUrl(file);
-    }
-
-    if (!imageSrc) {
-      showNotice("Please choose a photo file or enter an image URL.", true);
-      return;
-    }
-
-    const current = loadConfig();
-    current.photos = [
-      {
-        id: `photo-${Date.now()}`,
-        title: (titleInput?.value || "").trim() || "New Photo",
-        description: (descInput?.value || "").trim(),
-        image: imageSrc
-      },
-      ...(current.photos || [])
+    const cfg = gatherForm(loadConfig());
+    cfg.images.serviceItems = [
+      { id: `srv-${Date.now()}`, title, description, image },
+      ...(cfg.images.serviceItems || [])
     ];
-
-    saveConfig(current);
-    populateInputsFromConfig(current);
-
-    if (fileInput) fileInput.value = "";
-    if (urlInput) urlInput.value = "";
-    if (titleInput) titleInput.value = "";
-    if (descInput) descInput.value = "";
-    showNotice("Photo and introduction added.");
+    saveConfig(cfg);
+    populateForm(cfg);
+    document.getElementById("srv-file").value = "";
+    document.getElementById("srv-url").value = "";
+    document.getElementById("srv-title").value = "";
+    document.getElementById("srv-desc").value = "";
+    setStatus("Service Item Added");
   });
 
-  // Export JSON backup
-  document.getElementById("export-json-btn")?.addEventListener("click", () => {
-    const cfg = loadConfig();
-    const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "tharanga-studio-config.json";
-    a.click();
-    URL.revokeObjectURL(url);
-    showNotice("Config JSON exported.");
-  });
+  // Add Gallery Photo + Introduction
+  document.getElementById("add-gallery-btn")?.addEventListener("click", async () => {
+    const file = document.getElementById("gal-file")?.files?.[0];
+    const urlVal = (document.getElementById("gal-url")?.value || "").trim();
+    const title = (document.getElementById("gal-title")?.value || "").trim() || "Gallery Photo";
+    const description = (document.getElementById("gal-desc")?.value || "").trim();
 
-  // Import JSON backup
-  document.getElementById("import-json-file")?.addEventListener("change", async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const text = await file.text();
-      const parsed = JSON.parse(text);
-      const merged = deepMerge(DEFAULT_CONFIG, parsed);
-      saveConfig(merged);
-      populateInputsFromConfig(merged);
-      showNotice("Config JSON imported & applied.");
-    } catch {
-      showNotice("Invalid JSON file.", true);
-    }
-    e.target.value = "";
-  });
+    const image = file ? await readFileAsDataUrl(file) : urlVal;
+    if (!image) return setStatus("Gallery photo එකක් තෝරන්න හෝ URL දාන්න.", true);
 
-  // Reset to defaults
-  document.getElementById("reset-defaults-btn")?.addEventListener("click", () => {
-    if (!confirm("Reset all website & admin settings to default?")) return;
-    localStorage.removeItem(STORAGE_KEY);
-    const fresh = loadConfig();
-    populateInputsFromConfig(fresh);
-    showNotice("Reset to default settings.");
+    const cfg = gatherForm(loadConfig());
+    cfg.images.galleryItems = [
+      { id: `gal-${Date.now()}`, title, description, image },
+      ...(cfg.images.galleryItems || [])
+    ];
+    saveConfig(cfg);
+    populateForm(cfg);
+    document.getElementById("gal-file").value = "";
+    document.getElementById("gal-url").value = "";
+    document.getElementById("gal-title").value = "";
+    document.getElementById("gal-desc").value = "";
+    setStatus("Gallery Photo Added");
   });
 });

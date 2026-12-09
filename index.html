@@ -1,20 +1,24 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="si">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tharanga Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gemunu+Libre:wght@500;700&family=Inter:wght@400;600;700&family=Montserrat:wght@500;700&family=Noto+Sans+Sinhala:wght@400;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="site-header">
     <div class="container nav-wrap">
-      <a href="#hero-section" class="brand">
-        <span id="brand-name">Tharanga Studio</span>
+      <a href="#" class="brand">
+        <span id="logo-main" style="color: var(--text);">THARANGA</span>
+        <span id="logo-accent">STUDIO</span>
       </a>
       <nav class="nav-links">
+        <a href="#services-section">Services</a>
         <a href="#gallery-section">Gallery</a>
-        <a href="#about-section">About</a>
         <a href="#contact-section">Contact</a>
         <a href="admin.html" class="btn btn-sm btn-outline">Admin</a>
       </nav>
@@ -24,51 +28,51 @@
   <main>
     <section id="hero-section" class="hero">
       <div class="container hero-content">
-        <span id="hero-badge" class="hero-badge">Studio Showcase</span>
-        <h1 id="hero-title">Capture Every Moment With Timeless Quality</h1>
-        <p id="hero-subtitle">
-          Portraits, studio sessions, events, and creative visuals crafted with care.
-        </p>
-        <div class="hero-actions">
-          <a id="hero-cta-primary" href="#gallery-section" class="btn">Explore Work</a>
-          <a id="hero-cta-secondary" href="#contact-section" class="btn btn-outline">Contact Us</a>
+        <h1 id="hero-heading"></h1>
+        <p id="hero-subtitle"></p>
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+          <a href="#services-section" class="btn"><span id="hero-btn-text"></span></a>
+          <a id="whatsapp-link" href="#" target="_blank" class="btn btn-outline">WhatsApp</a>
         </div>
+      </div>
+    </section>
+
+    <section id="services-section" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Services</h2>
+          <p>අපගේ සේවා එකතුව</p>
+        </div>
+        <div id="services-grid" class="grid"></div>
       </div>
     </section>
 
     <section id="gallery-section" class="section">
       <div class="container">
         <div class="section-header">
-          <h2>Featured Showcase</h2>
-          <p>Uploaded highlights and introductions</p>
+          <h2>Gallery</h2>
+          <p>ඡායාරූප සහ විස්තර</p>
         </div>
         <div id="gallery-grid" class="grid"></div>
       </div>
     </section>
 
-    <section id="about-section" class="section">
-      <div class="container">
-        <div class="info-box">
-          <h2 id="about-title">About Tharanga Studio</h2>
-          <p id="about-text" class="card-desc" style="margin-top: 10px;"></p>
-        </div>
-      </div>
-    </section>
-
     <section id="contact-section" class="section">
       <div class="container">
-        <div class="info-box">
-          <h2>Get In Touch</h2>
-          <div id="contact-grid" class="contact-grid"></div>
+        <div class="card" style="padding: 24px;">
+          <h2 style="margin-bottom: 10px;">Contact</h2>
+          <p id="footer-tagline" class="card-desc" style="margin-bottom: 14px;"></p>
+          <p>Phone: <a id="phone-link" href="tel:0705537057" style="color: var(--primary);"><span id="phone-display"></span></a></p>
+          <p style="margin-top: 6px;">WhatsApp: <strong id="whatsapp-display"></strong></p>
         </div>
       </div>
     </section>
   </main>
 
-  <footer id="site-footer" class="site-footer">
+  <footer class="site-footer">
     <div class="container footer-wrap">
-      <span id="footer-text">© 2026 Tharanga Studio. All rights reserved.</span>
-      <span id="footer-credit" class="footer-credit">Developed by Savindu lakshan</span>
+      <span id="copyright-text"></span>
+      <span id="developer-credit" class="footer-credit">Developed by Savindu lakshan</span>
     </div>
   </footer>
 
