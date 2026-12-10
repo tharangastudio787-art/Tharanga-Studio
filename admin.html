@@ -3,560 +3,492 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Panel | Tharanga Studio</title>
+  <title>Control Panel | Tharanga Studio</title>
   <link rel="stylesheet" href="style.css" />
   <style>
     body {
-      background: var(--adm-bg, #09090b);
-      color: var(--adm-text, #f4f4f6);
+      background: #0b0b0d;
+      color: #ffffff;
     }
-    .admin-container {
-      max-width: 1040px;
-      margin: 24px auto 70px;
+    .ctrl-wrap {
+      max-width: 1080px;
+      margin: 28px auto 80px;
       padding: 0 18px;
     }
-    .login-card {
+    .login-box {
       max-width: 390px;
       margin: 90px auto;
-      background: #141417;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 14px;
-      padding: 26px;
+      background: #ffffff;
+      color: #111114;
+      border-radius: 16px;
+      padding: 28px;
+      border-top: 5px solid #dc2626;
     }
-    .topbar {
+    .login-box h2 {
+      margin-bottom: 18px;
+      font-weight: 800;
+    }
+    .ctrl-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 12px;
-      background: var(--adm-card, #141417);
-      border-left: 4px solid var(--adm-accent, #dc2626);
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      border-right: 1px solid rgba(255, 255, 255, 0.08);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      padding: 18px 20px;
+      background: #ffffff;
+      color: #111114;
+      border-radius: 14px;
+      border-left: 6px solid #dc2626;
+      padding: 18px 22px;
       margin-bottom: 14px;
     }
-    .topbar h1 {
-      font-size: 1.22rem;
-      letter-spacing: 0.4px;
+    .ctrl-header h1 {
+      font-size: 1.2rem;
+      font-weight: 800;
     }
-    .autosave-bar {
+    .sync-strip {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 10px;
-      background: var(--adm-card, #141417);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-      padding: 12px 16px;
+      gap: 12px;
+      background: #141418;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 12px 18px;
       margin-bottom: 16px;
     }
-    .tabs-bar {
+    .ctrl-tabs {
       display: flex;
-      gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 16px;
+      gap: 10px;
+      margin-bottom: 18px;
     }
-    .tab-btn {
+    .ctrl-tab-btn {
       padding: 10px 16px;
       border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: var(--adm-card, #141417);
-      color: var(--adm-text, #f4f4f6);
-      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: #ffffff;
+      color: #111114;
+      font-weight: 700;
       cursor: pointer;
     }
-    .tab-btn.active {
-      background: var(--adm-accent, #dc2626);
-      border-color: var(--adm-accent, #dc2626);
+    .ctrl-tab-btn.active {
+      background: #dc2626;
+      border-color: #dc2626;
       color: #ffffff;
     }
-    .tab-pane {
-      background: var(--adm-card, #141417);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 14px;
-      padding: 24px;
+    .ctrl-pane {
+      background: #ffffff;
+      color: #111114;
+      border-radius: 16px;
+      padding: 26px;
     }
-    .pane-title {
-      font-size: 1.2rem;
+    .ctrl-pane.hidden,
+    .hidden {
+      display: none !important;
+    }
+    .pane-heading {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #dc2626;
       margin-bottom: 18px;
-      color: var(--adm-accent, #dc2626);
     }
-    .grid-2 {
+    .form-grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 14px;
     }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-    }
-    .field {
+    .f-group {
       margin-bottom: 14px;
     }
-    .field label {
+    .f-group label {
       display: block;
       font-size: 0.88rem;
-      color: #d4d4d8;
+      font-weight: 700;
+      color: #27272a;
       margin-bottom: 6px;
     }
-    .ctrl {
+    .inp {
       width: 100%;
       padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: #0d0d10;
-      color: #ffffff;
+      border-radius: 9px;
+      border: 1px solid #d4d4d8;
+      background: #ffffff;
+      color: #111114;
+      font-family: inherit;
       font-size: 0.94rem;
     }
-    .style-box {
-      background: #0d0d10;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+    .color-tile {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f4f4f5;
+      border: 1px solid #e4e4e7;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .color-tile input[type="color"] {
+      width: 44px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    .style-tile {
+      background: #f4f4f5;
+      border: 1px solid #e4e4e7;
       border-radius: 10px;
       padding: 12px;
     }
-    .style-box-title {
-      font-weight: 600;
-      font-size: 0.9rem;
+    .style-tile-title {
+      font-size: 0.86rem;
+      font-weight: 800;
       margin-bottom: 8px;
-      color: #e4e4e7;
+      color: #18181b;
     }
-    .style-controls {
+    .style-tile-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
-    .style-controls input[type="number"] {
-      width: 82px;
+    .style-tile-row input[type="number"] {
+      width: 80px;
       padding: 6px 8px;
-      border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: #141417;
-      color: #fff;
+      border-radius: 7px;
+      border: 1px solid #d4d4d8;
+      background: #ffffff;
+      color: #111114;
     }
-    .style-controls input[type="color"] {
+    .style-tile-row input[type="color"] {
       width: 42px;
       height: 30px;
       border: none;
       background: transparent;
       cursor: pointer;
     }
-    .color-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: #0d0d10;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    .color-box input[type="color"] {
-      width: 42px;
-      height: 30px;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-    }
-    .sub-block {
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      padding-top: 18px;
-      margin-top: 22px;
-    }
-    .sub-block h3 {
-      font-size: 1.05rem;
-      margin-bottom: 12px;
-    }
-    .item-card {
-      display: grid;
-      grid-template-columns: 108px 1fr auto;
-      gap: 12px;
-      align-items: center;
-      background: #0d0d10;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-      padding: 10px;
-      margin-top: 10px;
-    }
-    .item-thumb {
-      width: 108px;
-      height: 76px;
-      object-fit: cover;
-      border-radius: 8px;
-    }
-    .media-badge {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #1f1f24;
-      color: #f87171;
-      font-weight: 700;
-      font-size: 0.85rem;
-    }
-    .item-inputs {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .item-btns {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .hint {
-      color: #a1a1aa;
-      font-size: 0.88rem;
-      margin-top: 6px;
-    }
-    #img-bg-preview {
-      max-height: 150px;
+    .hero-prev-img {
+      max-height: 170px;
       border-radius: 10px;
       margin-top: 10px;
       display: none;
     }
-    .btn-save-red {
-      background: #dc2626;
-      color: #fff;
+    .divider-line {
+      border: 0;
+      border-top: 1px solid #e4e4e7;
+      margin: 24px 0;
     }
-    .btn-view-green {
-      background: #15803d;
-      color: #fff;
+    .srv-manager-card {
+      background: #fafafa;
+      border: 1px solid #d4d4d8;
+      border-left: 4px solid #dc2626;
+      border-radius: 12px;
+      padding: 18px;
+      margin-top: 14px;
     }
-    @media (max-width: 640px) {
-      .item-card {
-        grid-template-columns: 1fr;
-      }
-      .item-thumb {
-        width: 100%;
-        height: 150px;
-      }
-      .item-btns {
-        flex-direction: row;
-      }
+    .srv-manager-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .media-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .media-thumb-box {
+      background: #ffffff;
+      border: 1px solid #e4e4e7;
+      border-radius: 10px;
+      padding: 8px;
+    }
+    .media-thumb-box img,
+    .media-thumb-box video {
+      width: 100%;
+      height: 110px;
+      object-fit: cover;
+      border-radius: 7px;
+      display: block;
+      background: #111114;
+    }
+    .media-thumb-cap {
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin: 6px 0;
+      color: #27272a;
+      word-break: break-word;
     }
   </style>
 </head>
 <body>
-  <div id="login-box" class="login-card">
-    <h2 style="margin-bottom: 16px;">Admin Login</h2>
-    <form id="login-form">
-      <div class="field">
-        <label for="login-user">Username</label>
-        <input id="login-user" type="text" class="ctrl" required />
+  <div id="login-screen" class="login-box">
+    <h2>Admin Login</h2>
+    <form id="admin-login-form">
+      <div class="f-group">
+        <label for="login-username">Username</label>
+        <input type="text" id="login-username" class="inp" required />
       </div>
-      <div class="field">
-        <label for="login-pass">Password</label>
-        <input id="login-pass" type="password" class="ctrl" required />
+      <div class="f-group">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" class="inp" required />
       </div>
-      <p id="login-err" style="color: #f87171; font-size: 0.88rem; margin-bottom: 10px;"></p>
-      <button type="submit" class="btn btn-save-red" style="width: 100%;">Login</button>
+      <p id="login-error-msg" style="color: #dc2626; font-weight: 700; font-size: 0.88rem; margin-bottom: 10px;"></p>
+      <button type="submit" class="btn btn-red" style="width: 100%;">Login</button>
     </form>
   </div>
 
-  <div id="admin-shell" class="admin-container hidden">
-    <div class="topbar">
-      <h1 id="adm-header-title">THARANGA STUDIO ADMIN PANEL</h1>
-      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <a href="index.html" target="_blank" class="btn btn-sm btn-view-green">View Website</a>
-        <button type="button" id="save-now-btn" class="btn btn-sm btn-save-red">Save Now</button>
-        <button type="button" id="logout-btn" class="btn btn-sm btn-outline">Logout</button>
+  <div id="control-dashboard" class="ctrl-wrap hidden">
+    <div class="ctrl-header">
+      <h1 id="panel-main-title">THARANGA STUDIO CONTROL PANEL</h1>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="index.html" target="_blank" class="btn btn-black btn-sm">View Website</a>
+        <button type="button" id="manual-save-btn" class="btn btn-red btn-sm">Save to Firebase</button>
+        <button type="button" id="logout-btn" class="btn btn-outline-red btn-sm">Logout</button>
       </div>
     </div>
 
-    <div class="autosave-bar">
+    <div class="sync-strip">
       <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
-        <input type="checkbox" id="auto-save-toggle" checked />
-        <strong>Auto Save</strong> <span class="hint" style="margin: 0;">(වෙනස් කරන සැණින් Firebase වල Save වේ)</span>
+        <input type="checkbox" id="autosave-checkbox" checked />
+        <strong>Auto Save to Firebase</strong>
+        <span style="color: #d4d4d8; font-size: 0.86rem;">(වෙනස් කරන විට Firebase වල Save වේ)</span>
       </label>
-      <span id="save-status" style="color: #4ade80; font-weight: 600;">Ready</span>
+      <span id="firebase-status" style="color: #4ade80; font-weight: 700;">Connected</span>
     </div>
 
-    <div class="tabs-bar">
-      <button type="button" class="tab-btn active" data-tab="colors">Website Color</button>
-      <button type="button" class="tab-btn" data-tab="textfont">Website Text &amp; Font</button>
-      <button type="button" class="tab-btn" data-tab="upload">Upload Image</button>
-      <button type="button" class="tab-btn" data-tab="admincfg">Admin Panel</button>
+    <div class="ctrl-tabs">
+      <button type="button" class="ctrl-tab-btn active" data-pane="hero-style">Hero, Colors &amp; Effects</button>
+      <button type="button" class="ctrl-tab-btn" data-pane="texts-fonts">Texts &amp; Fonts</button>
+      <button type="button" class="ctrl-tab-btn" data-pane="services-tab">Service Tabs &amp; Media</button>
+      <button type="button" class="ctrl-tab-btn" data-pane="admin-settings">Admin &amp; Contact</button>
     </div>
 
-    <div class="tab-pane" data-pane="colors">
-      <h2 class="pane-title">Website Color (සියලුම තැන්වල වර්ණ)</h2>
-      <div class="grid-2">
-        <div class="color-box"><span>Page Background</span><input type="color" id="c-bg" /></div>
-        <div class="color-box"><span>Card / Box Surface</span><input type="color" id="c-surface" /></div>
-        <div class="color-box"><span>Main Text Color</span><input type="color" id="c-text" /></div>
-        <div class="color-box"><span>Muted / Subtitle Color</span><input type="color" id="c-muted" /></div>
-        <div class="color-box"><span>Primary Highlight Color</span><input type="color" id="c-primary" /></div>
-        <div class="color-box"><span>Accent Color</span><input type="color" id="c-accent" /></div>
-        <div class="color-box"><span>Button Background</span><input type="color" id="c-button-bg" /></div>
-        <div class="color-box"><span>Button Text Color</span><input type="color" id="c-button-text" /></div>
-        <div class="color-box"><span>Footer Background</span><input type="color" id="c-footer-bg" /></div>
-      </div>
-    </div>
+    <!-- PANE 1: HERO BACKGROUND, TEXT SIZE/COLOR, COLORS & EFFECTS -->
+    <section class="ctrl-pane" data-pane="hero-style">
+      <h2 class="pane-heading">Hero Background, Hero Text Size/Color, Colors &amp; Effects</h2>
 
-    <div class="tab-pane hidden" data-pane="textfont">
-      <h2 class="pane-title">Website Text &amp; Font (2-Line Main Text, Size &amp; Color)</h2>
-
-      <div class="grid-2">
-        <div class="field">
-          <label for="f-body-font">Body Font Family</label>
-          <select id="f-body-font" class="ctrl">
-            <option value="noto_sinhala">Noto Sans Sinhala</option>
-            <option value="gemunu_sinhala">Gemunu Libre (Sinhala)</option>
-            <option value="poppins">Poppins</option>
-            <option value="inter">Inter</option>
-            <option value="montserrat">Montserrat</option>
-            <option value="system">System Default</option>
-          </select>
+      <div class="form-grid-2">
+        <div class="f-group">
+          <label for="cfg-hero-bg-file">Upload Hero Background Image</label>
+          <input type="file" id="cfg-hero-bg-file" accept="image/*" class="inp" />
         </div>
-        <div class="field">
-          <label for="f-heading-font">Heading Font Family</label>
-          <select id="f-heading-font" class="ctrl">
-            <option value="noto_sinhala">Noto Sans Sinhala</option>
-            <option value="gemunu_sinhala">Gemunu Libre (Sinhala)</option>
-            <option value="poppins">Poppins</option>
-            <option value="inter">Inter</option>
-            <option value="montserrat">Montserrat</option>
-            <option value="system">System Default</option>
+        <div class="f-group">
+          <label for="cfg-hero-bg-url">Hero Background Image URL</label>
+          <input type="text" id="cfg-hero-bg-url" class="inp" />
+        </div>
+        <div class="f-group">
+          <label for="cfg-hero-overlay">Hero Dark Overlay (0.1 – 0.9)</label>
+          <input type="number" id="cfg-hero-overlay" step="0.05" min="0.05" max="0.95" class="inp" />
+        </div>
+        <div class="f-group">
+          <label for="cfg-effect-mode">Animation &amp; Effect Style</label>
+          <select id="cfg-effect-mode" class="inp">
+            <option value="smooth">Smooth Fade &amp; Slide</option>
+            <option value="dynamic">Dynamic Lift &amp; Scale</option>
+            <option value="minimal">Minimal Instant</option>
+            <option value="off">Off (No Animation)</option>
           </select>
         </div>
       </div>
+      <img id="cfg-hero-preview" alt="Hero preview" class="hero-prev-img" />
 
-      <div class="grid-3" style="margin-bottom: 18px;">
-        <div class="style-box">
-          <div class="style-box-title">Logo Main Text (Size / Color)</div>
-          <div class="style-controls">
-            <input type="number" id="sz-logo" min="12" max="48" />
-            <input type="color" id="col-logo" />
-          </div>
-        </div>
-        <div class="style-box">
-          <div class="style-box-title">Logo Accent Color</div>
-          <div class="style-controls">
-            <span class="hint" style="margin: 0;">Accent</span>
-            <input type="color" id="col-logo-accent" />
-          </div>
-        </div>
-        <div class="style-box">
-          <div class="style-box-title">Main Text Lines 1 &amp; 2 (Size / Color)</div>
-          <div class="style-controls">
-            <input type="number" id="sz-hero-title" min="20" max="90" />
+      <hr class="divider-line" />
+      <h3 style="margin-bottom: 12px;">Hero Text Size &amp; Colors</h3>
+      <div class="form-grid-3">
+        <div class="style-tile">
+          <div class="style-tile-title">Hero Main Text (Size / Color)</div>
+          <div class="style-tile-row">
+            <input type="number" id="sz-hero-title" min="18" max="85" />
             <input type="color" id="col-hero-title" />
           </div>
         </div>
-        <div class="style-box">
-          <div class="style-box-title">Hero Subtitle (Size / Color)</div>
-          <div class="style-controls">
+        <div class="style-tile">
+          <div class="style-tile-title">Hero Subtitle (Size / Color)</div>
+          <div class="style-tile-row">
             <input type="number" id="sz-hero-sub" min="12" max="36" />
             <input type="color" id="col-hero-sub" />
           </div>
         </div>
-        <div class="style-box">
-          <div class="style-box-title">Section Title (Size / Color)</div>
-          <div class="style-controls">
-            <input type="number" id="sz-section-title" min="18" max="60" />
-            <input type="color" id="col-section-title" />
+        <div class="style-tile">
+          <div class="style-tile-title">Top-Left Studio Name (Size / Color)</div>
+          <div class="style-tile-row">
+            <input type="number" id="sz-brand" min="13" max="36" />
+            <input type="color" id="col-brand" />
           </div>
         </div>
-        <div class="style-box">
-          <div class="style-box-title">Card / Service Title (Size / Color)</div>
-          <div class="style-controls">
-            <input type="number" id="sz-card-title" min="12" max="36" />
-            <input type="color" id="col-card-title" />
+        <div class="style-tile">
+          <div class="style-tile-title">Section Heading (Size / Color)</div>
+          <div class="style-tile-row">
+            <input type="number" id="sz-section" min="18" max="54" />
+            <input type="color" id="col-section" />
           </div>
         </div>
-        <div class="style-box">
-          <div class="style-box-title">Description / Intro Text (Size / Color)</div>
-          <div class="style-controls">
-            <input type="number" id="sz-card-desc" min="11" max="28" />
-            <input type="color" id="col-card-desc" />
+        <div class="style-tile">
+          <div class="style-tile-title">Service Tab Title (Size / Color)</div>
+          <div class="style-tile-row">
+            <input type="number" id="sz-srv-title" min="16" max="44" />
+            <input type="color" id="col-srv-title" />
           </div>
         </div>
-        <div class="style-box">
-          <div class="style-box-title">Footer Text (Size / Color)</div>
-          <div class="style-controls">
-            <input type="number" id="sz-footer" min="11" max="24" />
-            <input type="color" id="col-footer" />
+        <div class="style-tile">
+          <div class="style-tile-title">Service Description (Size / Color)</div>
+          <div class="style-tile-row">
+            <input type="number" id="sz-srv-desc" min="12" max="26" />
+            <input type="color" id="col-srv-desc" />
           </div>
         </div>
       </div>
 
-      <div class="field">
-        <label for="t-hero-line-1">Main Text — පේළිය 1 (Line 1)</label>
-        <input type="text" id="t-hero-line-1" class="ctrl" />
+      <hr class="divider-line" />
+      <h3 style="margin-bottom: 12px;">Website Theme Colors (Red, Black, White)</h3>
+      <div class="form-grid-2">
+        <div class="color-tile"><span>Background (Black)</span><input type="color" id="col-bg" /></div>
+        <div class="color-tile"><span>Surface (Dark)</span><input type="color" id="col-surface" /></div>
+        <div class="color-tile"><span>Primary (Red)</span><input type="color" id="col-primary-red" /></div>
+        <div class="color-tile"><span>Accent (Bright Red)</span><input type="color" id="col-accent-red" /></div>
+        <div class="color-tile"><span>Service Card BG (White)</span><input type="color" id="col-card-light-bg" /></div>
+        <div class="color-tile"><span>Service Card Text (Black)</span><input type="color" id="col-card-light-text" /></div>
       </div>
-      <div class="field">
-        <label for="t-hero-line-2">Main Text — පේළිය 2 (Line 2)</label>
-        <input type="text" id="t-hero-line-2" class="ctrl" />
-      </div>
-      <div class="field">
-        <label for="t-hero-subtitle">Hero Subtitle</label>
-        <input type="text" id="t-hero-subtitle" class="ctrl" />
-      </div>
+    </section>
 
-      <div class="grid-2">
-        <div class="field">
-          <label for="t-page-title">Browser Tab Title</label>
-          <input type="text" id="t-page-title" class="ctrl" />
+    <!-- PANE 2: TEXTS & FONTS -->
+    <section class="ctrl-pane hidden" data-pane="texts-fonts">
+      <h2 class="pane-heading">Website Texts &amp; Fonts</h2>
+
+      <div class="form-grid-2">
+        <div class="f-group">
+          <label for="cfg-body-font">Body Font</label>
+          <select id="cfg-body-font" class="inp">
+            <option value="noto_sinhala">Noto Sans Sinhala</option>
+            <option value="gemunu_sinhala">Gemunu Libre (Sinhala)</option>
+            <option value="poppins">Poppins</option>
+            <option value="inter">Inter</option>
+          </select>
         </div>
-        <div class="field">
-          <label for="t-whatsapp">WhatsApp Number</label>
-          <input type="text" id="t-whatsapp" class="ctrl" />
-        </div>
-        <div class="field">
-          <label for="t-logo-main">Navbar Logo Main Text</label>
-          <input type="text" id="t-logo-main" class="ctrl" />
-        </div>
-        <div class="field">
-          <label for="t-logo-accent">Navbar Logo Accent Text</label>
-          <input type="text" id="t-logo-accent" class="ctrl" />
-        </div>
-        <div class="field">
-          <label for="t-hero-btn">Hero Button Text</label>
-          <input type="text" id="t-hero-btn" class="ctrl" />
-        </div>
-        <div class="field">
-          <label for="t-phone-display">Phone Display</label>
-          <input type="text" id="t-phone-display" class="ctrl" />
-        </div>
-        <div class="field">
-          <label for="t-phone-raw">Phone Raw (tel:)</label>
-          <input type="text" id="t-phone-raw" class="ctrl" />
+        <div class="f-group">
+          <label for="cfg-heading-font">Heading Font</label>
+          <select id="cfg-heading-font" class="inp">
+            <option value="noto_sinhala">Noto Sans Sinhala</option>
+            <option value="gemunu_sinhala">Gemunu Libre (Sinhala)</option>
+            <option value="poppins">Poppins</option>
+            <option value="inter">Inter</option>
+          </select>
         </div>
       </div>
 
-      <div class="field">
-        <label for="t-copyright">Copyright Line</label>
-        <input type="text" id="t-copyright" class="ctrl" />
-      </div>
-      <div class="field">
-        <label for="t-footer-tagline">Footer / Contact Tagline</label>
-        <input type="text" id="t-footer-tagline" class="ctrl" />
-      </div>
-      <div class="field">
-        <label for="t-developer-credit">Developer Credit</label>
-        <input type="text" id="t-developer-credit" class="ctrl" />
-      </div>
-    </div>
-
-    <div class="tab-pane hidden" data-pane="upload">
-      <h2 class="pane-title">Upload Image &amp; Media</h2>
-
-      <div>
-        <h3>1. Background / Hero Photo</h3>
-        <div class="grid-2" style="margin-top: 10px;">
-          <div class="field">
-            <label for="img-bg-file">Upload Background Photo</label>
-            <input type="file" id="img-bg-file" accept="image/*" class="ctrl" />
-          </div>
-          <div class="field">
-            <label for="img-bg-url">Background Photo URL</label>
-            <input type="text" id="img-bg-url" class="ctrl" />
-          </div>
-          <div class="field">
-            <label for="img-overlay">Dark Overlay (0.1 – 0.9)</label>
-            <input type="number" id="img-overlay" step="0.05" min="0.05" max="0.95" class="ctrl" />
-          </div>
-        </div>
-        <img id="img-bg-preview" alt="Background preview" />
+      <div class="f-group">
+        <label for="cfg-studio-name">Studio Name (වම් පැත්තේ උඩ)</label>
+        <input type="text" id="cfg-studio-name" class="inp" />
       </div>
 
-      <div class="sub-block">
-        <h3>2. Services — Add / Remove, Photo &amp; හඳුන්වාදීම</h3>
-        <div class="grid-2">
-          <div class="field">
-            <label for="srv-title">Service නම</label>
-            <input type="text" id="srv-title" class="ctrl" placeholder="e.g. UV DT Print" />
-          </div>
-          <div class="field">
-            <label for="srv-file">Service Photo Upload</label>
-            <input type="file" id="srv-file" accept="image/*" class="ctrl" />
-          </div>
-          <div class="field">
-            <label for="srv-url">Or Service Photo URL</label>
-            <input type="text" id="srv-url" class="ctrl" placeholder="https://..." />
-          </div>
-        </div>
-        <div class="field">
-          <label for="srv-desc">මේ Service එක ගැන හඳුන්වාදීම (Introduction)</label>
-          <textarea id="srv-desc" rows="2" class="ctrl" placeholder="සේවාව පිළිබඳ හඳුන්වාදීම..."></textarea>
-        </div>
-        <button type="button" id="add-service-btn" class="btn btn-save-red btn-sm">+ Add Service</button>
-        <div id="service-items-list"></div>
+      <div class="f-group">
+        <label for="cfg-hero-title">Hero Main Text (තේමාව)</label>
+        <input type="text" id="cfg-hero-title" class="inp" />
       </div>
 
-      <div class="sub-block">
-        <h3>3. Gallery — ඕනෑ තරමක් Photos &amp; Videos + හඳුන්වාදීම</h3>
-        <div class="grid-2">
-          <div class="field">
-            <label for="gal-files">Upload Photos or Videos (Multiple select)</label>
-            <input type="file" id="gal-files" accept="image/*,video/*" multiple class="ctrl" />
-          </div>
-          <div class="field">
-            <label for="gal-media-type">Media Type</label>
-            <select id="gal-media-type" class="ctrl">
-              <option value="auto">Auto Detect (Photo / Video)</option>
-              <option value="image">Photo</option>
-              <option value="video">Video (MP4 / YouTube)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="gal-url">Or Photo / Video / YouTube URL</label>
-            <input type="text" id="gal-url" class="ctrl" placeholder="https://..." />
-          </div>
-          <div class="field">
-            <label for="gal-title">Title / Caption</label>
-            <input type="text" id="gal-title" class="ctrl" />
-          </div>
-        </div>
-        <div class="field">
-          <label for="gal-desc">හඳුන්වාදීම / Description</label>
-          <textarea id="gal-desc" rows="2" class="ctrl"></textarea>
-        </div>
-        <button type="button" id="add-gallery-btn" class="btn btn-save-red btn-sm">+ Add to Gallery</button>
-        <div id="gallery-items-list"></div>
+      <div class="f-group">
+        <label for="cfg-hero-sub">Hero Subtitle</label>
+        <textarea id="cfg-hero-sub" rows="2" class="inp"></textarea>
       </div>
-    </div>
 
-    <div class="tab-pane hidden" data-pane="admincfg">
-      <h2 class="pane-title">Admin Panel Settings &amp; Handover Backup</h2>
-      <div class="grid-2">
-        <div class="field">
-          <label for="adm-title-input">Admin Panel Heading</label>
-          <input type="text" id="adm-title-input" class="ctrl" />
+      <div class="form-grid-2">
+        <div class="f-group">
+          <label for="cfg-hero-pill">Hero Top Tag</label>
+          <input type="text" id="cfg-hero-pill" class="inp" />
         </div>
-        <div class="field">
-          <label for="adm-user-input">Admin Username</label>
-          <input type="text" id="adm-user-input" class="ctrl" />
+        <div class="f-group">
+          <label for="cfg-hero-cta">Hero Primary Button Text</label>
+          <input type="text" id="cfg-hero-cta" class="inp" />
         </div>
-        <div class="field">
-          <label for="adm-new-password">New Password (වෙනස් කරන්නේ නම් පමණක්)</label>
-          <input type="password" id="adm-new-password" class="ctrl" placeholder="Leave blank to keep current" />
+        <div class="f-group">
+          <label for="cfg-hero-wa">Hero WhatsApp Button Text</label>
+          <input type="text" id="cfg-hero-wa" class="inp" />
+        </div>
+        <div class="f-group">
+          <label for="cfg-services-heading">Services Section Heading</label>
+          <input type="text" id="cfg-services-heading" class="inp" />
         </div>
       </div>
 
-      <div class="grid-2" style="margin-top: 8px;">
-        <div class="color-box"><span>Admin Background</span><input type="color" id="adm-bg-color" /></div>
-        <div class="color-box"><span>Admin Card Color</span><input type="color" id="adm-card-color" /></div>
-        <div class="color-box"><span>Admin Accent Color</span><input type="color" id="adm-accent-color" /></div>
-        <div class="color-box"><span>Admin Text Color</span><input type="color" id="adm-text-color" /></div>
+      <div class="f-group">
+        <label for="cfg-services-desc">Services Section Description</label>
+        <textarea id="cfg-services-desc" rows="2" class="inp"></textarea>
       </div>
 
-      <div class="sub-block">
-        <h3>Backup &amp; Restore (JSON)</h3>
-        <p class="hint">වෙනත් කෙනෙකුට/device එකකට සියලු settings ගෙනියන්න Export කරලා Import කරන්න.</p>
-        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px;">
-          <button type="button" id="export-json-btn" class="btn btn-outline btn-sm">Export Config JSON</button>
-          <label class="btn btn-outline btn-sm" style="cursor: pointer;">
-            Import Config JSON
-            <input type="file" id="import-json-file" accept="application/json" style="display: none;" />
-          </label>
+      <div class="f-group">
+        <label for="cfg-footer-copy">Footer Copyright</label>
+        <input type="text" id="cfg-footer-copy" class="inp" />
+      </div>
+    </section>
+
+    <!-- PANE 3: SERVICE TABS, DESCRIPTIONS, IMAGES & VIDEOS -->
+    <section class="ctrl-pane hidden" data-pane="services-tab">
+      <h2 class="pane-heading">Service Tabs — Add / Remove, Details, Images &amp; Videos</h2>
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px;">
+        <input type="text" id="new-service-name" class="inp" style="max-width: 300px;" placeholder="නව Service Tab නම..." />
+        <button type="button" id="add-new-service-btn" class="btn btn-red btn-sm">+ Add Service Tab</button>
+      </div>
+
+      <div id="services-editor-list"></div>
+    </section>
+
+    <!-- PANE 4: CONTACT NUMBER & ADMIN LOGIN -->
+    <section class="ctrl-pane hidden" data-pane="admin-settings">
+      <h2 class="pane-heading">Contact Number &amp; Admin Panel Settings</h2>
+
+      <div class="form-grid-2">
+        <div class="f-group">
+          <label for="cfg-whatsapp-num">WhatsApp Number (Country code included)</label>
+          <input type="text" id="cfg-whatsapp-num" class="inp" />
+        </div>
+        <div class="f-group">
+          <label for="cfg-phone-display">Display &amp; Copy Phone Number</label>
+          <input type="text" id="cfg-phone-display" class="inp" />
+        </div>
+        <div class="f-group">
+          <label for="cfg-phone-call">Call Link Number (tel:)</label>
+          <input type="text" id="cfg-phone-call" class="inp" />
+        </div>
+        <div class="f-group">
+          <label for="cfg-info-title">Contact Info Card Title</label>
+          <input type="text" id="cfg-info-title" class="inp" />
         </div>
       </div>
-    </div>
+
+      <div class="f-group">
+        <label for="cfg-info-text">Contact Info Card Description</label>
+        <textarea id="cfg-info-text" rows="2" class="inp"></textarea>
+      </div>
+
+      <hr class="divider-line" />
+      <h3 style="margin-bottom: 12px;">Admin Login Credentials</h3>
+      <div class="form-grid-2">
+        <div class="f-group">
+          <label for="cfg-panel-title">Control Panel Title</label>
+          <input type="text" id="cfg-panel-title" class="inp" />
+        </div>
+        <div class="f-group">
+          <label for="cfg-admin-user">Admin Username</label>
+          <input type="text" id="cfg-admin-user" class="inp" />
+        </div>
+        <div class="f-group">
+          <label for="cfg-admin-new-pass">New Password (වෙනස් කිරීමට අවශ්‍ය නම් පමණක්)</label>
+          <input type="password" id="cfg-admin-new-pass" class="inp" placeholder="Leave blank to keep current" />
+        </div>
+      </div>
+    </section>
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>

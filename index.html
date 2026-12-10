@@ -1,81 +1,87 @@
 <!DOCTYPE html>
-<html lang="si">
+<html lang="si" data-effect="smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tharanga Studio</title>
+  <title>Tharanga Studio And Digital Color Lab</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Gemunu+Libre:wght@500;700&family=Inter:wght@400;600;700&family=Montserrat:wght@500;700&family=Noto+Sans+Sinhala:wght@400;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Gemunu+Libre:wght@500;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="site-header">
-    <div class="container nav-wrap">
-      <a href="#" class="brand">
-        <span id="logo-main">THARANGA</span>
-        <span id="logo-accent">STUDIO</span>
+    <div class="container nav-inner">
+      <a href="#hero" class="brand-wrap" id="brand-link">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text" id="site-brand-name">Tharanga Studio And Digital Color Lab</span>
       </a>
-      <nav class="nav-links">
-        <a href="#services-section">Services</a>
-        <a href="#gallery-section">Gallery</a>
-        <a href="#contact-section">Contact</a>
-        <a href="admin.html" class="btn btn-sm btn-outline">Admin</a>
+
+      <nav class="nav-menu" id="nav-menu">
+        <a href="#services">Services</a>
+        <a href="#contact">Contact</a>
+        <a href="admin.html" class="nav-admin-link">Admin Panel</a>
       </nav>
     </div>
   </header>
 
   <main>
-    <section id="hero-section" class="hero">
-      <div class="container hero-content">
-        <h1 class="hero-lines">
-          <span id="hero-line-1" class="hero-line-1"></span>
-          <span id="hero-line-2" class="hero-line-2"></span>
-        </h1>
-        <p id="hero-subtitle"></p>
+    <!-- HERO SECTION -->
+    <section id="hero" class="hero-section">
+      <div class="hero-overlay" id="hero-overlay"></div>
+      <div class="container hero-content fx-item">
+        <span class="hero-pill" id="hero-pill">DIGITAL COLOR LAB &amp; CUSTOM PRINTING</span>
+        <h1 class="hero-title" id="hero-title">කලාත්මක උසස් නිමාවකින් යුත් කල්පවතින චායාරූප සදහා</h1>
+        <p class="hero-sub" id="hero-sub">උසස් තත්ත්වයේ ඡායාරූපකරණය, ඩිජිටල් මුද්‍රණ සහ විශේෂිත තෑගි නිර්මාණ එකම තැනකින්.</p>
         <div class="hero-actions">
-          <a href="#services-section" class="btn"><span id="hero-btn-text"></span></a>
-          <a id="whatsapp-link" href="#" target="_blank" rel="noopener" class="btn btn-outline">WhatsApp</a>
+          <a href="#services" class="btn btn-red" id="hero-cta-btn">Explore Services</a>
+          <a href="#" target="_blank" rel="noopener" class="btn btn-white" id="hero-wa-btn">WhatsApp Order</a>
         </div>
       </div>
     </section>
 
-    <section id="services-section" class="section">
+    <!-- SERVICES WITH TABS -->
+    <section id="services" class="section-pad">
       <div class="container">
-        <div class="section-header">
-          <h2>Services</h2>
-          <p>අපගේ සේවා සහ එක් එක් සේවාවේ හඳුන්වාදීම</p>
+        <div class="section-head fx-item">
+          <span class="section-tag" id="services-tag">OUR SERVICES</span>
+          <h2 class="section-heading" id="services-heading">අපගේ සේවාවන්</h2>
+          <p class="section-desc" id="services-desc">පහත Tab එකක් තෝරා එම සේවාවේ විස්තර, ඡායාරූප / වීඩියෝ බලා <strong>Tap Your Order</strong> මඟින් WhatsApp හරහා ඇණවුම යොමු කරන්න.</p>
         </div>
-        <div id="services-grid" class="grid"></div>
+
+        <div class="service-tabs-bar" id="service-tabs-bar" role="tablist" aria-label="Services Tabs"></div>
+        <div class="service-detail-box fx-item" id="service-detail-box" role="tabpanel"></div>
       </div>
     </section>
 
-    <section id="gallery-section" class="section">
+    <!-- CONTACT SECTION -->
+    <section id="contact" class="section-pad contact-section">
       <div class="container">
-        <div class="section-header">
-          <h2>Gallery</h2>
-          <p>ඡායාරූප සහ වීඩියෝ එකතුව</p>
+        <div class="section-head fx-item">
+          <span class="section-tag">CONTACT DETAILS</span>
+          <h2 class="section-heading" id="contact-heading">සම්බන්ධ වන්න</h2>
+          <p class="section-desc" id="contact-desc">ඇණවුම් සහ විමසීම් සඳහා +94705537057 අංකයට WhatsApp පණිවිඩයක් යවන්න, Call කරන්න හෝ Copy කරගන්න.</p>
         </div>
-        <div id="gallery-grid" class="grid"></div>
-      </div>
-    </section>
 
-    <section id="contact-section" class="section">
-      <div class="container">
-        <div class="card contact-card">
-          <h2>Contact</h2>
-          <p id="footer-tagline" class="card-desc" style="margin-top: 8px;"></p>
-          <div class="contact-rows">
-            <div class="contact-box">
-              <small>Phone</small>
-              <a id="phone-link" href="tel:0705537057" style="color: var(--primary); font-weight: 700; text-decoration: none;">
-                <span id="phone-display"></span>
-              </a>
+        <div class="contact-grid fx-item">
+          <div class="contact-card">
+            <div class="contact-label">WhatsApp &amp; Phone Number</div>
+            <div class="number-box">
+              <span class="number-value" id="contact-phone-display">+94705537057</span>
+              <button type="button" class="btn btn-black btn-sm" id="copy-phone-btn">Copy Number</button>
             </div>
-            <div class="contact-box">
-              <small>WhatsApp</small>
-              <strong id="whatsapp-display"></strong>
+            <p class="copy-status" id="copy-status" aria-live="polite"></p>
+
+            <div class="contact-actions">
+              <a href="#" target="_blank" rel="noopener" class="btn btn-red" id="contact-wa-btn">WhatsApp Message</a>
+              <a href="tel:+94705537057" class="btn btn-outline-red" id="contact-call-btn">Call Now</a>
             </div>
+          </div>
+
+          <div class="contact-card contact-info-card">
+            <div class="contact-label">Studio Info</div>
+            <h3 class="info-card-title" id="info-card-title">Tharanga Studio And Digital Color Lab</h3>
+            <p class="info-card-text" id="info-card-text">කලාත්මක උසස් නිමාවකින් යුත් කල්පවතින ඡායාරූප, ID / Passport සේවා, Framing සහ සියලුම Digital &amp; Gift Printing සේවාවන් විශ්වාසනීයව ඉටු කර දෙනු ලැබේ.</p>
           </div>
         </div>
       </div>
@@ -83,9 +89,9 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-wrap">
-      <span id="copyright-text"></span>
-      <span id="developer-credit" class="footer-credit">Developed by Savindu lakshan</span>
+    <div class="container footer-inner">
+      <span id="footer-copy">© 2026 Tharanga Studio And Digital Color Lab. All Rights Reserved.</span>
+      <a href="admin.html" class="footer-admin-link">Admin Control Panel</a>
     </div>
   </footer>
 
