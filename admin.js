@@ -1,4 +1,4 @@
-const AUTH_KEY = "tharanga_admin_auth_v2";
+const AUTH_KEY = "tharanga_admin_auth_v3";
 
 function readFileAsDataUrl(file) {
   return new Promise((resolve, reject) => {
@@ -45,24 +45,47 @@ function populateForm(cfg) {
   val("c-button-text", cfg.colors.buttonText);
   val("c-footer-bg", cfg.colors.footerBg);
 
-  // Tab 2: Website Text & Font
-  val("t-page-title", cfg.textFont.pageTitle);
-  val("t-logo-main", cfg.textFont.logoMain);
-  val("t-logo-accent", cfg.textFont.logoAccent);
-  val("t-hero-heading", cfg.textFont.heroHeading);
-  val("t-hero-subtitle", cfg.textFont.heroSubtitle);
-  val("t-hero-btn", cfg.textFont.heroButtonText);
-  val("t-whatsapp", cfg.textFont.whatsapp);
-  val("t-phone-display", cfg.textFont.phoneDisplay);
-  val("t-phone-raw", cfg.textFont.phoneRaw);
-  val("t-copyright", cfg.textFont.copyright);
-  val("t-footer-tagline", cfg.textFont.footerTagline);
-  val("t-developer-credit", cfg.textFont.developerCredit);
-  val("f-body-font", cfg.textFont.bodyFont);
-  val("f-heading-font", cfg.textFont.headingFont);
-  val("f-base-size", cfg.textFont.baseFontSize);
+  // Tab 2: Website Text & Font (including individual text sizes & colors)
+  const tf = cfg.textFont;
+  val("t-page-title", tf.pageTitle);
+  val("t-logo-main", tf.logoMain);
+  val("t-logo-accent", tf.logoAccent);
+  val("t-hero-heading", tf.heroHeading);
+  val("t-hero-subtitle", tf.heroSubtitle);
+  val("t-hero-btn", tf.heroButtonText);
+  val("t-whatsapp", tf.whatsapp);
+  val("t-phone-display", tf.phoneDisplay);
+  val("t-phone-raw", tf.phoneRaw);
+  val("t-copyright", tf.copyright);
+  val("t-footer-tagline", tf.footerTagline);
+  val("t-developer-credit", tf.developerCredit);
 
-  // Tab 3: Upload Image (Background photo + items)
+  val("f-body-font", tf.bodyFont);
+  val("f-heading-font", tf.headingFont);
+
+  val("sz-logo", tf.logoSize);
+  val("col-logo", tf.logoColor);
+  val("col-logo-accent", tf.logoAccentColor);
+
+  val("sz-hero-title", tf.heroTitleSize);
+  val("col-hero-title", tf.heroTitleColor);
+
+  val("sz-hero-sub", tf.heroSubSize);
+  val("col-hero-sub", tf.heroSubColor);
+
+  val("sz-section-title", tf.sectionTitleSize);
+  val("col-section-title", tf.sectionTitleColor);
+
+  val("sz-card-title", tf.cardTitleSize);
+  val("col-card-title", tf.cardTitleColor);
+
+  val("sz-card-desc", tf.cardDescSize);
+  val("col-card-desc", tf.cardDescColor);
+
+  val("sz-footer", tf.footerSize);
+  val("col-footer", tf.footerColor);
+
+  // Tab 3: Upload Image (Background photo + Services + Gallery)
   val("img-bg-url", cfg.images.backgroundPhoto);
   val("img-overlay", cfg.images.overlayOpacity ?? 0.65);
   const bgPrev = document.getElementById("img-bg-preview");
@@ -71,8 +94,8 @@ function populateForm(cfg) {
     bgPrev.style.display = cfg.images.backgroundPhoto ? "block" : "none";
   }
 
-  renderUploadItems("service-items-list", cfg.images.serviceItems, "serviceItems");
-  renderUploadItems("gallery-items-list", cfg.images.galleryItems, "galleryItems");
+  renderServiceManager(cfg.images.serviceItems || []);
+  renderGalleryManager(cfg.images.galleryItems || []);
 
   // Tab 4: Admin Panel Settings
   val("adm-title-input", cfg.adminPanel.title);
@@ -114,9 +137,31 @@ function gatherForm(baseCfg) {
     copyright: g("t-copyright"),
     footerTagline: g("t-footer-tagline"),
     developerCredit: g("t-developer-credit"),
+
     bodyFont: g("f-body-font"),
     headingFont: g("f-heading-font"),
-    baseFontSize: Number(g("f-base-size")) || 16
+
+    logoSize: Number(g("sz-logo")) || 20,
+    logoColor: g("col-logo"),
+    logoAccentColor: g("col-logo-accent"),
+
+    heroTitleSize: Number(g("sz-hero-title")) || 48,
+    heroTitleColor: g("col-hero-title"),
+
+    heroSubSize: Number(g("sz-hero-sub")) || 18,
+    heroSubColor: g("col-hero-sub"),
+
+    sectionTitleSize: Number(g("sz-section-title")) || 32,
+    sectionTitleColor: g("col-section-title"),
+
+    cardTitleSize: Number(g("sz-card-title")) || 18,
+    cardTitleColor: g("col-card-title"),
+
+    cardDescSize: Number(g("sz-card-desc")) || 15,
+    cardDescColor: g("col-card-desc"),
+
+    footerSize: Number(g("sz-footer")) || 14,
+    footerColor: g("col-footer")
   };
 
   next.images = {
@@ -154,28 +199,28 @@ async function persistAll(auto = false) {
   setStatus(auto ? "Auto Saved" : "Saved Now");
 }
 
-function renderUploadItems(containerId, list, keyName) {
-  const container = document.getElementById(containerId);
+function renderServiceManager(services) {
+  const container = document.getElementById("service-items-list");
   if (!container) return;
-  const items = Array.isArray(list) ? list : [];
 
-  if (!items.length) {
-    container.innerHTML = `<p class="hint">තවම item එකක් එකතු කර නැත.</p>`;
+  if (!services.length) {
+    container.innerHTML = `<p class="hint">තවම Service එකක් එකතු කර නැත.</p>`;
     return;
   }
 
-  container.innerHTML = items
+  container.innerHTML = services
     .map(
-      (it) => `
-    <div class="item-card" data-id="${escapeHtml(it.id)}">
-      <img src="${escapeHtml(it.image)}" alt="${escapeHtml(it.title || "")}" class="item-thumb" />
+      (srv) => `
+    <div class="item-card" data-id="${escapeHtml(srv.id)}">
+      <img src="${escapeHtml(srv.image || "")}" alt="${escapeHtml(srv.title || "")}" class="item-thumb" />
       <div class="item-inputs">
-        <input type="text" class="ctrl item-title" value="${escapeHtml(it.title || "")}" placeholder="නම / Title" />
-        <textarea rows="2" class="ctrl item-desc" placeholder="හඳුන්වාදීම / Description">${escapeHtml(it.description || "")}</textarea>
+        <input type="text" class="ctrl srv-edit-title" value="${escapeHtml(srv.title || "")}" placeholder="Service නම" />
+        <textarea rows="2" class="ctrl srv-edit-desc" placeholder="මේ Service එක ගැන හඳුන්වාදීම">${escapeHtml(srv.description || "")}</textarea>
+        <input type="file" accept="image/*" class="ctrl srv-edit-file" />
       </div>
       <div class="item-btns">
-        <button type="button" class="btn btn-sm item-save">Update</button>
-        <button type="button" class="btn btn-sm btn-danger item-del">Delete</button>
+        <button type="button" class="btn btn-sm srv-save-btn">Save Service</button>
+        <button type="button" class="btn btn-sm btn-danger srv-del-btn">Remove</button>
       </div>
     </div>`
     )
@@ -184,23 +229,90 @@ function renderUploadItems(containerId, list, keyName) {
   container.querySelectorAll(".item-card").forEach((card) => {
     const id = card.getAttribute("data-id");
 
-    card.querySelector(".item-save")?.addEventListener("click", () => {
+    card.querySelector(".srv-save-btn")?.addEventListener("click", async () => {
       const cfg = loadConfig();
-      const title = card.querySelector(".item-title")?.value ?? "";
-      const description = card.querySelector(".item-desc")?.value ?? "";
-      cfg.images[keyName] = cfg.images[keyName].map((x) =>
+      const title = card.querySelector(".srv-edit-title")?.value ?? "";
+      const description = card.querySelector(".srv-edit-desc")?.value ?? "";
+      const file = card.querySelector(".srv-edit-file")?.files?.[0];
+      const newImg = file ? await readFileAsDataUrl(file) : null;
+
+      cfg.images.serviceItems = cfg.images.serviceItems.map((item) =>
+        item.id === id
+          ? { ...item, title, description, image: newImg || item.image }
+          : item
+      );
+      saveConfig(cfg);
+      populateForm(cfg);
+      setStatus("Service Updated");
+    });
+
+    card.querySelector(".srv-del-btn")?.addEventListener("click", () => {
+      const cfg = loadConfig();
+      cfg.images.serviceItems = cfg.images.serviceItems.filter((item) => item.id !== id);
+      saveConfig(cfg);
+      populateForm(cfg);
+      setStatus("Service Removed");
+    });
+  });
+}
+
+function renderGalleryManager(gallery) {
+  const container = document.getElementById("gallery-items-list");
+  if (!container) return;
+
+  if (!gallery.length) {
+    container.innerHTML = `<p class="hint">Gallery එකේ තවම Photos / Videos නැත.</p>`;
+    return;
+  }
+
+  container.innerHTML = gallery
+    .map((item) => {
+      const src = item.src || item.image || "";
+      const isVid =
+        item.mediaType === "video" ||
+        src.startsWith("data:video/") ||
+        /\.(mp4|webm|ogg)(\?|$)/i.test(src) ||
+        /youtube\.com|youtu\.be/i.test(src);
+
+      const preview = isVid
+        ? `<div class="item-thumb media-badge">VIDEO</div>`
+        : `<img src="${escapeHtml(src)}" alt="${escapeHtml(item.title || "")}" class="item-thumb" />`;
+
+      return `
+      <div class="item-card" data-id="${escapeHtml(item.id)}">
+        ${preview}
+        <div class="item-inputs">
+          <input type="text" class="ctrl gal-edit-title" value="${escapeHtml(item.title || "")}" placeholder="Title / Caption" />
+          <textarea rows="2" class="ctrl gal-edit-desc" placeholder="හඳුන්වාදීම / Description">${escapeHtml(item.description || "")}</textarea>
+        </div>
+        <div class="item-btns">
+          <button type="button" class="btn btn-sm gal-save-btn">Save</button>
+          <button type="button" class="btn btn-sm btn-danger gal-del-btn">Remove</button>
+        </div>
+      </div>`;
+    })
+    .join("");
+
+  container.querySelectorAll(".item-card").forEach((card) => {
+    const id = card.getAttribute("data-id");
+
+    card.querySelector(".gal-save-btn")?.addEventListener("click", () => {
+      const cfg = loadConfig();
+      const title = card.querySelector(".gal-edit-title")?.value ?? "";
+      const description = card.querySelector(".gal-edit-desc")?.value ?? "";
+      cfg.images.galleryItems = cfg.images.galleryItems.map((x) =>
         x.id === id ? { ...x, title, description } : x
       );
       saveConfig(cfg);
-      setStatus("Item Updated");
+      setStatus("Gallery Item Updated");
     });
 
-    card.querySelector(".item-del")?.addEventListener("click", () => {
+    card.querySelector(".gal-del-btn")?.addEventListener("click", () => {
       const cfg = loadConfig();
-      cfg.images[keyName] = cfg.images[keyName].filter((x) => x.id !== id);
+      cfg.images.galleryItems = cfg.images.galleryItems.filter((x) => x.id !== id);
       saveConfig(cfg);
       populateForm(cfg);
-      setStatus("Item Deleted");
+      setStatus("Gallery Item Removed");
     });
   });
 }
@@ -263,7 +375,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("save-now-btn")?.addEventListener("click", () => persistAll(false));
 
-  // Auto save when changing inputs
   shell?.addEventListener("input", () => {
     if (document.getElementById("auto-save-toggle")?.checked) {
       clearTimeout(persistAll._t);
@@ -271,7 +382,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Upload Background / Hero photo
+  // Background / Hero photo upload
   document.getElementById("img-bg-file")?.addEventListener("change", async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -286,7 +397,7 @@ document.addEventListener("DOMContentLoaded", () => {
     await persistAll(true);
   });
 
-  // Add Service Item Photo + Introduction
+  // Add Service + Photo + Introduction
   document.getElementById("add-service-btn")?.addEventListener("click", async () => {
     const file = document.getElementById("srv-file")?.files?.[0];
     const urlVal = (document.getElementById("srv-url")?.value || "").trim();
@@ -294,43 +405,84 @@ document.addEventListener("DOMContentLoaded", () => {
     const description = (document.getElementById("srv-desc")?.value || "").trim();
 
     const image = file ? await readFileAsDataUrl(file) : urlVal;
-    if (!image) return setStatus("Service photo එකක් තෝරන්න හෝ URL දාන්න.", true);
+    if (!image) return setStatus("Service එකට photo එකක් upload කරන්න හෝ URL දාන්න.", true);
 
     const cfg = gatherForm(loadConfig());
     cfg.images.serviceItems = [
-      { id: `srv-${Date.now()}`, title, description, image },
-      ...(cfg.images.serviceItems || [])
+      ...(cfg.images.serviceItems || []),
+      { id: `srv-${Date.now()}`, title, description, image }
     ];
     saveConfig(cfg);
     populateForm(cfg);
+
     document.getElementById("srv-file").value = "";
     document.getElementById("srv-url").value = "";
     document.getElementById("srv-title").value = "";
     document.getElementById("srv-desc").value = "";
-    setStatus("Service Item Added");
+    setStatus("New Service Added");
   });
 
-  // Add Gallery Photo + Introduction
+  // Add multiple Gallery Photos / Videos at once
   document.getElementById("add-gallery-btn")?.addEventListener("click", async () => {
-    const file = document.getElementById("gal-file")?.files?.[0];
+    const files = Array.from(document.getElementById("gal-files")?.files || []);
     const urlVal = (document.getElementById("gal-url")?.value || "").trim();
-    const title = (document.getElementById("gal-title")?.value || "").trim() || "Gallery Photo";
+    const mediaType = document.getElementById("gal-media-type")?.value || "auto";
+    const title = (document.getElementById("gal-title")?.value || "").trim() || "Gallery Item";
     const description = (document.getElementById("gal-desc")?.value || "").trim();
 
-    const image = file ? await readFileAsDataUrl(file) : urlVal;
-    if (!image) return setStatus("Gallery photo එකක් තෝරන්න හෝ URL දාන්න.", true);
-
     const cfg = gatherForm(loadConfig());
-    cfg.images.galleryItems = [
-      { id: `gal-${Date.now()}`, title, description, image },
-      ...(cfg.images.galleryItems || [])
-    ];
-    saveConfig(cfg);
-    populateForm(cfg);
-    document.getElementById("gal-file").value = "";
-    document.getElementById("gal-url").value = "";
-    document.getElementById("gal-title").value = "";
-    document.getElementById("gal-desc").value = "";
-    setStatus("Gallery Photo Added");
+    const newEntries = [];
+
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      const dataUrl = await readFileAsDataUrl(f);
+      const detectedType =
+        mediaType !== "auto"
+          ? mediaType
+          : f.type.startsWith("video/")
+          ? "video"
+          : "image";
+      newEntries.push({
+        id: `gal-${Date.now()}-${i}`,
+        mediaType: detectedType,
+        title: files.length > 1 ? `${title} (${i + 1})` : title,
+        description,
+        src: dataUrl
+      });
+    }
+
+    if (urlVal) {
+      const detectedType =
+        mediaType !== "auto"
+          ? mediaType
+          : /\.(mp4|webm|ogg)(\?|$)|youtube\.com|youtu\.be/i.test(urlVal)
+          ? "video"
+          : "image";
+      newEntries.push({
+        id: `gal-${Date.now()}-url`,
+        mediaType: detectedType,
+        title,
+        description,
+        src: urlVal
+      });
+    }
+
+    if (!newEntries.length) {
+      return setStatus("Photo/Video file(s) තෝරන්න හෝ URL එකක් දාන්න.", true);
+    }
+
+    try {
+      cfg.images.galleryItems = [...newEntries, ...(cfg.images.galleryItems || [])];
+      saveConfig(cfg);
+      populateForm(cfg);
+
+      document.getElementById("gal-files").value = "";
+      document.getElementById("gal-url").value = "";
+      document.getElementById("gal-title").value = "";
+      document.getElementById("gal-desc").value = "";
+      setStatus(`${newEntries.length} Gallery item(s) added`);
+    } catch {
+      setStatus("Storage full: විශාල video files සඳහා YouTube/MP4 URL භාවිතා කරන්න.", true);
+    }
   });
 });

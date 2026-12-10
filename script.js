@@ -1,4 +1,4 @@
-const STORAGE_KEY = "tharanga_studio_master_v2";
+const STORAGE_KEY = "tharanga_studio_master_v3";
 
 const FONT_MAP = {
   system: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
@@ -34,9 +34,31 @@ const DEFAULT_CONFIG = {
     copyright: "© 2026 Tharanga Studio. All Rights Reserved.",
     footerTagline: "ඔබේ ඕනෑම ඇණවුමක් සඳහා අපව සම්බන්ධ කරගන්න",
     developerCredit: "Developed by Savindu lakshan",
+
     bodyFont: "noto_sinhala",
     headingFont: "noto_sinhala",
-    baseFontSize: 16
+
+    logoSize: 20,
+    logoColor: "#f5f5f7",
+    logoAccentColor: "#ef4444",
+
+    heroTitleSize: 48,
+    heroTitleColor: "#ffffff",
+
+    heroSubSize: 18,
+    heroSubColor: "#d4d4d8",
+
+    sectionTitleSize: 32,
+    sectionTitleColor: "#f5f5f7",
+
+    cardTitleSize: 18,
+    cardTitleColor: "#ef4444",
+
+    cardDescSize: 15,
+    cardDescColor: "#a1a1aa",
+
+    footerSize: 14,
+    footerColor: "#a1a1aa"
   },
   images: {
     backgroundPhoto:
@@ -61,9 +83,10 @@ const DEFAULT_CONFIG = {
     galleryItems: [
       {
         id: "gal-1",
-        title: "Studio Highlight",
-        description: "අපගේ ස්ටුඩියෝ නිර්මාණ එකතුව.",
-        image:
+        mediaType: "image",
+        title: "Studio Highlight Photo",
+        description: "අපගේ ස්ටුඩියෝ ඡායාරූප එකතුව.",
+        src:
           "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80"
       }
     ]
@@ -128,6 +151,35 @@ function escapeHtml(str) {
     .replaceAll("'", "&#39;");
 }
 
+function getYouTubeEmbedUrl(url) {
+  if (!url) return null;
+  const watchMatch = url.match(/[?&]v=([a-zA-Z0-9_-]{6,})/);
+  if (watchMatch) return `https://www.youtube.com/embed/${watchMatch[1]}`;
+  const shortMatch = url.match(/youtu\.be\/([a-zA-Z0-9_-]{6,})/);
+  if (shortMatch) return `https://www.youtube.com/embed/${shortMatch[1]}`;
+  return null;
+}
+
+function renderMediaElement(item) {
+  const src = item.src || item.image || "";
+  const title = escapeHtml(item.title || "");
+  const isVideo =
+    item.mediaType === "video" ||
+    src.startsWith("data:video/") ||
+    /\.(mp4|webm|ogg)(\?|$)/i.test(src) ||
+    /youtube\.com|youtu\.be/i.test(src);
+
+  if (isVideo) {
+    const yt = getYouTubeEmbedUrl(src);
+    if (yt) {
+      return `<iframe src="${escapeHtml(yt)}" title="${title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+    }
+    return `<video src="${escapeHtml(src)}" controls playsinline preload="metadata"></video>`;
+  }
+
+  return `<img src="${escapeHtml(src)}" alt="${title}" loading="lazy" />`;
+}
+
 function applyWebsiteConfig(cfg) {
   const data = cfg || loadConfig();
   const root = document.documentElement;
@@ -149,7 +201,29 @@ function applyWebsiteConfig(cfg) {
   root.style.setProperty("--hero-overlay", `rgba(7, 7, 9, ${alpha})`);
   root.style.setProperty("--font-body", FONT_MAP[tf.bodyFont] || FONT_MAP.system);
   root.style.setProperty("--font-heading", FONT_MAP[tf.headingFont] || FONT_MAP.system);
-  root.style.setProperty("--font-size-base", `${Number(tf.baseFontSize) || 16}px`);
+
+  // Per-element size & color
+  root.style.setProperty("--sz-logo", `${Number(tf.logoSize) || 20}px`);
+  root.style.setProperty("--col-logo", tf.logoColor || "#f5f5f7");
+  root.style.setProperty("--col-logo-accent", tf.logoAccentColor || "#ef4444");
+
+  root.style.setProperty("--sz-hero-title", `${Number(tf.heroTitleSize) || 48}px`);
+  root.style.setProperty("--col-hero-title", tf.heroTitleColor || "#ffffff");
+
+  root.style.setProperty("--sz-hero-sub", `${Number(tf.heroSubSize) || 18}px`);
+  root.style.setProperty("--col-hero-sub", tf.heroSubColor || "#d4d4d8");
+
+  root.style.setProperty("--sz-section-title", `${Number(tf.sectionTitleSize) || 32}px`);
+  root.style.setProperty("--col-section-title", tf.sectionTitleColor || "#f5f5f7");
+
+  root.style.setProperty("--sz-card-title", `${Number(tf.cardTitleSize) || 18}px`);
+  root.style.setProperty("--col-card-title", tf.cardTitleColor || "#ef4444");
+
+  root.style.setProperty("--sz-card-desc", `${Number(tf.cardDescSize) || 15}px`);
+  root.style.setProperty("--col-card-desc", tf.cardDescColor || "#a1a1aa");
+
+  root.style.setProperty("--sz-footer", `${Number(tf.footerSize) || 14}px`);
+  root.style.setProperty("--col-footer", tf.footerColor || "#a1a1aa");
 
   document.title = tf.pageTitle || "Tharanga Studio";
 
@@ -182,15 +256,33 @@ function applyWebsiteConfig(cfg) {
       : "none";
   }
 
-  const renderCards = (containerId, list) => {
-    const el = document.getElementById(containerId);
-    if (!el) return;
-    const arr = Array.isArray(list) ? list : [];
-    el.innerHTML = arr
+  // Services with per-service photo & introduction
+  const srvGrid = document.getElementById("services-grid");
+  if (srvGrid) {
+    const services = Array.isArray(img.serviceItems) ? img.serviceItems : [];
+    srvGrid.innerHTML = services
+      .map(
+        (srv) => `
+      <article class="card">
+        <img src="${escapeHtml(srv.image || "")}" alt="${escapeHtml(srv.title || "")}" loading="lazy" />
+        <div class="card-body">
+          <h3 class="card-title">${escapeHtml(srv.title || "")}</h3>
+          <p class="card-desc">${escapeHtml(srv.description || "")}</p>
+        </div>
+      </article>`
+      )
+      .join("");
+  }
+
+  // Gallery with unlimited photos & videos + introduction
+  const galGrid = document.getElementById("gallery-grid");
+  if (galGrid) {
+    const gallery = Array.isArray(img.galleryItems) ? img.galleryItems : [];
+    galGrid.innerHTML = gallery
       .map(
         (item) => `
       <article class="card">
-        <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title || "")}" loading="lazy" />
+        ${renderMediaElement(item)}
         <div class="card-body">
           <h3 class="card-title">${escapeHtml(item.title || "")}</h3>
           <p class="card-desc">${escapeHtml(item.description || "")}</p>
@@ -198,10 +290,7 @@ function applyWebsiteConfig(cfg) {
       </article>`
       )
       .join("");
-  };
-
-  renderCards("services-grid", img.serviceItems);
-  renderCards("gallery-grid", img.galleryItems);
+  }
 }
 
 if (document.getElementById("hero-section") || document.getElementById("services-grid")) {
