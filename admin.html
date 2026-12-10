@@ -12,12 +12,12 @@
     }
     .ctrl-wrap {
       max-width: 1080px;
-      margin: 28px auto 80px;
+      margin: 24px auto 80px;
       padding: 0 18px;
     }
     .login-box {
       max-width: 390px;
-      margin: 90px auto;
+      margin: 80px auto;
       background: #ffffff;
       color: #111114;
       border-radius: 16px;
@@ -25,7 +25,7 @@
       border-top: 5px solid #dc2626;
     }
     .login-box h2 {
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       font-weight: 800;
     }
     .ctrl-header {
@@ -83,7 +83,6 @@
       border-radius: 16px;
       padding: 26px;
     }
-    .ctrl-pane.hidden,
     .hidden {
       display: none !important;
     }
@@ -234,14 +233,17 @@
 <body>
   <div id="login-screen" class="login-box">
     <h2>Admin Login</h2>
+    <p style="font-size:0.84rem; color:#52525b; margin-bottom:14px;">
+      Default: <strong>tharanga</strong> / <strong>2026</strong>
+    </p>
     <form id="admin-login-form">
       <div class="f-group">
         <label for="login-username">Username</label>
-        <input type="text" id="login-username" class="inp" required />
+        <input type="text" id="login-username" class="inp" value="tharanga" required />
       </div>
       <div class="f-group">
         <label for="login-password">Password</label>
-        <input type="password" id="login-password" class="inp" required />
+        <input type="password" id="login-password" class="inp" placeholder="2026" required />
       </div>
       <p id="login-error-msg" style="color: #dc2626; font-weight: 700; font-size: 0.88rem; margin-bottom: 10px;"></p>
       <button type="submit" class="btn btn-red" style="width: 100%;">Login</button>
@@ -262,9 +264,9 @@
       <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
         <input type="checkbox" id="autosave-checkbox" checked />
         <strong>Auto Save to Firebase</strong>
-        <span style="color: #d4d4d8; font-size: 0.86rem;">(වෙනස් කරන විට Firebase වල Save වේ)</span>
+        <span style="color: #d4d4d8; font-size: 0.86rem;">(වෙනස් කරන විට Save වේ)</span>
       </label>
-      <span id="firebase-status" style="color: #4ade80; font-weight: 700;">Connected</span>
+      <span id="firebase-status" style="color: #4ade80; font-weight: 700;">Ready</span>
     </div>
 
     <div class="ctrl-tabs">
@@ -274,7 +276,6 @@
       <button type="button" class="ctrl-tab-btn" data-pane="admin-settings">Admin &amp; Contact</button>
     </div>
 
-    <!-- PANE 1: HERO BACKGROUND, TEXT SIZE/COLOR, COLORS & EFFECTS -->
     <section class="ctrl-pane" data-pane="hero-style">
       <h2 class="pane-heading">Hero Background, Hero Text Size/Color, Colors &amp; Effects</h2>
 
@@ -362,7 +363,6 @@
       </div>
     </section>
 
-    <!-- PANE 2: TEXTS & FONTS -->
     <section class="ctrl-pane hidden" data-pane="texts-fonts">
       <h2 class="pane-heading">Website Texts &amp; Fonts</h2>
 
@@ -432,7 +432,6 @@
       </div>
     </section>
 
-    <!-- PANE 3: SERVICE TABS, DESCRIPTIONS, IMAGES & VIDEOS -->
     <section class="ctrl-pane hidden" data-pane="services-tab">
       <h2 class="pane-heading">Service Tabs — Add / Remove, Details, Images &amp; Videos</h2>
 
@@ -444,13 +443,12 @@
       <div id="services-editor-list"></div>
     </section>
 
-    <!-- PANE 4: CONTACT NUMBER & ADMIN LOGIN -->
     <section class="ctrl-pane hidden" data-pane="admin-settings">
       <h2 class="pane-heading">Contact Number &amp; Admin Panel Settings</h2>
 
       <div class="form-grid-2">
         <div class="f-group">
-          <label for="cfg-whatsapp-num">WhatsApp Number (Country code included)</label>
+          <label for="cfg-whatsapp-num">WhatsApp Number</label>
           <input type="text" id="cfg-whatsapp-num" class="inp" />
         </div>
         <div class="f-group">
@@ -484,7 +482,7 @@
           <input type="text" id="cfg-admin-user" class="inp" />
         </div>
         <div class="f-group">
-          <label for="cfg-admin-new-pass">New Password (වෙනස් කිරීමට අවශ්‍ය නම් පමණක්)</label>
+          <label for="cfg-admin-new-pass">New Password (වෙනස් කිරීමට පමණක්)</label>
           <input type="password" id="cfg-admin-new-pass" class="inp" placeholder="Leave blank to keep current" />
         </div>
       </div>
@@ -492,7 +490,7 @@
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="script.js"></script>
   <script src="admin.js"></script>
 </body>

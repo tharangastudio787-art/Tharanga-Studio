@@ -1,5 +1,5 @@
 const SESSION_AUTH_KEY = "tharanga_studio_admin_session_v1";
-let stateConfig = deepClone(DEFAULT_SITE_CONFIG);
+let stateConfig = typeof deepClone === "function" ? deepClone(DEFAULT_SITE_CONFIG) : {};
 
 function fileToDataUrl(file) {
   return new Promise((resolve, reject) => {
@@ -33,7 +33,7 @@ function renderServicesEditor() {
   const container = document.getElementById("services-editor-list");
   if (!container) return;
 
-  const services = stateConfig.services || [];
+  const services = Array.isArray(stateConfig.services) ? stateConfig.services : [];
   if (!services.length) {
     container.innerHTML = `<p style="color:#52525b;">තවම Service Tab එකක් නැත. ඉහළින් + Add Service Tab ඔබන්න.</p>`;
     return;
@@ -41,7 +41,7 @@ function renderServicesEditor() {
 
   container.innerHTML = services
     .map((srv, idx) => {
-      const mediaItems = toArray(srv.media);
+      const mediaItems = typeof toArray === "function" ? toArray(srv.media) : srv.media || [];
       const mediaCardsHtml = mediaItems
         .map((m, mIdx) => {
           const isVid =
@@ -88,7 +88,7 @@ function renderServicesEditor() {
 
           <div class="form-grid-2">
             <div class="f-group">
-              <label>Add Image(s) or Video File(s) to this Service</label>
+              <label>Add Image(s) or Video File(s)</label>
               <input type="file" accept="image/*,video/*" multiple class="inp srv-file-inp" data-srv-idx="${idx}" />
             </div>
             <div class="f-group">
@@ -110,7 +110,6 @@ function renderServicesEditor() {
     })
     .join("");
 
-  // Sync name/order/desc edits into stateConfig
   container.querySelectorAll(".srv-name-inp").forEach((inp) => {
     inp.addEventListener("input", () => {
       const i = Number(inp.getAttribute("data-srv-idx"));
@@ -141,7 +140,6 @@ function renderServicesEditor() {
     });
   });
 
-  // Remove entire service tab
   container.querySelectorAll(".remove-service-tab-btn").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const i = Number(btn.getAttribute("data-srv-idx"));
@@ -151,7 +149,6 @@ function renderServicesEditor() {
     });
   });
 
-  // Add image or video to service
   container.querySelectorAll(".add-srv-media-btn").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const i = Number(btn.getAttribute("data-srv-idx"));
@@ -172,8 +169,8 @@ function renderServicesEditor() {
       }
 
       try {
-        setFirebaseStatus("Uploading media to Firebase...");
-        srv.media = toArray(srv.media);
+        setFirebaseStatus("Saving media...");
+        srv.media = Array.isArray(srv.media) ? srv.media : [];
 
         for (let fIdx = 0; fIdx < files.length; fIdx++) {
           const f = files[fIdx];
@@ -203,12 +200,11 @@ function renderServicesEditor() {
         renderServicesEditor();
         await commitToFirebase(false);
       } catch {
-        setFirebaseStatus("Media save failed (large video files සඳහා URL/YouTube link භාවිතා කරන්න).", true);
+        setFirebaseStatus("Media save failed (large files සඳහා URL දාන්න).", true);
       }
     });
   });
 
-  // Remove single media item
   container.querySelectorAll(".del-media-btn").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const sIdx = Number(btn.getAttribute("data-srv-idx"));
@@ -224,7 +220,7 @@ function renderServicesEditor() {
 }
 
 function populateAdminFields(cfg) {
-  stateConfig = normalizeSiteConfig(cfg);
+  stateConfig = typeof normalizeSiteConfig === "function" ? normalizeSiteConfig(cfg) : cfg;
 
   setInputVal("cfg-hero-bg-url", stateConfig.heroBackground);
   setInputVal("cfg-hero-overlay", stateConfig.heroOverlayOpacity);
@@ -236,7 +232,7 @@ function populateAdminFields(cfg) {
     prevImg.style.display = "block";
   }
 
-  const t = stateConfig.typography;
+  const t = stateConfig.typography || {};
   setInputVal("sz-hero-title", t.heroSize);
   setInputVal("col-hero-title", t.heroColor);
   setInputVal("sz-hero-sub", t.heroSubSize);
@@ -250,7 +246,7 @@ function populateAdminFields(cfg) {
   setInputVal("sz-srv-desc", t.serviceDescSize);
   setInputVal("col-srv-desc", t.serviceDescColor);
 
-  const c = stateConfig.colors;
+  const c = stateConfig.colors || {};
   setInputVal("col-bg", c.bgColor);
   setInputVal("col-surface", c.surfaceColor);
   setInputVal("col-primary-red", c.primaryRed);
@@ -276,19 +272,20 @@ function populateAdminFields(cfg) {
   setInputVal("cfg-info-title", stateConfig.infoCardTitle);
   setInputVal("cfg-info-text", stateConfig.infoCardText);
 
-  setInputVal("cfg-panel-title", stateConfig.adminAuth.panelTitle);
-  setInputVal("cfg-admin-user", stateConfig.adminAuth.username);
+  const auth = stateConfig.adminAuth || {};
+  setInputVal("cfg-panel-title", auth.panelTitle);
+  setInputVal("cfg-admin-user", auth.username);
 
   const titleEl = document.getElementById("panel-main-title");
   if (titleEl) {
-    titleEl.textContent = stateConfig.adminAuth.panelTitle || "THARANGA STUDIO CONTROL PANEL";
+    titleEl.textContent = auth.panelTitle || "THARANGA STUDIO CONTROL PANEL";
   }
 
   renderServicesEditor();
 }
 
 function collectConfigFromAdmin() {
-  const next = normalizeSiteConfig(stateConfig);
+  const next = typeof normalizeSiteConfig === "function" ? normalizeSiteConfig(stateConfig) : stateConfig;
 
   next.heroBackground = getInputVal("cfg-hero-bg-url").trim();
   next.heroOverlayOpacity = Number(getInputVal("cfg-hero-overlay")) || 0.72;
@@ -338,7 +335,7 @@ function collectConfigFromAdmin() {
   next.infoCardText = getInputVal("cfg-info-text");
 
   next.adminAuth = {
-    ...next.adminAuth,
+    ...(next.adminAuth || {}),
     panelTitle: getInputVal("cfg-panel-title") || "THARANGA STUDIO CONTROL PANEL",
     username: getInputVal("cfg-admin-user").trim() || "tharanga"
   };
@@ -348,26 +345,27 @@ function collectConfigFromAdmin() {
 
 async function commitToFirebase(isAuto = false) {
   try {
-    setFirebaseStatus(isAuto ? "Auto Saving to Firebase..." : "Saving to Firebase...");
+    setFirebaseStatus(isAuto ? "Auto Saving..." : "Saving...");
     const updated = collectConfigFromAdmin();
 
     const newPass = getInputVal("cfg-admin-new-pass").trim();
-    if (newPass.length > 0) {
+    if (newPass.length > 0 && typeof hashPassword === "function") {
       updated.adminAuth.passwordHash = await hashPassword(newPass);
       updated.adminAuth.defaultPass = null;
-      if (!isAuto) {
-        setInputVal("cfg-admin-new-pass", "");
-      }
+      if (!isAuto) setInputVal("cfg-admin-new-pass", "");
     }
 
-    stateConfig = await saveConfigToFirebase(updated);
-    const titleEl = document.getElementById("panel-main-title");
-    if (titleEl) titleEl.textContent = stateConfig.adminAuth.panelTitle;
-
-    setFirebaseStatus(isAuto ? "Auto Saved to Firebase" : "Saved to Firebase");
+    if (typeof saveConfigToFirebase === "function") {
+      stateConfig = await saveConfigToFirebase(updated);
+      setFirebaseStatus(isAuto ? "Auto Saved to Firebase" : "Saved to Firebase");
+    } else if (typeof setCachedConfig === "function") {
+      stateConfig = updated;
+      setCachedConfig(updated);
+      setFirebaseStatus("Saved locally");
+    }
   } catch (err) {
     console.error(err);
-    setFirebaseStatus("Firebase Save Error (check Database & Rules)", true);
+    setFirebaseStatus("Firebase Save Error (check Firestore Rules)", true);
   }
 }
 
@@ -389,24 +387,21 @@ function switchControlTab(tabKey) {
 }
 
 async function verifyAdminCredentials(userInput, passInput) {
-  const expectedUser = (stateConfig.adminAuth.username || "tharanga").trim();
+  const auth = stateConfig.adminAuth || {};
+  const expectedUser = (auth.username || "tharanga").trim();
   if (userInput.trim() !== expectedUser) return false;
-  if (stateConfig.adminAuth.passwordHash) {
-    return (await hashPassword(passInput)) === stateConfig.adminAuth.passwordHash;
+  if (auth.passwordHash && typeof hashPassword === "function") {
+    return (await hashPassword(passInput)) === auth.passwordHash;
   }
-  return passInput === (stateConfig.adminAuth.defaultPass || "2026");
+  return passInput === (auth.defaultPass || "2026");
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
   const loginScreen = document.getElementById("login-screen");
   const dashboard = document.getElementById("control-dashboard");
 
-  stateConfig = getCachedConfig();
-  try {
-    stateConfig = await loadConfigFromFirebase();
-    setFirebaseStatus("Connected to Firebase");
-  } catch {
-    setFirebaseStatus("Offline cache active", true);
+  if (typeof getCachedConfig === "function") {
+    stateConfig = getCachedConfig();
   }
 
   const openDashboard = () => {
@@ -429,7 +424,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       openDashboard();
     } else {
       const errEl = document.getElementById("login-error-msg");
-      if (errEl) errEl.textContent = "Username හෝ Password වැරදියි.";
+      if (errEl) errEl.textContent = "Username හෝ Password වැරදියි (Default: tharanga / 2026).";
     }
   });
 
@@ -480,19 +475,29 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     const slug = `${tabName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Date.now().toString().slice(-4)}`;
-    stateConfig.services = [
-      ...(stateConfig.services || []),
-      {
-        id: slug,
-        name: tabName,
-        description: `${tabName} සේවාව පිළිබඳ විස්තරය මෙහි සඳහන් වේ.`,
-        orderText: "Tap Your Order",
-        media: []
-      }
-    ];
+    stateConfig.services = Array.isArray(stateConfig.services) ? stateConfig.services : [];
+    stateConfig.services.push({
+      id: slug,
+      name: tabName,
+      description: `${tabName} සේවාව පිළිබඳ විස්තරය මෙහි සඳහන් වේ.`,
+      orderText: "Tap Your Order",
+      media: []
+    });
 
     if (nameInput) nameInput.value = "";
     renderServicesEditor();
     await commitToFirebase(false);
   });
+
+  if (typeof loadConfigFromFirebase === "function") {
+    try {
+      stateConfig = await loadConfigFromFirebase();
+      setFirebaseStatus("Connected to Firestore");
+      if (sessionStorage.getItem(SESSION_AUTH_KEY) === "1") {
+        populateAdminFields(stateConfig);
+      }
+    } catch {
+      setFirebaseStatus("Using local/default config", true);
+    }
+  }
 });
