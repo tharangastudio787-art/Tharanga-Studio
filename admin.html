@@ -318,7 +318,7 @@
       <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer;">
         <input type="checkbox" id="autosave-chk" checked />
         <strong>Auto Save</strong>
-        <span style="color:#d4d4d8; font-size:0.86rem;">(වෙනස් කරන විට Firebase වල Save වේ)</span>
+        <span style="color:#d4d4d8; font-size:0.86rem;">(වෙනස් කරන විට Firebase වල Save වේ • Max Upload: 20 MB)</span>
       </label>
       <span id="status-msg" style="color:#4ade80; font-weight:700;">Ready</span>
     </div>
@@ -336,7 +336,7 @@
 
       <div class="grid-2">
         <div class="field">
-          <label for="hero-bg-file">Upload Hero Background Image</label>
+          <label for="hero-bg-file">Upload Hero Background Image (Max 20 MB)</label>
           <input type="file" id="hero-bg-file" accept="image/*" class="inp" />
         </div>
         <div class="field">
@@ -549,8 +549,12 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
   <script>
     (function () {
+      const MAX_FILE_MB = 20;
+      const MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024;
+
       const CACHE_KEY = "tharanga_studio_lab_cache_v1";
       const AUTH_KEY = "tharanga_studio_admin_session_v1";
       const FS_COL = "tharangaStudioLab";
@@ -654,10 +658,16 @@
       } catch {}
 
       let fsDoc = null;
+      let fbStorage = null;
       try {
-        if (window.firebase && window.firebase.firestore) {
+        if (window.firebase) {
           if (!window.firebase.apps.length) window.firebase.initializeApp(FIREBASE_CFG);
-          fsDoc = window.firebase.firestore().collection(FS_COL).doc(FS_DOC);
+          if (window.firebase.firestore) {
+            fsDoc = window.firebase.firestore().collection(FS_COL).doc(FS_DOC);
+          }
+          if (window.firebase.storage) {
+            fbStorage = window.firebase.storage();
+          }
         }
       } catch {}
 
@@ -691,6 +701,23 @@
         });
       }
 
+      async function uploadMediaFile(file, folder) {
+        if (file.size > MAX_FILE_BYTES) {
+          const mb = (file.size / (1024 * 1024)).toFixed(1);
+          throw new Error(`"${file.name}" (${mb} MB) — උපරිම සීමාව ${MAX_FILE_MB} MB වේ.`);
+        }
+
+        if (fbStorage) {
+          const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+          const path = `${folder}/${Date.now()}_${safeName}`;
+          const ref = fbStorage.ref().child(path);
+          const snap = await ref.put(file);
+          return await snap.ref.getDownloadURL();
+        }
+
+        return await toDataUrl(file);
+      }
+
       function renderServices() {
         const box = document.getElementById("services-editor");
         if (!box) return;
@@ -719,7 +746,7 @@
               </div>
               <div class="field"><label>Service විස්තරය</label><textarea rows="2" class="inp s-desc" data-si="${i}">${esc(s.description || "")}</textarea></div>
               <div class="grid-2">
-                <div class="field"><label>Upload Image(s) / Video(s)</label><input type="file" accept="image/*,video/*" multiple class="inp s-file" data-si="${i}" /></div>
+                <div class="field"><label>Upload Image(s) / Video(s) (Max ${MAX_FILE_MB} MB)</label><input type="file" accept="image/*,video/*" multiple class="inp s-file" data-si="${i}" /></div>
                 <div class="field"><label>Or Image / Video / YouTube URL</label><div style="display:flex;gap:8px;"><input type="text" class="inp s-url" data-si="${i}" placeholder="https://..." /><input type="text" class="inp s-cap" data-si="${i}" placeholder="Caption" /></div></div>
               </div>
               <button type="button" class="btn btn-black btn-sm add-m" data-si="${i}">+ Add Image / Video</button>
@@ -750,10 +777,16 @@
           const cap = cInp.value.trim();
           if (!files.length && !uStr) return setStatus("File එකක් තෝරන්න හෝ URL දාන්න.", true);
           try {
+            setStatus(`Uploading (Max ${MAX_FILE_MB} MB)...`);
             srv.media = toArr(srv.media);
             for (let k = 0; k < files.length; k++) {
-              const d = await toDataUrl(files[k]);
-              srv.media.push({ id: `m-${Date.now()}-${k}`, type: files[k].type.startsWith("video/") ? "video" : "image", caption: cap || files[k].name, src: d });
+              const fileUrl = await uploadMediaFile(files[k], `services/${srv.id || si}`);
+              srv.media.push({
+                id: `m-${Date.now()}-${k}`,
+                type: files[k].type.startsWith("video/") ? "video" : "image",
+                caption: cap || files[k].name,
+                src: fileUrl
+              });
             }
             if (uStr) {
               const isV = /\.(mp4|webm|ogg)(\?|$)|youtube\.com|youtu\.be/i.test(uStr);
@@ -762,8 +795,8 @@
             fInp.value = ""; uInp.value = ""; cInp.value = "";
             renderServices();
             await saveNow(false);
-          } catch {
-            setStatus("Media upload failed (large video වලට URL දාන්න).", true);
+          } catch (err) {
+            setStatus(err.message || "Media upload failed.", true);
           }
         }));
 
@@ -949,11 +982,16 @@
         document.getElementById("hero-bg-file").addEventListener("change", async (e) => {
           const f = e.target.files && e.target.files[0];
           if (!f) return;
-          const d = await toDataUrl(f);
-          val("hero-bg-url", d);
-          const prev = document.getElementById("hero-preview");
-          if (prev) { prev.src = d; prev.style.display = "block"; }
-          await saveNow(true);
+          try {
+            setStatus(`Uploading Hero Image (Max ${MAX_FILE_MB} MB)...`);
+            const urlOrData = await uploadMediaFile(f, "hero");
+            val("hero-bg-url", urlOrData);
+            const prev = document.getElementById("hero-preview");
+            if (prev) { prev.src = urlOrData; prev.style.display = "block"; }
+            await saveNow(true);
+          } catch (err) {
+            setStatus(err.message || "Hero image upload failed.", true);
+          }
         });
 
         document.getElementById("add-srv-btn").addEventListener("click", async () => {
