@@ -132,6 +132,14 @@
       gap: 14px;
     }
     .field { margin-bottom: 14px; }
+    .field-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
     .field label {
       display: block;
       font-size: 0.88rem;
@@ -139,6 +147,32 @@
       color: #27272a;
       margin-bottom: 6px;
     }
+    .field-top label { margin-bottom: 0; }
+
+    /* Alignment Controls */
+    .align-group {
+      display: inline-flex;
+      border: 1px solid #d4d4d8;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #f4f4f5;
+    }
+    .align-btn {
+      padding: 4px 10px;
+      border: none;
+      background: transparent;
+      color: #27272a;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .align-btn + .align-btn { border-left: 1px solid #d4d4d8; }
+    .align-btn.active {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
     .inp {
       width: 100%;
       padding: 10px 12px;
@@ -148,6 +182,7 @@
       color: #111114;
       font-family: inherit;
       font-size: 0.94rem;
+      white-space: pre-line;
     }
     .color-box {
       display: flex;
@@ -420,7 +455,7 @@
 
     <!-- TAB 2: TEXTS & FONTS -->
     <section class="pane hidden" data-tab="texts">
-      <h2 class="pane-title">Website Texts &amp; Fonts</h2>
+      <h2 class="pane-title">Website Texts, Multi-Line &amp; Alignment</h2>
 
       <div class="grid-2">
         <div class="field">
@@ -449,13 +484,27 @@
       </div>
 
       <div class="field">
-        <label for="t-hero-title">Hero Main Text (තේමාව)</label>
-        <input type="text" id="t-hero-title" class="inp" />
+        <div class="field-top">
+          <label for="t-hero-title">Hero Main Text (Enter ඔබා පේළි ගණනාවකට කඩන්න පුළුවන්)</label>
+          <div class="align-group" data-align-target="heroTitleAlign">
+            <button type="button" class="align-btn" data-align="left">Left</button>
+            <button type="button" class="align-btn" data-align="center">Center</button>
+            <button type="button" class="align-btn" data-align="right">Right</button>
+          </div>
+        </div>
+        <textarea id="t-hero-title" rows="3" class="inp"></textarea>
       </div>
 
       <div class="field">
-        <label for="t-hero-sub">Hero Subtitle</label>
-        <textarea id="t-hero-sub" rows="2" class="inp"></textarea>
+        <div class="field-top">
+          <label for="t-hero-sub">Hero Subtitle (පේළි ගණනාවකට කඩන්න පුළුවන්)</label>
+          <div class="align-group" data-align-target="heroSubtitleAlign">
+            <button type="button" class="align-btn" data-align="left">Left</button>
+            <button type="button" class="align-btn" data-align="center">Center</button>
+            <button type="button" class="align-btn" data-align="right">Right</button>
+          </div>
+        </div>
+        <textarea id="t-hero-sub" rows="3" class="inp"></textarea>
       </div>
 
       <div class="grid-2">
@@ -478,8 +527,15 @@
       </div>
 
       <div class="field">
-        <label for="t-srv-desc">Services Section Description</label>
-        <textarea id="t-srv-desc" rows="2" class="inp"></textarea>
+        <div class="field-top">
+          <label for="t-srv-desc">Services Section Description (පේළි ගණනාවකට කඩන්න පුළුවන්)</label>
+          <div class="align-group" data-align-target="servicesDescAlign">
+            <button type="button" class="align-btn" data-align="left">Left</button>
+            <button type="button" class="align-btn" data-align="center">Center</button>
+            <button type="button" class="align-btn" data-align="right">Right</button>
+          </div>
+        </div>
+        <textarea id="t-srv-desc" rows="3" class="inp"></textarea>
       </div>
 
       <div class="field">
@@ -524,8 +580,15 @@
       </div>
 
       <div class="field">
-        <label for="t-info-text">Contact Info Card Description</label>
-        <textarea id="t-info-text" rows="2" class="inp"></textarea>
+        <div class="field-top">
+          <label for="t-info-text">Contact Info Card Description (පේළි ගණනාවකට කඩන්න පුළුවන්)</label>
+          <div class="align-group" data-align-target="infoCardAlign">
+            <button type="button" class="align-btn" data-align="left">Left</button>
+            <button type="button" class="align-btn" data-align="center">Center</button>
+            <button type="button" class="align-btn" data-align="right">Right</button>
+          </div>
+        </div>
+        <textarea id="t-info-text" rows="3" class="inp"></textarea>
       </div>
 
       <hr class="divider" />
@@ -570,23 +633,23 @@
       };
 
       const DEFAULT_SERVICES = [
-        { id: "online-id-card", name: "Online ID card", description: "නිවැරදි ප්‍රමාණ සහ පසුබිම් නියමයන්ට අනුව Online ID Card සඳහා ඡායාරූප සැකසීම සහ මුද්‍රණය.", orderText: "Tap Your Order", media: [] },
-        { id: "online-passpot", name: "Online Passpot", description: "විදේශ ගමන් බලපත්‍ර (Passport) සහ වීසා අයදුම්පත් සඳහා නිවැරදි මිනුම් සහිත ඡායාරූප සේවාව.", orderText: "Tap Your Order", media: [] },
-        { id: "government-service", name: "government service", description: "රජයේ ලියකියවිලි, අයදුම්පත් සහ අනෙකුත් රාජ්‍ය සේවා සඳහා අවශ්‍ය ඡායාරූප සහ මුද්‍රණ සහාය.", orderText: "Tap Your Order", media: [] },
-        { id: "photo-frame", name: "Photo Frame", description: "විවිධ ප්‍රමාණ සහ මෝස්තර වලින් යුත් කල්පවතින Photo Frames නිර්මාණය සහ සවි කිරීම.", orderText: "Tap Your Order", media: [] },
-        { id: "photo-shoot", name: "Photo Shoot", description: "Studio, Outdoor, Family, Birthday සහ විශේෂ අවස්ථා සඳහා වෘත්තීය ඡායාරූපකරණය.", orderText: "Tap Your Order", media: [] },
-        { id: "color-lab-digital-printing", name: "Color lab and Digital Printing", description: "නිවැරදි වර්ණ තාක්ෂණයෙන් යුත් Digital Color Lab ඡායාරූප මුද්‍රණය සහ විශාල ප්‍රමාණ Prints.", orderText: "Tap Your Order", media: [] },
-        { id: "mug-print", name: "Mug Print", description: "ඔබ කැමති ඡායාරූපයක් හෝ නිර්මාණයක් සමඟ කල්පවතින Magic / White Mug Print සේවාව.", orderText: "Tap Your Order", media: [] },
-        { id: "bottle-print", name: "Bottle Print", description: "දෛනික භාවිතයට ගැළපෙන උසස් නිමාවකින් යුත් Water / Sports Bottle Print.", orderText: "Tap Your Order", media: [] },
-        { id: "cristal-print", name: "Cristal Print", description: "විශේෂ තෑගි සහ මතක සටහන් සඳහා දිදුලන Crystal Print නිර්මාණ.", orderText: "Tap Your Order", media: [] },
-        { id: "madal-print", name: "madal print", description: "සම්මාන, උපහාර සහ විශේෂ අවස්ථා සඳහා පදක්කම් (Medal / Madal) මුද්‍රණය.", orderText: "Tap Your Order", media: [] },
-        { id: "gold-cup-print", name: "Gold Cup Print", description: "තරඟාවලි සහ විශේෂ උත්සව සඳහා Gold Cup / Trophy Print සහ නාම පුවරු සැකසීම.", orderText: "Tap Your Order", media: [] },
-        { id: "silva-and-gold-plate-print", name: "Silva and Gold Plate Print", description: "Silver සහ Gold Plate මත පැහැදිලි සහ කල්පවතින Engraved / Printed තෑගි තහඩු.", orderText: "Tap Your Order", media: [] },
-        { id: "tile-print", name: "Tile print", description: "නිවසේ හෝ කාර්යාලයේ අලංකරණයට ගැළපෙන Ceramic Tile Print නිර්මාණ.", orderText: "Tap Your Order", media: [] },
-        { id: "key-tag-print", name: "key tag print", description: "තනිව හෝ තොග වශයෙන් ලබාගත හැකි හැඩකාර Key Tag Print.", orderText: "Tap Your Order", media: [] },
-        { id: "phone-back-covers-print", name: "Phone back covers print", description: "විවිධ දුරකථන මාදිලි සඳහා කල්පවතින Custom Phone Back Cover Print.", orderText: "Tap Your Order", media: [] },
-        { id: "light-frames", name: "Light frames", description: "LED ආලෝකයෙන් දිදුලන නවීන Light Frames නිර්මාණය.", orderText: "Tap Your Order", media: [] },
-        { id: "wood-print", name: "Wood Print", description: "ස්වභාවික ලී පෘෂ්ඨ මත කලාත්මක පෙනුමකින් යුත් Wood Print නිර්මාණ.", orderText: "Tap Your Order", media: [] }
+        { id: "online-id-card", name: "Online ID card", description: "නිවැරදි ප්‍රමාණ සහ පසුබිම් නියමයන්ට අනුව Online ID Card සඳහා ඡායාරූප සැකසීම සහ මුද්‍රණය.", descAlign: "left", orderText: "Tap Your Order", media: [] },
+        { id: "online-passpot", name: "Online Passpot", description: "විදේශ ගමන් බලපත්‍ර (Passport) සහ වීසා අයදුම්පත් සඳහා නිවැරදි මිනුම් සහිත ඡායාරූප සේවාව.", descAlign: "left", orderText: "Tap Your Order", media: [] },
+        { id: "government-service", name: "government service", description: "රජයේ ලියකියවිලි, අයදුම්පත් සහ අනෙකුත් රාජ්‍ය සේවා සඳහා අවශ්‍ය ඡායාරූප සහ මුද්‍රණ සහාය.", descAlign: "left", orderText: "Tap Your Order", media: [] },
+        { id: "photo-frame", name: "Photo Frame", description: "විවිධ ප්‍රමාණ සහ මෝස්තර වලින් යුත් කල්පවතින Photo Frames නිර්මාණය සහ සවි කිරීම.", descAlign: "left", orderText: "Tap Your Order", media: [] },
+        { id: "photo-shoot", name: "Photo Shoot", description: "Studio, Outdoor, Family, Birthday සහ විශේෂ අවස්ථා සඳහා වෘත්තීය ඡායාරූපකරණය.", descAlign: "left", orderText: "Tap Your Order", media: [] },
+        { id: "color-lab-digital-printing", name: "Color lab and Digital Printing", description: "නිවැරදි වර්ණ තාක්ෂණයෙන් යුත් Digital Color Lab ඡායාරූප මුද්‍රණය සහ විශාල ප්‍රමාණ Prints.", descAlign: "left", orderText: "Tap Your Order", media: [] },
+        { id: "mug-print", name: "Mug Print", description: "ඔබ කැමති ඡායාරූපයක් හෝ නිර්මාණයක් සමඟ කල්පවතින Magic / White Mug Print සේවාව.", descAlign: "left", orderText: "Tap Your Order", media: [] },
+        { id: "bottle-print", name: "Bottle Print", description: "දෛනික භාවිතයට ගැළපෙන උසස් නිමාවකින් යුත් Water / Sports Bottle Print.", descAlign: "left", orderText: "Tap Your Order", media: [] },
+        { id: "cristal-print", name: "Cristal Print", description: "විශේෂ තෑගි සහ මතක සටහන් සඳහා දිදුලන Crystal Print නිර්මාණ.", descAlign: "left", orderText: "Tap Your Order", media: [] },
+        { id: "madal-print", name: "madal print", description: "සම්මාන, උපහාර සහ විශේෂ අවස්ථා සඳහා පදක්කම් (Medal / Madal) මුද්‍රණය.", descAlign: "left", orderText: "Tap Your Order", media: [] },
+        { id: "gold-cup-print", name: "Gold Cup Print", description: "තරඟාවලි සහ විශේෂ උත්සව සඳහා Gold Cup / Trophy Print සහ නාම පුවරු සැකසීම.", descAlign: "left", orderText: "Tap Your Order", media: [] },
+        { id: "silva-and-gold-plate-print", name: "Silva and Gold Plate Print", description: "Silver සහ Gold Plate මත පැහැදිලි සහ කල්පවතින Engraved / Printed තෑගි තහඩු.", descAlign: "left", orderText: "Tap Your Order", media: [] },
+        { id: "tile-print", name: "Tile print", description: "නිවසේ හෝ කාර්යාලයේ අලංකරණයට ගැළපෙන Ceramic Tile Print නිර්මාණ.", descAlign: "left", orderText: "Tap Your Order", media: [] },
+        { id: "key-tag-print", name: "key tag print", description: "තනිව හෝ තොග වශයෙන් ලබාගත හැකි හැඩකාර Key Tag Print.", descAlign: "left", orderText: "Tap Your Order", media: [] },
+        { id: "phone-back-covers-print", name: "Phone back covers print", description: "විවිධ දුරකථන මාදිලි සඳහා කල්පවතින Custom Phone Back Cover Print.", descAlign: "left", orderText: "Tap Your Order", media: [] },
+        { id: "light-frames", name: "Light frames", description: "LED ආලෝකයෙන් දිදුලන නවීන Light Frames නිර්මාණය.", descAlign: "left", orderText: "Tap Your Order", media: [] },
+        { id: "wood-print", name: "Wood Print", description: "ස්වභාවික ලී පෘෂ්ඨ මත කලාත්මක පෙනුමකින් යුත් Wood Print නිර්මාණ.", descAlign: "left", orderText: "Tap Your Order", media: [] }
       ];
 
       const DEFAULT_CFG = {
@@ -597,7 +660,9 @@
         phoneCall: "+94705537057",
         heroPill: "DIGITAL COLOR LAB & CUSTOM PRINTING",
         heroTitle: "කලාත්මක උසස් නිමාවකින් යුත් කල්පවතින චායාරූප සදහා",
+        heroTitleAlign: "left",
         heroSubtitle: "උසස් තත්ත්වයේ ඡායාරූපකරණය, ඩිජිටල් මුද්‍රණ සහ විශේෂිත තෑගි නිර්මාණ එකම තැනකින්.",
+        heroSubtitleAlign: "left",
         heroCtaText: "Explore Services",
         heroWaText: "WhatsApp Order",
         heroBackground: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1600&q=80",
@@ -605,10 +670,12 @@
         servicesTag: "OUR SERVICES",
         servicesHeading: "අපගේ සේවාවන්",
         servicesDesc: "පහත Tab එකක් තෝරා එම සේවාවේ විස්තර, ඡායාරූප / වීඩියෝ බලා Tap Your Order මඟින් WhatsApp හරහා ඇණවුම යොමු කරන්න.",
+        servicesDescAlign: "left",
         contactHeading: "සම්බන්ධ වන්න",
         contactDesc: "ඇණවුම් සහ විමසීම් සඳහා +94705537057 අංකයට WhatsApp පණිවිඩයක් යවන්න, Call කරන්න හෝ Copy කරගන්න.",
         infoCardTitle: "Tharanga Studio And Digital Color Lab",
         infoCardText: "කලාත්මක උසස් නිමාවකින් යුත් කල්පවතින ඡායාරූප, ID / Passport සේවා, Framing සහ සියලුම Digital & Gift Printing සේවාවන් විශ්වාසනීයව ඉටු කර දෙනු ලැබේ.",
+        infoCardAlign: "left",
         footerCopyright: "© 2026 Tharanga Studio And Digital Color Lab. All Rights Reserved.",
         colors: { bgColor: "#0b0b0d", surfaceColor: "#141418", primaryRed: "#dc2626", accentRed: "#ef4444", cardLightBg: "#ffffff", cardLightText: "#111114" },
         typography: {
@@ -643,6 +710,7 @@
                 id: s.id || `srv-${i + 1}`,
                 name: s.name || `Service ${i + 1}`,
                 description: s.description || "",
+                descAlign: s.descAlign || "left",
                 orderText: s.orderText || "Tap Your Order",
                 media: toArr(s.media).map((m, mi) => ({ id: m.id || `m-${i}-${mi}`, type: m.type || "image", caption: m.caption || "", src: m.src || "" }))
               }))
@@ -678,6 +746,29 @@
       function g(id) {
         const el = document.getElementById(id);
         return el ? el.value : "";
+      }
+
+      function syncAlignButtons() {
+        document.querySelectorAll(".align-group[data-align-target]").forEach((grp) => {
+          const prop = grp.dataset.alignTarget;
+          const cur = cfg[prop] || "left";
+          grp.querySelectorAll(".align-btn").forEach((btn) => {
+            btn.classList.toggle("active", btn.dataset.align === cur);
+          });
+        });
+      }
+
+      function applyInputAlignments() {
+        const map = [
+          ["t-hero-title", cfg.heroTitleAlign],
+          ["t-hero-sub", cfg.heroSubtitleAlign],
+          ["t-srv-desc", cfg.servicesDescAlign],
+          ["t-info-text", cfg.infoCardAlign]
+        ];
+        map.forEach(([id, al]) => {
+          const el = document.getElementById(id);
+          if (el) el.style.textAlign = al || "left";
+        });
       }
 
       async function sha(str) {
@@ -736,6 +827,7 @@
           return;
         }
         box.innerHTML = list.map((s, i) => {
+          const align = s.descAlign || "left";
           const media = toArr(s.media);
           const mHtml = media.map((m, mi) => {
             const isV = m.type === "video" || (m.src && m.src.startsWith("data:video/")) || /\.(mp4|webm|ogg)(\?|$)/i.test(m.src || "") || /youtube\.com|youtu\.be/i.test(m.src || "");
@@ -753,7 +845,17 @@
                 <div class="field"><label>Service Tab Name</label><input type="text" class="inp s-name" data-si="${i}" value="${esc(s.name)}" /></div>
                 <div class="field"><label>Order Button Text</label><input type="text" class="inp s-ord" data-si="${i}" value="${esc(s.orderText || "Tap Your Order")}" /></div>
               </div>
-              <div class="field"><label>Service විස්තරය</label><textarea rows="2" class="inp s-desc" data-si="${i}">${esc(s.description || "")}</textarea></div>
+              <div class="field">
+                <div class="field-top">
+                  <label>Service විස්තරය (පේළි ගණනාවකට කඩන්න පුළුවන්)</label>
+                  <div class="align-group s-align-grp" data-si="${i}">
+                    <button type="button" class="align-btn ${align === "left" ? "active" : ""}" data-align="left">Left</button>
+                    <button type="button" class="align-btn ${align === "center" ? "active" : ""}" data-align="center">Center</button>
+                    <button type="button" class="align-btn ${align === "right" ? "active" : ""}" data-align="right">Right</button>
+                  </div>
+                </div>
+                <textarea rows="3" class="inp s-desc" data-si="${i}" style="text-align:${esc(align)};">${esc(s.description || "")}</textarea>
+              </div>
               <div class="grid-2">
                 <div class="field"><label>Upload Image(s) (Max ${MAX_FILE_MB} MB)</label><input type="file" accept="image/*" multiple class="inp s-file" data-si="${i}" /></div>
                 <div class="field"><label>Or Image / Video / YouTube URL</label><div style="display:flex;gap:8px;"><input type="text" class="inp s-url" data-si="${i}" placeholder="https://..." /><input type="text" class="inp s-cap" data-si="${i}" placeholder="Caption" /></div></div>
@@ -767,6 +869,20 @@
         box.querySelectorAll(".s-name").forEach((el) => el.addEventListener("input", () => { cfg.services[Number(el.dataset.si)].name = el.value; autoSave(); }));
         box.querySelectorAll(".s-ord").forEach((el) => el.addEventListener("input", () => { cfg.services[Number(el.dataset.si)].orderText = el.value; autoSave(); }));
         box.querySelectorAll(".s-desc").forEach((el) => el.addEventListener("input", () => { cfg.services[Number(el.dataset.si)].description = el.value; autoSave(); }));
+
+        box.querySelectorAll(".s-align-grp").forEach((grp) => {
+          const si = Number(grp.dataset.si);
+          grp.querySelectorAll(".align-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const al = btn.dataset.align;
+              cfg.services[si].descAlign = al;
+              grp.querySelectorAll(".align-btn").forEach((b) => b.classList.toggle("active", b.dataset.align === al));
+              const ta = grp.closest(".field").querySelector(".s-desc");
+              if (ta) ta.style.textAlign = al;
+              autoSave();
+            });
+          });
+        });
 
         box.querySelectorAll(".del-s").forEach((btn) => btn.addEventListener("click", async () => {
           cfg.services.splice(Number(btn.dataset.si), 1);
@@ -859,6 +975,8 @@
         const pt = document.getElementById("panel-title");
         if (pt) pt.textContent = a.panelTitle || "THARANGA STUDIO CONTROL PANEL";
 
+        syncAlignButtons();
+        applyInputAlignments();
         renderServices();
       }
 
@@ -979,6 +1097,18 @@
           document.querySelectorAll(".pane").forEach((p) => p.classList.toggle("hidden", p.dataset.tab !== t));
         }));
 
+        document.querySelectorAll(".align-group[data-align-target]").forEach((grp) => {
+          const prop = grp.dataset.alignTarget;
+          grp.querySelectorAll(".align-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              cfg[prop] = btn.dataset.align;
+              syncAlignButtons();
+              applyInputAlignments();
+              autoSave();
+            });
+          });
+        });
+
         document.getElementById("save-btn").addEventListener("click", () => saveNow(false));
 
         document.getElementById("dashboard").addEventListener("input", (e) => {
@@ -1007,7 +1137,7 @@
           const n = g("new-srv-name").trim();
           if (!n) return setStatus("නව Service Tab නමක් දාන්න.", true);
           cfg.services = cfg.services || [];
-          cfg.services.push({ id: `srv-${Date.now()}`, name: n, description: `${n} සේවාව පිළිබඳ විස්තරය.`, orderText: "Tap Your Order", media: [] });
+          cfg.services.push({ id: `srv-${Date.now()}`, name: n, description: `${n} සේවාව පිළිබඳ විස්තරය.`, descAlign: "left", orderText: "Tap Your Order", media: [] });
           val("new-srv-name", "");
           renderServices();
           await saveNow(false);
