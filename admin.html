@@ -270,7 +270,7 @@
     <div class="autosave-bar">
       <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
         <input type="checkbox" id="auto-save-toggle" checked />
-        <strong>Auto Save</strong> <span class="hint" style="margin: 0;">(වෙනස් කරන සැණින් Automatically Save වේ)</span>
+        <strong>Auto Save</strong> <span class="hint" style="margin: 0;">(වෙනස් කරන සැණින් Firebase වල Save වේ)</span>
       </label>
       <span id="save-status" style="color: #4ade80; font-weight: 600;">Ready</span>
     </div>
@@ -282,7 +282,6 @@
       <button type="button" class="tab-btn" data-tab="admincfg">Admin Panel</button>
     </div>
 
-    <!-- Tab 1: Website Color -->
     <div class="tab-pane" data-pane="colors">
       <h2 class="pane-title">Website Color (සියලුම තැන්වල වර්ණ)</h2>
       <div class="grid-2">
@@ -298,7 +297,6 @@
       </div>
     </div>
 
-    <!-- Tab 2: Website Text & Font -->
     <div class="tab-pane hidden" data-pane="textfont">
       <h2 class="pane-title">Website Text &amp; Font (2-Line Main Text, Size &amp; Color)</h2>
 
@@ -444,7 +442,6 @@
       </div>
     </div>
 
-    <!-- Tab 3: Upload Image -->
     <div class="tab-pane hidden" data-pane="upload">
       <h2 class="pane-title">Upload Image &amp; Media</h2>
 
@@ -524,7 +521,6 @@
       </div>
     </div>
 
-    <!-- Tab 4: Admin Panel Settings -->
     <div class="tab-pane hidden" data-pane="admincfg">
       <h2 class="pane-title">Admin Panel Settings &amp; Handover Backup</h2>
       <div class="grid-2">
@@ -563,6 +559,8 @@
     </div>
   </div>
 
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <script src="script.js"></script>
   <script src="admin.js"></script>
 </body>

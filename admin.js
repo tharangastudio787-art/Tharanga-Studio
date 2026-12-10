@@ -1,4 +1,5 @@
-const AUTH_KEY = "tharanga_admin_auth_v4";
+const AUTH_KEY = "tharanga_admin_auth_fb_v1";
+let currentConfigState = cloneData(DEFAULT_CONFIG);
 
 function readFileAsDataUrl(file) {
   return new Promise((resolve, reject) => {
@@ -29,24 +30,23 @@ function applyAdminTheme(adminCfg) {
 }
 
 function populateForm(cfg) {
+  currentConfigState = normalizeConfig(cfg);
   const val = (id, v) => {
     const el = document.getElementById(id);
     if (el && v !== undefined && v !== null) el.value = v;
   };
 
-  // Tab 1: Website Color
-  val("c-bg", cfg.colors.bg);
-  val("c-surface", cfg.colors.surface);
-  val("c-text", cfg.colors.text);
-  val("c-muted", cfg.colors.muted);
-  val("c-primary", cfg.colors.primary);
-  val("c-accent", cfg.colors.accent);
-  val("c-button-bg", cfg.colors.buttonBg);
-  val("c-button-text", cfg.colors.buttonText);
-  val("c-footer-bg", cfg.colors.footerBg);
+  val("c-bg", currentConfigState.colors.bg);
+  val("c-surface", currentConfigState.colors.surface);
+  val("c-text", currentConfigState.colors.text);
+  val("c-muted", currentConfigState.colors.muted);
+  val("c-primary", currentConfigState.colors.primary);
+  val("c-accent", currentConfigState.colors.accent);
+  val("c-button-bg", currentConfigState.colors.buttonBg);
+  val("c-button-text", currentConfigState.colors.buttonText);
+  val("c-footer-bg", currentConfigState.colors.footerBg);
 
-  // Tab 2: Website Text & Font
-  const tf = cfg.textFont;
+  const tf = currentConfigState.textFont;
   val("t-page-title", tf.pageTitle);
   val("t-logo-main", tf.logoMain);
   val("t-logo-accent", tf.logoAccent);
@@ -86,31 +86,29 @@ function populateForm(cfg) {
   val("sz-footer", tf.footerSize);
   val("col-footer", tf.footerColor);
 
-  // Tab 3: Upload Image
-  val("img-bg-url", cfg.images.backgroundPhoto);
-  val("img-overlay", cfg.images.overlayOpacity ?? 0.72);
+  val("img-bg-url", currentConfigState.images.backgroundPhoto);
+  val("img-overlay", currentConfigState.images.overlayOpacity ?? 0.72);
   const bgPrev = document.getElementById("img-bg-preview");
   if (bgPrev) {
-    bgPrev.src = cfg.images.backgroundPhoto || "";
-    bgPrev.style.display = cfg.images.backgroundPhoto ? "block" : "none";
+    bgPrev.src = currentConfigState.images.backgroundPhoto || "";
+    bgPrev.style.display = currentConfigState.images.backgroundPhoto ? "block" : "none";
   }
 
-  renderServiceManager(cfg.images.serviceItems || []);
-  renderGalleryManager(cfg.images.galleryItems || []);
+  renderServiceManager(currentConfigState.images.serviceItems);
+  renderGalleryManager(currentConfigState.images.galleryItems);
 
-  // Tab 4: Admin Panel Settings
-  val("adm-title-input", cfg.adminPanel.title);
-  val("adm-user-input", cfg.adminPanel.username);
-  val("adm-bg-color", cfg.adminPanel.bgColor);
-  val("adm-card-color", cfg.adminPanel.cardColor);
-  val("adm-accent-color", cfg.adminPanel.accentColor);
-  val("adm-text-color", cfg.adminPanel.textColor);
+  val("adm-title-input", currentConfigState.adminPanel.title);
+  val("adm-user-input", currentConfigState.adminPanel.username);
+  val("adm-bg-color", currentConfigState.adminPanel.bgColor);
+  val("adm-card-color", currentConfigState.adminPanel.cardColor);
+  val("adm-accent-color", currentConfigState.adminPanel.accentColor);
+  val("adm-text-color", currentConfigState.adminPanel.textColor);
 
-  applyAdminTheme(cfg.adminPanel);
+  applyAdminTheme(currentConfigState.adminPanel);
 }
 
 function gatherForm(baseCfg) {
-  const next = cloneData(baseCfg);
+  const next = normalizeConfig(baseCfg);
   const g = (id) => document.getElementById(id)?.value ?? "";
 
   next.colors = {
@@ -169,8 +167,8 @@ function gatherForm(baseCfg) {
   next.images = {
     backgroundPhoto: g("img-bg-url"),
     overlayOpacity: Number(g("img-overlay")) || 0.72,
-    serviceItems: Array.isArray(baseCfg.images?.serviceItems) ? baseCfg.images.serviceItems : [],
-    galleryItems: Array.isArray(baseCfg.images?.galleryItems) ? baseCfg.images.galleryItems : []
+    serviceItems: normalizeList(baseCfg.images?.serviceItems),
+    galleryItems: normalizeList(baseCfg.images?.galleryItems)
   };
 
   next.adminPanel = {
@@ -188,8 +186,8 @@ function gatherForm(baseCfg) {
 
 async function persistAll(auto = false) {
   try {
-    const current = loadConfig();
-    const updated = gatherForm(current);
+    setStatus(auto ? "Auto Saving to Firebase..." : "Saving to Firebase...");
+    const updated = gatherForm(currentConfigState);
 
     const newPass = document.getElementById("adm-new-password")?.value || "";
     if (newPass.trim().length > 0) {
@@ -198,11 +196,12 @@ async function persistAll(auto = false) {
       if (!auto) document.getElementById("adm-new-password").value = "";
     }
 
-    saveConfig(updated);
-    applyAdminTheme(updated.adminPanel);
-    setStatus(auto ? "Auto Saved" : "Saved Now");
-  } catch {
-    setStatus("Storage limit exceeded — large images/videos reduce කරන්න.", true);
+    currentConfigState = await saveConfigToFirebase(updated);
+    applyAdminTheme(currentConfigState.adminPanel);
+    setStatus(auto ? "Auto Saved to Firebase" : "Saved to Firebase");
+  } catch (err) {
+    console.error(err);
+    setStatus("Firebase save error (check Realtime Database & rules)", true);
   }
 }
 
@@ -238,31 +237,29 @@ function renderServiceManager(services) {
 
     card.querySelector(".srv-save-btn")?.addEventListener("click", async () => {
       try {
-        const cfg = loadConfig();
         const title = card.querySelector(".srv-edit-title")?.value ?? "";
         const description = card.querySelector(".srv-edit-desc")?.value ?? "";
         const file = card.querySelector(".srv-edit-file")?.files?.[0];
         const newImg = file ? await readFileAsDataUrl(file) : null;
 
-        cfg.images.serviceItems = cfg.images.serviceItems.map((item) =>
+        currentConfigState.images.serviceItems = currentConfigState.images.serviceItems.map((item) =>
           item.id === id
             ? { ...item, title, description, image: newImg || item.image }
             : item
         );
-        saveConfig(cfg);
-        populateForm(cfg);
-        setStatus("Service Updated");
+        populateForm(currentConfigState);
+        await persistAll(false);
       } catch {
         setStatus("Service update කරන්න නොහැකි විය.", true);
       }
     });
 
-    card.querySelector(".srv-del-btn")?.addEventListener("click", () => {
-      const cfg = loadConfig();
-      cfg.images.serviceItems = cfg.images.serviceItems.filter((item) => item.id !== id);
-      saveConfig(cfg);
-      populateForm(cfg);
-      setStatus("Service Removed");
+    card.querySelector(".srv-del-btn")?.addEventListener("click", async () => {
+      currentConfigState.images.serviceItems = currentConfigState.images.serviceItems.filter(
+        (item) => item.id !== id
+      );
+      populateForm(currentConfigState);
+      await persistAll(false);
     });
   });
 }
@@ -307,23 +304,21 @@ function renderGalleryManager(gallery) {
   container.querySelectorAll(".item-card").forEach((card) => {
     const id = card.getAttribute("data-id");
 
-    card.querySelector(".gal-save-btn")?.addEventListener("click", () => {
-      const cfg = loadConfig();
+    card.querySelector(".gal-save-btn")?.addEventListener("click", async () => {
       const title = card.querySelector(".gal-edit-title")?.value ?? "";
       const description = card.querySelector(".gal-edit-desc")?.value ?? "";
-      cfg.images.galleryItems = cfg.images.galleryItems.map((x) =>
+      currentConfigState.images.galleryItems = currentConfigState.images.galleryItems.map((x) =>
         x.id === id ? { ...x, title, description } : x
       );
-      saveConfig(cfg);
-      setStatus("Gallery Item Updated");
+      await persistAll(false);
     });
 
-    card.querySelector(".gal-del-btn")?.addEventListener("click", () => {
-      const cfg = loadConfig();
-      cfg.images.galleryItems = cfg.images.galleryItems.filter((x) => x.id !== id);
-      saveConfig(cfg);
-      populateForm(cfg);
-      setStatus("Gallery Item Removed");
+    card.querySelector(".gal-del-btn")?.addEventListener("click", async () => {
+      currentConfigState.images.galleryItems = currentConfigState.images.galleryItems.filter(
+        (x) => x.id !== id
+      );
+      populateForm(currentConfigState);
+      await persistAll(false);
     });
   });
 }
@@ -338,7 +333,7 @@ function activateTab(tabName) {
 }
 
 async function checkLogin(u, p) {
-  const cfg = loadConfig();
+  const cfg = currentConfigState;
   const validUser = (cfg.adminPanel.username || "tharanga").trim();
   if (u.trim() !== validUser) return false;
   if (cfg.adminPanel.passwordHash) {
@@ -347,14 +342,21 @@ async function checkLogin(u, p) {
   return p === (cfg.adminPanel.plainFallback || "2026");
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
   const loginBox = document.getElementById("login-box");
   const shell = document.getElementById("admin-shell");
+
+  currentConfigState = loadCachedConfig();
+  try {
+    currentConfigState = await fetchConfigFromFirebase();
+  } catch {
+    setStatus("Firebase connect වීමට උත්සාහ කරමින්...", true);
+  }
 
   const showDashboard = () => {
     loginBox?.classList.add("hidden");
     shell?.classList.remove("hidden");
-    populateForm(loadConfig());
+    populateForm(currentConfigState);
     activateTab("colors");
   };
 
@@ -390,11 +392,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.target.closest("#service-items-list, #gallery-items-list")) return;
     if (document.getElementById("auto-save-toggle")?.checked) {
       clearTimeout(persistAll._t);
-      persistAll._t = setTimeout(() => persistAll(true), 250);
+      persistAll._t = setTimeout(() => persistAll(true), 450);
     }
   });
 
-  // Background / Hero photo upload
   document.getElementById("img-bg-file")?.addEventListener("change", async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -413,7 +414,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Add Service + Photo + Introduction
   document.getElementById("add-service-btn")?.addEventListener("click", async () => {
     try {
       const fileInput = document.getElementById("srv-file");
@@ -430,18 +430,14 @@ document.addEventListener("DOMContentLoaded", () => {
         return setStatus("Service නමක්, photo එකක් හෝ URL එකක් දාන්න.", true);
       }
 
-      let image = urlVal;
-      if (file) {
-        image = await readFileAsDataUrl(file);
-      }
-      if (!image) {
-        image =
+      const image = file
+        ? await readFileAsDataUrl(file)
+        : urlVal ||
           "https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=900&q=80";
-      }
 
-      const cfg = gatherForm(loadConfig());
-      cfg.images.serviceItems = [
-        ...(cfg.images.serviceItems || []),
+      const updated = gatherForm(currentConfigState);
+      updated.images.serviceItems = [
+        ...updated.images.serviceItems,
         {
           id: `srv-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
           title: title || "Service Item",
@@ -450,20 +446,20 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       ];
 
-      saveConfig(cfg);
-      populateForm(cfg);
+      currentConfigState = updated;
+      populateForm(currentConfigState);
 
       if (fileInput) fileInput.value = "";
       if (urlInput) urlInput.value = "";
       if (titleInput) titleInput.value = "";
       if (descInput) descInput.value = "";
-      setStatus("New Service Added");
+
+      await persistAll(false);
     } catch {
-      setStatus("Service add කරන්න නොහැකි විය (photo size අඩු කරන්න).", true);
+      setStatus("Service add කරන්න නොහැකි විය.", true);
     }
   });
 
-  // Add Gallery Photos / Videos
   document.getElementById("add-gallery-btn")?.addEventListener("click", async () => {
     try {
       const fileInput = document.getElementById("gal-files");
@@ -484,11 +480,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const f = files[i];
         const dataUrl = await readFileAsDataUrl(f);
         const detectedType =
-          mediaType !== "auto"
-            ? mediaType
-            : f.type.startsWith("video/")
-            ? "video"
-            : "image";
+          mediaType !== "auto" ? mediaType : f.type.startsWith("video/") ? "video" : "image";
         newEntries.push({
           id: `gal-${Date.now()}-${i}`,
           mediaType: detectedType,
@@ -518,25 +510,27 @@ document.addEventListener("DOMContentLoaded", () => {
         return setStatus("Photo/Video file(s) තෝරන්න හෝ URL එකක් දාන්න.", true);
       }
 
-      const cfg = gatherForm(loadConfig());
-      cfg.images.galleryItems = [...newEntries, ...(cfg.images.galleryItems || [])];
-      saveConfig(cfg);
-      populateForm(cfg);
+      const updated = gatherForm(currentConfigState);
+      updated.images.galleryItems = [...newEntries, ...updated.images.galleryItems];
+
+      currentConfigState = updated;
+      populateForm(currentConfigState);
 
       if (fileInput) fileInput.value = "";
       if (urlInput) urlInput.value = "";
       if (titleInput) titleInput.value = "";
       if (descInput) descInput.value = "";
-      setStatus(`${newEntries.length} Gallery item(s) added`);
+
+      await persistAll(false);
     } catch {
-      setStatus("Storage full: විශාල videos සඳහා YouTube/MP4 URL දාන්න.", true);
+      setStatus("Gallery item add කරන්න නොහැකි විය (large videos සඳහා URL දාන්න).", true);
     }
   });
 
-  // Export JSON config for sharing / GitHub default
   document.getElementById("export-json-btn")?.addEventListener("click", () => {
-    const cfg = loadConfig();
-    const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(currentConfigState, null, 2)], {
+      type: "application/json"
+    });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -546,32 +540,14 @@ document.addEventListener("DOMContentLoaded", () => {
     setStatus("Config JSON Exported");
   });
 
-  // Import JSON config
   document.getElementById("import-json-file")?.addEventListener("change", async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
       const text = await file.text();
-      const parsed = JSON.parse(text);
-      const base = cloneData(DEFAULT_CONFIG);
-      const imported = {
-        colors: { ...base.colors, ...(parsed.colors || {}) },
-        textFont: { ...base.textFont, ...(parsed.textFont || {}) },
-        images: {
-          ...base.images,
-          ...(parsed.images || {}),
-          serviceItems: Array.isArray(parsed.images?.serviceItems)
-            ? parsed.images.serviceItems
-            : base.images.serviceItems,
-          galleryItems: Array.isArray(parsed.images?.galleryItems)
-            ? parsed.images.galleryItems
-            : base.images.galleryItems
-        },
-        adminPanel: { ...base.adminPanel, ...(parsed.adminPanel || {}) }
-      };
-      saveConfig(imported);
-      populateForm(imported);
-      setStatus("Config JSON Imported");
+      currentConfigState = normalizeConfig(JSON.parse(text));
+      populateForm(currentConfigState);
+      await persistAll(false);
     } catch {
       setStatus("Invalid JSON file.", true);
     }

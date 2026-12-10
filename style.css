@@ -14,7 +14,6 @@
   --font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-heading: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
-  /* Individual text sizes & colors */
   --sz-logo: 20px;
   --col-logo: #f4f4f6;
   --col-logo-accent: #ef4444;
@@ -67,7 +66,6 @@ h1, h2, h3, .brand {
   padding: 0 20px;
 }
 
-/* Header & Navigation */
 .site-header {
   position: sticky;
   top: 0;
@@ -116,7 +114,6 @@ h1, h2, h3, .brand {
   color: var(--text);
 }
 
-/* Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -155,7 +152,6 @@ h1, h2, h3, .brand {
   font-size: 0.85rem;
 }
 
-/* Hero Section */
 .hero {
   position: relative;
   min-height: 74vh;
@@ -210,7 +206,6 @@ h1, h2, h3, .brand {
   flex-wrap: wrap;
 }
 
-/* Sections & Cards */
 .section {
   padding: 64px 0;
 }
@@ -302,7 +297,6 @@ h1, h2, h3, .brand {
   margin-bottom: 4px;
 }
 
-/* Footer */
 .site-footer {
   background: var(--footer-bg);
   border-top: 1px solid rgba(255, 255, 255, 0.08);
@@ -328,7 +322,6 @@ h1, h2, h3, .brand {
   display: none !important;
 }
 
-/* Clean Mobile View */
 @media (max-width: 640px) {
   .container {
     padding: 0 16px;

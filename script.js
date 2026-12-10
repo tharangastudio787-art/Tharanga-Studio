@@ -1,4 +1,16 @@
-const STORAGE_KEY = "tharanga_studio_pro_v4";
+const STORAGE_KEY = "tharanga_studio_firebase_cache_v1";
+const DB_PATH = "tharangaStudioConfig/v1";
+
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA4dKN0SFiEUqm_e0EufbdQCgokdgy9Uwk",
+  authDomain: "tharanga-studio-f0cfe.firebaseapp.com",
+  databaseURL: "https://tharanga-studio-f0cfe-default-rtdb.firebaseio.com",
+  projectId: "tharanga-studio-f0cfe",
+  storageBucket: "tharanga-studio-f0cfe.firebasestorage.app",
+  messagingSenderId: "593825200564",
+  appId: "1:593825200564:web:637237eed566e5c2339ae1",
+  measurementId: "G-61RJ1V68PB"
+};
 
 const FONT_MAP = {
   system: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
@@ -104,6 +116,55 @@ const DEFAULT_CONFIG = {
   }
 };
 
+function cloneData(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+function normalizeList(val) {
+  if (!val) return [];
+  if (Array.isArray(val)) return val.filter(Boolean);
+  if (typeof val === "object") return Object.values(val).filter(Boolean);
+  return [];
+}
+
+function normalizeConfig(parsed) {
+  const base = cloneData(DEFAULT_CONFIG);
+  if (!parsed || typeof parsed !== "object") return base;
+
+  const merged = {
+    colors: { ...base.colors, ...(parsed.colors || {}) },
+    textFont: { ...base.textFont, ...(parsed.textFont || {}) },
+    images: {
+      ...base.images,
+      ...(parsed.images || {}),
+      serviceItems:
+        parsed.images && "serviceItems" in parsed.images
+          ? normalizeList(parsed.images.serviceItems)
+          : base.images.serviceItems,
+      galleryItems:
+        parsed.images && "galleryItems" in parsed.images
+          ? normalizeList(parsed.images.galleryItems)
+          : base.images.galleryItems
+    },
+    adminPanel: { ...base.adminPanel, ...(parsed.adminPanel || {}) }
+  };
+
+  if (!parsed.textFont?.heroLine1 && parsed.textFont?.heroHeading) {
+    merged.textFont.heroLine1 = parsed.textFont.heroHeading;
+    merged.textFont.heroLine2 = "";
+  }
+
+  return merged;
+}
+
+function ensureFirebaseRef() {
+  if (!window.firebase || !FIREBASE_CONFIG.databaseURL) return null;
+  if (!window.firebase.apps.length) {
+    window.firebase.initializeApp(FIREBASE_CONFIG);
+  }
+  return window.firebase.database().ref(DB_PATH);
+}
+
 async function sha256(str) {
   const bytes = new TextEncoder().encode(String(str));
   const buf = await crypto.subtle.digest("SHA-256", bytes);
@@ -112,49 +173,62 @@ async function sha256(str) {
     .join("");
 }
 
-function cloneData(obj) {
-  return JSON.parse(JSON.stringify(obj));
-}
-
-function loadConfig() {
+function loadCachedConfig() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return cloneData(DEFAULT_CONFIG);
-    const parsed = JSON.parse(raw);
-
-    const base = cloneData(DEFAULT_CONFIG);
-    const merged = {
-      colors: { ...base.colors, ...(parsed.colors || {}) },
-      textFont: { ...base.textFont, ...(parsed.textFont || {}) },
-      images: {
-        ...base.images,
-        ...(parsed.images || {}),
-        // Preserve exact user array when present (even if empty)
-        serviceItems: Array.isArray(parsed.images?.serviceItems)
-          ? parsed.images.serviceItems
-          : base.images.serviceItems,
-        galleryItems: Array.isArray(parsed.images?.galleryItems)
-          ? parsed.images.galleryItems
-          : base.images.galleryItems
-      },
-      adminPanel: { ...base.adminPanel, ...(parsed.adminPanel || {}) }
-    };
-
-    // Migrate old 1-line heroHeading if heroLine1/2 not customized
-    if (!parsed.textFont?.heroLine1 && parsed.textFont?.heroHeading) {
-      merged.textFont.heroLine1 = parsed.textFont.heroHeading;
-      merged.textFont.heroLine2 = "";
-    }
-
-    return merged;
+    return raw ? normalizeConfig(JSON.parse(raw)) : cloneData(DEFAULT_CONFIG);
   } catch {
     return cloneData(DEFAULT_CONFIG);
   }
 }
 
-function saveConfig(cfg) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
-  window.dispatchEvent(new CustomEvent("tharangaConfigUpdated", { detail: cfg }));
+function cacheLocalConfig(cfg) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+  } catch {
+    // Ignore local quota limits when Firebase is used
+  }
+}
+
+async function fetchConfigFromFirebase() {
+  const ref = ensureFirebaseRef();
+  if (!ref) return loadCachedConfig();
+  const snap = await ref.once("value");
+  const val = snap.val();
+  if (!val) {
+    const def = cloneData(DEFAULT_CONFIG);
+    await ref.set(def);
+    cacheLocalConfig(def);
+    return def;
+  }
+  const normalized = normalizeConfig(val);
+  cacheLocalConfig(normalized);
+  return normalized;
+}
+
+async function saveConfigToFirebase(cfg) {
+  const normalized = normalizeConfig(cfg);
+  cacheLocalConfig(normalized);
+  window.dispatchEvent(new CustomEvent("tharangaConfigUpdated", { detail: normalized }));
+
+  const ref = ensureFirebaseRef();
+  if (!ref) {
+    throw new Error("Firebase SDK not loaded");
+  }
+  await ref.set(normalized);
+  return normalized;
+}
+
+function subscribeConfigUpdates(onUpdate) {
+  const ref = ensureFirebaseRef();
+  if (!ref) return;
+  ref.on("value", (snap) => {
+    const val = snap.val();
+    if (!val) return;
+    const normalized = normalizeConfig(val);
+    cacheLocalConfig(normalized);
+    onUpdate(normalized);
+  });
 }
 
 function escapeHtml(str) {
@@ -196,7 +270,7 @@ function renderMediaElement(item) {
 }
 
 function applyWebsiteConfig(cfg) {
-  const data = cfg || loadConfig();
+  const data = normalizeConfig(cfg);
   const root = document.documentElement;
   const c = data.colors;
   const tf = data.textFont;
@@ -276,8 +350,7 @@ function applyWebsiteConfig(cfg) {
 
   const srvGrid = document.getElementById("services-grid");
   if (srvGrid) {
-    const services = Array.isArray(img.serviceItems) ? img.serviceItems : [];
-    srvGrid.innerHTML = services
+    srvGrid.innerHTML = img.serviceItems
       .map(
         (srv) => `
       <article class="card">
@@ -293,8 +366,7 @@ function applyWebsiteConfig(cfg) {
 
   const galGrid = document.getElementById("gallery-grid");
   if (galGrid) {
-    const gallery = Array.isArray(img.galleryItems) ? img.galleryItems : [];
-    galGrid.innerHTML = gallery
+    galGrid.innerHTML = img.galleryItems
       .map(
         (item) => `
       <article class="card">
@@ -310,7 +382,15 @@ function applyWebsiteConfig(cfg) {
 }
 
 if (document.getElementById("hero-section") || document.getElementById("services-grid")) {
-  document.addEventListener("DOMContentLoaded", () => applyWebsiteConfig(loadConfig()));
-  window.addEventListener("storage", () => applyWebsiteConfig(loadConfig()));
+  document.addEventListener("DOMContentLoaded", async () => {
+    applyWebsiteConfig(loadCachedConfig());
+    try {
+      const remote = await fetchConfigFromFirebase();
+      applyWebsiteConfig(remote);
+      subscribeConfigUpdates((updated) => applyWebsiteConfig(updated));
+    } catch (err) {
+      console.warn("Firebase sync error:", err);
+    }
+  });
   window.addEventListener("tharangaConfigUpdated", (e) => applyWebsiteConfig(e.detail));
 }
