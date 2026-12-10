@@ -603,6 +603,7 @@
       const CACHE_KEY = "tharanga_studio_lab_cache_v1";
       const FS_COL = "tharangaStudioLab";
       const FS_DOC = "mainConfig";
+      const FS_MEDIA_COL = "tharangaStudioLabMedia";
 
       const FIREBASE_CFG = {
         apiKey: "AIzaSyA4dKN0SFiEUqm_e0EufbdQCgokdgy9Uwk",
@@ -687,6 +688,15 @@
       const toArr = (v) => (!v ? [] : Array.isArray(v) ? v.filter(Boolean) : typeof v === "object" ? Object.values(v).filter(Boolean) : []);
       const esc = (s) => String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 
+      function isValidMediaItem(m) {
+        if (!m || typeof m !== "object") return false;
+        const src = String(m.src || "").trim();
+        if (!src || src === "undefined" || src === "null") return false;
+        const cap = String(m.caption || "").trim();
+        if (cap.includes("Control Panel එකෙන් Add කළ හැක")) return false;
+        return true;
+      }
+
       function norm(raw) {
         const b = clone(DEFAULT_CFG);
         if (!raw || typeof raw !== "object") return b;
@@ -706,7 +716,7 @@
                 description: s.description || "",
                 descAlign: normAlign(s.descAlign),
                 orderText: s.orderText || "Tap Your Order",
-                media: toArr(s.media).map((m, mi) => ({ id: m.id || `m-${i}-${mi}`, type: m.type || "image", caption: m.caption || "", src: m.src || "" }))
+                media: toArr(s.media).filter(isValidMediaItem).map((m, mi) => ({ id: m.id || `m-${i}-${mi}`, type: m.type || "image", caption: m.caption || "", src: String(m.src).trim() }))
               }))
             : b.services
         };
@@ -739,7 +749,8 @@
       }
 
       function renderMedia(item) {
-        const src = item.src || "";
+        const src = String(item.src || "").trim();
+        if (!src) return "";
         const cap = esc(item.caption || "");
         const isVid = item.type === "video" || src.startsWith("data:video/") || /\.(mp4|webm|ogg)(\?|$)/i.test(src) || /youtube\.com|youtu\.be/i.test(src);
         let mediaTag = "";
@@ -756,6 +767,7 @@
 
       let activeTabId = null;
       let currentCfg = loadLocal();
+      let extraMediaByService = {};
 
       function applyMultiLineAndAlign(cfg, activeSrv) {
         const bindings = [
@@ -812,8 +824,13 @@
         });
 
         const cur = list.find((s) => s.id === activeTabId) || list[0];
-        const mediaArr = toArr(cur.media).filter((m) => m && String(m.src || "").trim() !== "");
-        const hasMedia = mediaArr.length > 0;
+        const mergedMedia = [
+          ...toArr(cur.media),
+          ...toArr(extraMediaByService[cur.id])
+        ].filter(isValidMediaItem);
+
+        const mediaHtml = mergedMedia.map(renderMedia).filter(Boolean).join("");
+        const hasMedia = mediaHtml.length > 0;
 
         box.innerHTML = `
           <div class="service-detail-top ${hasMedia ? "has-media" : ""}">
@@ -825,7 +842,7 @@
               ${esc(cur.orderText || "Tap Your Order")}
             </a>
           </div>
-          <div class="service-media-grid">${hasMedia ? mediaArr.map(renderMedia).join("") : ""}</div>
+          <div class="service-media-grid">${mediaHtml}</div>
         `;
 
         applyMultiLineAndAlign(cfg, cur);
@@ -931,7 +948,19 @@
         try {
           if (window.firebase && window.firebase.firestore) {
             if (!window.firebase.apps.length) window.firebase.initializeApp(FIREBASE_CFG);
-            window.firebase.firestore().collection(FS_COL).doc(FS_DOC).onSnapshot((snap) => {
+            const db = window.firebase.firestore();
+
+            db.collection(FS_MEDIA_COL).onSnapshot((snap) => {
+              const nextMap = {};
+              snap.forEach((doc) => {
+                const d = doc.data() || {};
+                nextMap[doc.id] = toArr(d.items);
+              });
+              extraMediaByService = nextMap;
+              renderTabs(currentCfg);
+            });
+
+            db.collection(FS_COL).doc(FS_DOC).onSnapshot((snap) => {
               if (snap.exists) {
                 const d = snap.data();
                 try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch {}

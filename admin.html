@@ -671,12 +671,13 @@
     (function () {
       const MAX_FILE_MB = 20;
       const MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024;
-      const MAX_FIRESTORE_DOC_BYTES = 920000; // Firestore 1,048,576 byte limit safe margin
+      const MAX_FIRESTORE_DOC_BYTES = 920000;
 
       const CACHE_KEY = "tharanga_studio_lab_cache_v1";
       const AUTH_KEY = "tharanga_studio_admin_session_v1";
       const FS_COL = "tharangaStudioLab";
       const FS_DOC = "mainConfig";
+      const FS_MEDIA_COL = "tharangaStudioLabMedia";
 
       const FIREBASE_CFG = {
         apiKey: "AIzaSyA4dKN0SFiEUqm_e0EufbdQCgokdgy9Uwk",
@@ -775,16 +776,20 @@
       }
 
       let cfg = clone(DEFAULT_CFG);
+      // Separate per-service extra media docs stored in FS_MEDIA_COL/<serviceId> so mainConfig never hits 1MB
+      let extraMediaByService = {};
       try {
         const cached = localStorage.getItem(CACHE_KEY);
         if (cached) cfg = norm(JSON.parse(cached));
       } catch {}
 
+      let db = null;
       let fsDoc = null;
       try {
         if (window.firebase && window.firebase.firestore) {
           if (!window.firebase.apps.length) window.firebase.initializeApp(FIREBASE_CFG);
-          fsDoc = window.firebase.firestore().collection(FS_COL).doc(FS_DOC);
+          db = window.firebase.firestore();
+          fsDoc = db.collection(FS_COL).doc(FS_DOC);
         }
       } catch {}
 
@@ -796,7 +801,7 @@
         textEl.textContent = msg;
         toast.classList.toggle("error", Boolean(isError));
         toast.classList.remove("show");
-        void toast.offsetWidth; // trigger smooth animation
+        void toast.offsetWidth;
         toast.classList.add("show");
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
@@ -902,6 +907,37 @@
         return new TextEncoder().encode(JSON.stringify(obj)).length;
       }
 
+      function getCombinedServiceMedia(srv) {
+        const legacy = toArr(srv.media);
+        const extra = toArr(extraMediaByService[srv.id]);
+        return [...legacy, ...extra];
+      }
+
+      async function saveServiceExtraMedia(srvId, newExtraList) {
+        extraMediaByService[srvId] = newExtraList;
+        if (estimateDocBytes({ items: newExtraList }) > MAX_FIRESTORE_DOC_BYTES) {
+          throw new Error("මෙම Service Tab එකේ photos ප්‍රමාණය 1 MB සීමාව පනී — Images කිහිපයක් ඉවත් කරන්න.");
+        }
+        if (db) {
+          await db.collection(FS_MEDIA_COL).doc(srvId).set({ serviceId: srvId, items: newExtraList });
+        }
+      }
+
+      async function loadAllExtraMedia() {
+        if (!db) return;
+        try {
+          const snap = await db.collection(FS_MEDIA_COL).get();
+          const map = {};
+          snap.forEach((doc) => {
+            const d = doc.data() || {};
+            map[doc.id] = toArr(d.items);
+          });
+          extraMediaByService = map;
+        } catch (err) {
+          console.error("Error loading extra media:", err);
+        }
+      }
+
       function renderServices() {
         const box = document.getElementById("services-editor");
         if (!box) return;
@@ -912,11 +948,19 @@
         }
         box.innerHTML = list.map((s, i) => {
           const align = s.descAlign || "left";
-          const media = toArr(s.media);
-          const mHtml = media.map((m, mi) => {
+          const legacyMedia = toArr(s.media);
+          const extraMedia = toArr(extraMediaByService[s.id]);
+
+          const legacyHtml = legacyMedia.map((m, mi) => {
             const isV = m.type === "video" || (m.src && m.src.startsWith("data:video/")) || /\.(mp4|webm|ogg)(\?|$)/i.test(m.src || "") || /youtube\.com|youtu\.be/i.test(m.src || "");
             const tag = isV ? `<video src="${esc(m.src)}" muted controls playsinline></video>` : `<img src="${esc(m.src)}" alt="${esc(m.caption || s.name)}" />`;
-            return `<div class="media-box">${tag}<div class="media-cap">${esc(m.caption || (isV ? "Video" : "Image"))}</div><button type="button" class="btn btn-red btn-sm del-m" data-si="${i}" data-mi="${mi}" style="width:100%;">Remove</button></div>`;
+            return `<div class="media-box">${tag}<div class="media-cap">${esc(m.caption || (isV ? "Video" : "Image"))}</div><button type="button" class="btn btn-red btn-sm del-m-legacy" data-si="${i}" data-mi="${mi}" style="width:100%;">Remove</button></div>`;
+          }).join("");
+
+          const extraHtml = extraMedia.map((m, mi) => {
+            const isV = m.type === "video" || (m.src && m.src.startsWith("data:video/")) || /\.(mp4|webm|ogg)(\?|$)/i.test(m.src || "") || /youtube\.com|youtu\.be/i.test(m.src || "");
+            const tag = isV ? `<video src="${esc(m.src)}" muted controls playsinline></video>` : `<img src="${esc(m.src)}" alt="${esc(m.caption || s.name)}" />`;
+            return `<div class="media-box">${tag}<div class="media-cap">${esc(m.caption || (isV ? "Video" : "Image"))}</div><button type="button" class="btn btn-red btn-sm del-m-extra" data-si="${i}" data-mi="${mi}" style="width:100%;">Remove</button></div>`;
           }).join("");
 
           return `
@@ -945,7 +989,7 @@
                 <div class="field"><label>Or Image / Video / YouTube URL</label><div style="display:flex;gap:8px;"><input type="text" class="inp s-url" data-si="${i}" placeholder="https://..." /><input type="text" class="inp s-cap" data-si="${i}" placeholder="Caption" /></div></div>
               </div>
               <button type="button" class="btn btn-black btn-sm add-m" data-si="${i}">+ Add Image / Video</button>
-              <div class="media-grid">${mHtml}</div>
+              <div class="media-grid">${legacyHtml}${extraHtml}</div>
             </div>
           `;
         }).join("");
@@ -969,7 +1013,13 @@
         });
 
         box.querySelectorAll(".del-s").forEach((btn) => btn.addEventListener("click", async () => {
-          cfg.services.splice(Number(btn.dataset.si), 1);
+          const removedSrv = cfg.services.splice(Number(btn.dataset.si), 1)[0];
+          if (removedSrv && removedSrv.id && extraMediaByService[removedSrv.id]) {
+            delete extraMediaByService[removedSrv.id];
+            if (db) {
+              try { await db.collection(FS_MEDIA_COL).doc(removedSrv.id).delete(); } catch {}
+            }
+          }
           renderServices();
           await saveNow(false, "Service Tab ඉවත් කර Save වුණා!");
         }));
@@ -989,13 +1039,13 @@
             showToast("File එකක් තෝරන්න හෝ URL දාන්න.", true);
             return;
           }
-          const prevMedia = clone(toArr(srv.media));
+          const prevExtra = clone(toArr(extraMediaByService[srv.id]));
           try {
             setStatus(`Processing (Max ${MAX_FILE_MB} MB)...`);
-            srv.media = toArr(srv.media);
+            const nextExtra = clone(prevExtra);
             for (let k = 0; k < files.length; k++) {
               const imgData = await processUploadFile(files[k]);
-              srv.media.push({
+              nextExtra.push({
                 id: `m-${Date.now()}-${k}`,
                 type: "image",
                 caption: cap || files[k].name,
@@ -1004,13 +1054,20 @@
             }
             if (uStr) {
               const isV = /\.(mp4|webm|ogg)(\?|$)|youtube\.com|youtu\.be/i.test(uStr);
-              srv.media.push({ id: `m-${Date.now()}-u`, type: isV ? "video" : "image", caption: cap || (isV ? "Video" : "Image"), src: uStr });
+              nextExtra.push({
+                id: `m-${Date.now()}-u`,
+                type: isV ? "video" : "image",
+                caption: cap || (isV ? "Video" : "Image"),
+                src: uStr
+              });
             }
+            await saveServiceExtraMedia(srv.id, nextExtra);
             fInp.value = ""; uInp.value = ""; cInp.value = "";
             renderServices();
-            await saveNow(false, "Media Save වුණා!");
+            setStatus("Media Saved to Firebase");
+            showToast("Media Save වුණා!");
           } catch (err) {
-            srv.media = prevMedia;
+            extraMediaByService[srv.id] = prevExtra;
             renderServices();
             const msg = err.message || "Media upload failed.";
             setStatus(msg, true);
@@ -1018,10 +1075,33 @@
           }
         }));
 
-        box.querySelectorAll(".del-m").forEach((btn) => btn.addEventListener("click", async () => {
-          cfg.services[Number(btn.dataset.si)].media.splice(Number(btn.dataset.mi), 1);
+        box.querySelectorAll(".del-m-legacy").forEach((btn) => btn.addEventListener("click", async () => {
+          const si = Number(btn.dataset.si);
+          const mi = Number(btn.dataset.mi);
+          cfg.services[si].media = toArr(cfg.services[si].media);
+          cfg.services[si].media.splice(mi, 1);
           renderServices();
           await saveNow(false, "Media ඉවත් කර Save වුණා!");
+        }));
+
+        box.querySelectorAll(".del-m-extra").forEach((btn) => btn.addEventListener("click", async () => {
+          const si = Number(btn.dataset.si);
+          const mi = Number(btn.dataset.mi);
+          const srv = cfg.services[si];
+          const prevExtra = clone(toArr(extraMediaByService[srv.id]));
+          try {
+            const nextExtra = clone(prevExtra);
+            nextExtra.splice(mi, 1);
+            await saveServiceExtraMedia(srv.id, nextExtra);
+            renderServices();
+            setStatus("Media Removed & Saved");
+            showToast("Media ඉවත් කර Save වුණා!");
+          } catch (err) {
+            extraMediaByService[srv.id] = prevExtra;
+            const msg = err.message || "Remove failed.";
+            setStatus(msg, true);
+            showToast(msg, true);
+          }
         }));
       }
 
@@ -1139,7 +1219,7 @@
           }
 
           if (estimateDocBytes(cfg) > MAX_FIRESTORE_DOC_BYTES) {
-            const errMsg = "Database size limit (1 MB) ඉක්මවා ඇත — Images කිහිපයක් Remove කරන්න.";
+            const errMsg = "Main settings size limit පිරී ඇත — Hero image URL එකක් දාන්න.";
             setStatus(errMsg, true);
             showToast(errMsg, true);
             return false;
@@ -1160,9 +1240,7 @@
           }
         } catch (e) {
           console.error("Firestore save error:", e);
-          const errMsg = e && e.code === "resource-exhausted"
-            ? "Database size limit පිරී ඇත — Photos කිහිපයක් ඉවත් කරන්න."
-            : "Save error (check Firestore)";
+          const errMsg = "Save error (check Firestore)";
           setStatus(errMsg, true);
           showToast(errMsg, true);
           return false;
@@ -1283,6 +1361,7 @@
         if (fsDoc) {
           try {
             const snap = await fsDoc.get();
+            await loadAllExtraMedia();
             if (snap.exists) {
               cfg = norm(snap.data());
               try { localStorage.setItem(CACHE_KEY, JSON.stringify(cfg)); } catch {}
