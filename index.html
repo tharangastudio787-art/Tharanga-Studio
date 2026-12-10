@@ -28,11 +28,14 @@
   <main>
     <section id="hero-section" class="hero">
       <div class="container hero-content">
-        <h1 id="hero-heading"></h1>
+        <h1 class="hero-lines">
+          <span id="hero-line-1" class="hero-line-1"></span>
+          <span id="hero-line-2" class="hero-line-2"></span>
+        </h1>
         <p id="hero-subtitle"></p>
-        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+        <div class="hero-actions">
           <a href="#services-section" class="btn"><span id="hero-btn-text"></span></a>
-          <a id="whatsapp-link" href="#" target="_blank" class="btn btn-outline">WhatsApp</a>
+          <a id="whatsapp-link" href="#" target="_blank" rel="noopener" class="btn btn-outline">WhatsApp</a>
         </div>
       </div>
     </section>
@@ -59,11 +62,21 @@
 
     <section id="contact-section" class="section">
       <div class="container">
-        <div class="card" style="padding: 24px;">
-          <h2 style="margin-bottom: 10px;">Contact</h2>
-          <p id="footer-tagline" class="card-desc" style="margin-bottom: 14px;"></p>
-          <p>Phone: <a id="phone-link" href="tel:0705537057" style="color: var(--primary);"><span id="phone-display"></span></a></p>
-          <p style="margin-top: 6px;">WhatsApp: <strong id="whatsapp-display"></strong></p>
+        <div class="card contact-card">
+          <h2>Contact</h2>
+          <p id="footer-tagline" class="card-desc" style="margin-top: 8px;"></p>
+          <div class="contact-rows">
+            <div class="contact-box">
+              <small>Phone</small>
+              <a id="phone-link" href="tel:0705537057" style="color: var(--primary); font-weight: 700; text-decoration: none;">
+                <span id="phone-display"></span>
+              </a>
+            </div>
+            <div class="contact-box">
+              <small>WhatsApp</small>
+              <strong id="whatsapp-display"></strong>
+            </div>
+          </div>
         </div>
       </div>
     </section>

@@ -1,4 +1,4 @@
-const STORAGE_KEY = "tharanga_studio_master_v3";
+const STORAGE_KEY = "tharanga_studio_pro_v4";
 
 const FONT_MAP = {
   system: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
@@ -11,21 +11,22 @@ const FONT_MAP = {
 
 const DEFAULT_CONFIG = {
   colors: {
-    bg: "#0b0b0c",
-    surface: "#141416",
-    text: "#f5f5f7",
+    bg: "#09090b",
+    surface: "#141417",
+    text: "#f4f4f6",
     muted: "#a1a1aa",
     primary: "#dc2626",
     accent: "#ef4444",
     buttonBg: "#dc2626",
     buttonText: "#ffffff",
-    footerBg: "#070708"
+    footerBg: "#060608"
   },
   textFont: {
     pageTitle: "Tharanga Studio | Creative Printing & Framing",
     logoMain: "THARANGA",
     logoAccent: "STUDIO",
-    heroHeading: "කලාත්මක උසස් නිමාවකින් යුත් කල්පවතින ඡායාරූප සඳහා",
+    heroLine1: "කලාත්මක උසස් නිමාවකින් යුත්",
+    heroLine2: "කල්පවතින ඡායාරූප සහ මුද්‍රණ සේවාව",
     heroSubtitle: "UV DT Print • Sublimation Print • Photo Frames • Light Frames",
     heroButtonText: "අපගේ සේවාවන්",
     whatsapp: "94705537057",
@@ -39,17 +40,17 @@ const DEFAULT_CONFIG = {
     headingFont: "noto_sinhala",
 
     logoSize: 20,
-    logoColor: "#f5f5f7",
+    logoColor: "#f4f4f6",
     logoAccentColor: "#ef4444",
 
-    heroTitleSize: 48,
+    heroTitleSize: 44,
     heroTitleColor: "#ffffff",
 
-    heroSubSize: 18,
+    heroSubSize: 17,
     heroSubColor: "#d4d4d8",
 
-    sectionTitleSize: 32,
-    sectionTitleColor: "#f5f5f7",
+    sectionTitleSize: 30,
+    sectionTitleColor: "#f4f4f6",
 
     cardTitleSize: 18,
     cardTitleColor: "#ef4444",
@@ -63,19 +64,19 @@ const DEFAULT_CONFIG = {
   images: {
     backgroundPhoto:
       "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1600&q=80",
-    overlayOpacity: 0.65,
+    overlayOpacity: 0.72,
     serviceItems: [
       {
         id: "srv-1",
         title: "UV DT Print",
-        description: "උසස් තත්ත්වයේ කල්පවතින UV DT මුද්‍රණ සේවාව.",
+        description: "ඕනෑම surface එකකට ගැළපෙන උසස් තත්ත්වයේ කල්පවතින UV DT මුද්‍රණ සේවාව.",
         image:
           "https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=900&q=80"
       },
       {
         id: "srv-2",
         title: "Photo & Light Frames",
-        description: "නවීන ඡායාරූප රාමු සහ ආලෝක රාමු නිර්මාණ.",
+        description: "නවීන පෙනුමැති ඡායාරූප රාමු සහ ආලෝක රාමු නිර්මාණ එකතුව.",
         image:
           "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=900&q=80"
       }
@@ -96,10 +97,10 @@ const DEFAULT_CONFIG = {
     username: "tharanga",
     passwordHash: null,
     plainFallback: "2026",
-    bgColor: "#0a0a0b",
-    cardColor: "#141416",
+    bgColor: "#09090b",
+    cardColor: "#141417",
     accentColor: "#dc2626",
-    textColor: "#f5f5f7"
+    textColor: "#f4f4f6"
   }
 };
 
@@ -111,29 +112,43 @@ async function sha256(str) {
     .join("");
 }
 
-function deepMerge(target, source) {
-  const out = Array.isArray(target) ? [...target] : { ...target };
-  if (!source || typeof source !== "object") return out;
-  for (const k of Object.keys(source)) {
-    const v = source[k];
-    if (Array.isArray(v)) {
-      out[k] = v.map((item) => (item && typeof item === "object" ? { ...item } : item));
-    } else if (v && typeof v === "object") {
-      out[k] = deepMerge(target[k] || {}, v);
-    } else if (v !== undefined) {
-      out[k] = v;
-    }
-  }
-  return out;
+function cloneData(obj) {
+  return JSON.parse(JSON.stringify(obj));
 }
 
 function loadConfig() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return deepMerge({}, DEFAULT_CONFIG);
-    return deepMerge(DEFAULT_CONFIG, JSON.parse(raw));
+    if (!raw) return cloneData(DEFAULT_CONFIG);
+    const parsed = JSON.parse(raw);
+
+    const base = cloneData(DEFAULT_CONFIG);
+    const merged = {
+      colors: { ...base.colors, ...(parsed.colors || {}) },
+      textFont: { ...base.textFont, ...(parsed.textFont || {}) },
+      images: {
+        ...base.images,
+        ...(parsed.images || {}),
+        // Preserve exact user array when present (even if empty)
+        serviceItems: Array.isArray(parsed.images?.serviceItems)
+          ? parsed.images.serviceItems
+          : base.images.serviceItems,
+        galleryItems: Array.isArray(parsed.images?.galleryItems)
+          ? parsed.images.galleryItems
+          : base.images.galleryItems
+      },
+      adminPanel: { ...base.adminPanel, ...(parsed.adminPanel || {}) }
+    };
+
+    // Migrate old 1-line heroHeading if heroLine1/2 not customized
+    if (!parsed.textFont?.heroLine1 && parsed.textFont?.heroHeading) {
+      merged.textFont.heroLine1 = parsed.textFont.heroHeading;
+      merged.textFont.heroLine2 = "";
+    }
+
+    return merged;
   } catch {
-    return deepMerge({}, DEFAULT_CONFIG);
+    return cloneData(DEFAULT_CONFIG);
   }
 }
 
@@ -183,9 +198,9 @@ function renderMediaElement(item) {
 function applyWebsiteConfig(cfg) {
   const data = cfg || loadConfig();
   const root = document.documentElement;
-  const c = data.colors || DEFAULT_CONFIG.colors;
-  const tf = data.textFont || DEFAULT_CONFIG.textFont;
-  const img = data.images || DEFAULT_CONFIG.images;
+  const c = data.colors;
+  const tf = data.textFont;
+  const img = data.images;
 
   root.style.setProperty("--bg", c.bg);
   root.style.setProperty("--surface", c.surface);
@@ -197,24 +212,23 @@ function applyWebsiteConfig(cfg) {
   root.style.setProperty("--button-text", c.buttonText);
   root.style.setProperty("--footer-bg", c.footerBg);
 
-  const alpha = Math.min(0.95, Math.max(0.05, Number(img.overlayOpacity ?? 0.65)));
-  root.style.setProperty("--hero-overlay", `rgba(7, 7, 9, ${alpha})`);
+  const alpha = Math.min(0.95, Math.max(0.05, Number(img.overlayOpacity ?? 0.72)));
+  root.style.setProperty("--hero-overlay", `rgba(6, 6, 8, ${alpha})`);
   root.style.setProperty("--font-body", FONT_MAP[tf.bodyFont] || FONT_MAP.system);
   root.style.setProperty("--font-heading", FONT_MAP[tf.headingFont] || FONT_MAP.system);
 
-  // Per-element size & color
   root.style.setProperty("--sz-logo", `${Number(tf.logoSize) || 20}px`);
-  root.style.setProperty("--col-logo", tf.logoColor || "#f5f5f7");
+  root.style.setProperty("--col-logo", tf.logoColor || "#f4f4f6");
   root.style.setProperty("--col-logo-accent", tf.logoAccentColor || "#ef4444");
 
-  root.style.setProperty("--sz-hero-title", `${Number(tf.heroTitleSize) || 48}px`);
+  root.style.setProperty("--sz-hero-title", `${Number(tf.heroTitleSize) || 44}px`);
   root.style.setProperty("--col-hero-title", tf.heroTitleColor || "#ffffff");
 
-  root.style.setProperty("--sz-hero-sub", `${Number(tf.heroSubSize) || 18}px`);
+  root.style.setProperty("--sz-hero-sub", `${Number(tf.heroSubSize) || 17}px`);
   root.style.setProperty("--col-hero-sub", tf.heroSubColor || "#d4d4d8");
 
-  root.style.setProperty("--sz-section-title", `${Number(tf.sectionTitleSize) || 32}px`);
-  root.style.setProperty("--col-section-title", tf.sectionTitleColor || "#f5f5f7");
+  root.style.setProperty("--sz-section-title", `${Number(tf.sectionTitleSize) || 30}px`);
+  root.style.setProperty("--col-section-title", tf.sectionTitleColor || "#f4f4f6");
 
   root.style.setProperty("--sz-card-title", `${Number(tf.cardTitleSize) || 18}px`);
   root.style.setProperty("--col-card-title", tf.cardTitleColor || "#ef4444");
@@ -234,7 +248,8 @@ function applyWebsiteConfig(cfg) {
 
   setText("logo-main", tf.logoMain);
   setText("logo-accent", tf.logoAccent);
-  setText("hero-heading", tf.heroHeading);
+  setText("hero-line-1", tf.heroLine1);
+  setText("hero-line-2", tf.heroLine2);
   setText("hero-subtitle", tf.heroSubtitle);
   setText("hero-btn-text", tf.heroButtonText);
   setText("phone-display", tf.phoneDisplay);
@@ -242,6 +257,9 @@ function applyWebsiteConfig(cfg) {
   setText("copyright-text", tf.copyright);
   setText("footer-tagline", tf.footerTagline);
   setText("developer-credit", tf.developerCredit);
+
+  const l2El = document.getElementById("hero-line-2");
+  if (l2El) l2El.classList.toggle("hidden", !(tf.heroLine2 || "").trim());
 
   const telLink = document.getElementById("phone-link");
   if (telLink && tf.phoneRaw) telLink.href = `tel:${tf.phoneRaw}`;
@@ -256,7 +274,6 @@ function applyWebsiteConfig(cfg) {
       : "none";
   }
 
-  // Services with per-service photo & introduction
   const srvGrid = document.getElementById("services-grid");
   if (srvGrid) {
     const services = Array.isArray(img.serviceItems) ? img.serviceItems : [];
@@ -274,7 +291,6 @@ function applyWebsiteConfig(cfg) {
       .join("");
   }
 
-  // Gallery with unlimited photos & videos + introduction
   const galGrid = document.getElementById("gallery-grid");
   if (galGrid) {
     const gallery = Array.isArray(img.galleryItems) ? img.galleryItems : [];

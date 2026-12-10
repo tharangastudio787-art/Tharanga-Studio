@@ -7,8 +7,8 @@
   <link rel="stylesheet" href="style.css" />
   <style>
     body {
-      background: var(--adm-bg, #0a0a0b);
-      color: var(--adm-text, #f5f5f7);
+      background: var(--adm-bg, #09090b);
+      color: var(--adm-text, #f4f4f6);
     }
     .admin-container {
       max-width: 1040px;
@@ -18,7 +18,7 @@
     .login-card {
       max-width: 390px;
       margin: 90px auto;
-      background: #141416;
+      background: #141417;
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 14px;
       padding: 26px;
@@ -29,7 +29,7 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 12px;
-      background: var(--adm-card, #141416);
+      background: var(--adm-card, #141417);
       border-left: 4px solid var(--adm-accent, #dc2626);
       border-top: 1px solid rgba(255, 255, 255, 0.08);
       border-right: 1px solid rgba(255, 255, 255, 0.08);
@@ -39,14 +39,16 @@
       margin-bottom: 14px;
     }
     .topbar h1 {
-      font-size: 1.25rem;
-      letter-spacing: 0.5px;
+      font-size: 1.22rem;
+      letter-spacing: 0.4px;
     }
     .autosave-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: var(--adm-card, #141416);
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--adm-card, #141417);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 10px;
       padding: 12px 16px;
@@ -62,8 +64,8 @@
       padding: 10px 16px;
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.14);
-      background: var(--adm-card, #141416);
-      color: var(--adm-text, #f5f5f7);
+      background: var(--adm-card, #141417);
+      color: var(--adm-text, #f4f4f6);
       font-weight: 600;
       cursor: pointer;
     }
@@ -73,7 +75,7 @@
       color: #ffffff;
     }
     .tab-pane {
-      background: var(--adm-card, #141416);
+      background: var(--adm-card, #141417);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 14px;
       padding: 24px;
@@ -107,19 +109,19 @@
       padding: 10px 12px;
       border-radius: 8px;
       border: 1px solid rgba(255, 255, 255, 0.14);
-      background: #0d0d0f;
+      background: #0d0d10;
       color: #ffffff;
       font-size: 0.94rem;
     }
     .style-box {
-      background: #0d0d0f;
+      background: #0d0d10;
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 10px;
       padding: 12px;
     }
     .style-box-title {
       font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       margin-bottom: 8px;
       color: #e4e4e7;
     }
@@ -134,7 +136,7 @@
       padding: 6px 8px;
       border-radius: 6px;
       border: 1px solid rgba(255, 255, 255, 0.16);
-      background: #141416;
+      background: #141417;
       color: #fff;
     }
     .style-controls input[type="color"] {
@@ -150,7 +152,7 @@
       justify-content: space-between;
       padding: 10px 12px;
       border-radius: 8px;
-      background: #0d0d0f;
+      background: #0d0d10;
       border: 1px solid rgba(255, 255, 255, 0.1);
     }
     .color-box input[type="color"] {
@@ -174,7 +176,7 @@
       grid-template-columns: 108px 1fr auto;
       gap: 12px;
       align-items: center;
-      background: #0d0d0f;
+      background: #0d0d10;
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 10px;
       padding: 10px;
@@ -190,7 +192,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #1f1f23;
+      background: #1f1f24;
       color: #f87171;
       font-weight: 700;
       font-size: 0.85rem;
@@ -223,6 +225,18 @@
     .btn-view-green {
       background: #15803d;
       color: #fff;
+    }
+    @media (max-width: 640px) {
+      .item-card {
+        grid-template-columns: 1fr;
+      }
+      .item-thumb {
+        width: 100%;
+        height: 150px;
+      }
+      .item-btns {
+        flex-direction: row;
+      }
     }
   </style>
 </head>
@@ -286,7 +300,7 @@
 
     <!-- Tab 2: Website Text & Font -->
     <div class="tab-pane hidden" data-pane="textfont">
-      <h2 class="pane-title">Website Text &amp; Font (Font Family, Size &amp; Color)</h2>
+      <h2 class="pane-title">Website Text &amp; Font (2-Line Main Text, Size &amp; Color)</h2>
 
       <div class="grid-2">
         <div class="field">
@@ -329,7 +343,7 @@
           </div>
         </div>
         <div class="style-box">
-          <div class="style-box-title">Hero Heading (Size / Color)</div>
+          <div class="style-box-title">Main Text Lines 1 &amp; 2 (Size / Color)</div>
           <div class="style-controls">
             <input type="number" id="sz-hero-title" min="20" max="90" />
             <input type="color" id="col-hero-title" />
@@ -372,6 +386,19 @@
         </div>
       </div>
 
+      <div class="field">
+        <label for="t-hero-line-1">Main Text — පේළිය 1 (Line 1)</label>
+        <input type="text" id="t-hero-line-1" class="ctrl" />
+      </div>
+      <div class="field">
+        <label for="t-hero-line-2">Main Text — පේළිය 2 (Line 2)</label>
+        <input type="text" id="t-hero-line-2" class="ctrl" />
+      </div>
+      <div class="field">
+        <label for="t-hero-subtitle">Hero Subtitle</label>
+        <input type="text" id="t-hero-subtitle" class="ctrl" />
+      </div>
+
       <div class="grid-2">
         <div class="field">
           <label for="t-page-title">Browser Tab Title</label>
@@ -389,20 +416,8 @@
           <label for="t-logo-accent">Navbar Logo Accent Text</label>
           <input type="text" id="t-logo-accent" class="ctrl" />
         </div>
-      </div>
-
-      <div class="field">
-        <label for="t-hero-heading">Hero Main Heading</label>
-        <input type="text" id="t-hero-heading" class="ctrl" />
-      </div>
-      <div class="field">
-        <label for="t-hero-subtitle">Hero Subtitle</label>
-        <input type="text" id="t-hero-subtitle" class="ctrl" />
-      </div>
-
-      <div class="grid-2">
         <div class="field">
-          <label for="t-hero-btn">Hero Primary Button Text</label>
+          <label for="t-hero-btn">Hero Button Text</label>
           <input type="text" id="t-hero-btn" class="ctrl" />
         </div>
         <div class="field">
@@ -420,7 +435,7 @@
         <input type="text" id="t-copyright" class="ctrl" />
       </div>
       <div class="field">
-        <label for="t-footer-tagline">Footer Tagline</label>
+        <label for="t-footer-tagline">Footer / Contact Tagline</label>
         <input type="text" id="t-footer-tagline" class="ctrl" />
       </div>
       <div class="field">
@@ -429,7 +444,7 @@
       </div>
     </div>
 
-    <!-- Tab 3: Upload Image (Background photo + Services + Gallery Photos & Videos) -->
+    <!-- Tab 3: Upload Image -->
     <div class="tab-pane hidden" data-pane="upload">
       <h2 class="pane-title">Upload Image &amp; Media</h2>
 
@@ -456,7 +471,7 @@
         <h3>2. Services — Add / Remove, Photo &amp; හඳුන්වාදීම</h3>
         <div class="grid-2">
           <div class="field">
-            <label for="srv-title">Service Name</label>
+            <label for="srv-title">Service නම</label>
             <input type="text" id="srv-title" class="ctrl" placeholder="e.g. UV DT Print" />
           </div>
           <div class="field">
@@ -511,7 +526,7 @@
 
     <!-- Tab 4: Admin Panel Settings -->
     <div class="tab-pane hidden" data-pane="admincfg">
-      <h2 class="pane-title">Admin Panel Settings</h2>
+      <h2 class="pane-title">Admin Panel Settings &amp; Handover Backup</h2>
       <div class="grid-2">
         <div class="field">
           <label for="adm-title-input">Admin Panel Heading</label>
@@ -532,6 +547,18 @@
         <div class="color-box"><span>Admin Card Color</span><input type="color" id="adm-card-color" /></div>
         <div class="color-box"><span>Admin Accent Color</span><input type="color" id="adm-accent-color" /></div>
         <div class="color-box"><span>Admin Text Color</span><input type="color" id="adm-text-color" /></div>
+      </div>
+
+      <div class="sub-block">
+        <h3>Backup &amp; Restore (JSON)</h3>
+        <p class="hint">වෙනත් කෙනෙකුට/device එකකට සියලු settings ගෙනියන්න Export කරලා Import කරන්න.</p>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px;">
+          <button type="button" id="export-json-btn" class="btn btn-outline btn-sm">Export Config JSON</button>
+          <label class="btn btn-outline btn-sm" style="cursor: pointer;">
+            Import Config JSON
+            <input type="file" id="import-json-file" accept="application/json" style="display: none;" />
+          </label>
+        </div>
       </div>
     </div>
   </div>

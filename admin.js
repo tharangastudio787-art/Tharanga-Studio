@@ -1,10 +1,10 @@
-const AUTH_KEY = "tharanga_admin_auth_v3";
+const AUTH_KEY = "tharanga_admin_auth_v4";
 
 function readFileAsDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result);
-    reader.onerror = reject;
+    reader.onerror = () => reject(new Error("File read failed"));
     reader.readAsDataURL(file);
   });
 }
@@ -19,10 +19,10 @@ function setStatus(msg, isErr = false) {
 function applyAdminTheme(adminCfg) {
   const shell = document.getElementById("admin-shell");
   if (!shell || !adminCfg) return;
-  shell.style.setProperty("--adm-bg", adminCfg.bgColor || "#0a0a0b");
-  shell.style.setProperty("--adm-card", adminCfg.cardColor || "#141416");
+  shell.style.setProperty("--adm-bg", adminCfg.bgColor || "#09090b");
+  shell.style.setProperty("--adm-card", adminCfg.cardColor || "#141417");
   shell.style.setProperty("--adm-accent", adminCfg.accentColor || "#dc2626");
-  shell.style.setProperty("--adm-text", adminCfg.textColor || "#f5f5f7");
+  shell.style.setProperty("--adm-text", adminCfg.textColor || "#f4f4f6");
 
   const titleEl = document.getElementById("adm-header-title");
   if (titleEl) titleEl.textContent = adminCfg.title || "THARANGA STUDIO ADMIN PANEL";
@@ -45,12 +45,13 @@ function populateForm(cfg) {
   val("c-button-text", cfg.colors.buttonText);
   val("c-footer-bg", cfg.colors.footerBg);
 
-  // Tab 2: Website Text & Font (including individual text sizes & colors)
+  // Tab 2: Website Text & Font
   const tf = cfg.textFont;
   val("t-page-title", tf.pageTitle);
   val("t-logo-main", tf.logoMain);
   val("t-logo-accent", tf.logoAccent);
-  val("t-hero-heading", tf.heroHeading);
+  val("t-hero-line-1", tf.heroLine1);
+  val("t-hero-line-2", tf.heroLine2);
   val("t-hero-subtitle", tf.heroSubtitle);
   val("t-hero-btn", tf.heroButtonText);
   val("t-whatsapp", tf.whatsapp);
@@ -85,9 +86,9 @@ function populateForm(cfg) {
   val("sz-footer", tf.footerSize);
   val("col-footer", tf.footerColor);
 
-  // Tab 3: Upload Image (Background photo + Services + Gallery)
+  // Tab 3: Upload Image
   val("img-bg-url", cfg.images.backgroundPhoto);
-  val("img-overlay", cfg.images.overlayOpacity ?? 0.65);
+  val("img-overlay", cfg.images.overlayOpacity ?? 0.72);
   const bgPrev = document.getElementById("img-bg-preview");
   if (bgPrev) {
     bgPrev.src = cfg.images.backgroundPhoto || "";
@@ -109,7 +110,7 @@ function populateForm(cfg) {
 }
 
 function gatherForm(baseCfg) {
-  const next = deepMerge({}, baseCfg);
+  const next = cloneData(baseCfg);
   const g = (id) => document.getElementById(id)?.value ?? "";
 
   next.colors = {
@@ -128,7 +129,8 @@ function gatherForm(baseCfg) {
     pageTitle: g("t-page-title"),
     logoMain: g("t-logo-main"),
     logoAccent: g("t-logo-accent"),
-    heroHeading: g("t-hero-heading"),
+    heroLine1: g("t-hero-line-1"),
+    heroLine2: g("t-hero-line-2"),
     heroSubtitle: g("t-hero-subtitle"),
     heroButtonText: g("t-hero-btn"),
     whatsapp: g("t-whatsapp"),
@@ -145,13 +147,13 @@ function gatherForm(baseCfg) {
     logoColor: g("col-logo"),
     logoAccentColor: g("col-logo-accent"),
 
-    heroTitleSize: Number(g("sz-hero-title")) || 48,
+    heroTitleSize: Number(g("sz-hero-title")) || 44,
     heroTitleColor: g("col-hero-title"),
 
-    heroSubSize: Number(g("sz-hero-sub")) || 18,
+    heroSubSize: Number(g("sz-hero-sub")) || 17,
     heroSubColor: g("col-hero-sub"),
 
-    sectionTitleSize: Number(g("sz-section-title")) || 32,
+    sectionTitleSize: Number(g("sz-section-title")) || 30,
     sectionTitleColor: g("col-section-title"),
 
     cardTitleSize: Number(g("sz-card-title")) || 18,
@@ -165,9 +167,10 @@ function gatherForm(baseCfg) {
   };
 
   next.images = {
-    ...next.images,
     backgroundPhoto: g("img-bg-url"),
-    overlayOpacity: Number(g("img-overlay")) || 0.65
+    overlayOpacity: Number(g("img-overlay")) || 0.72,
+    serviceItems: Array.isArray(baseCfg.images?.serviceItems) ? baseCfg.images.serviceItems : [],
+    galleryItems: Array.isArray(baseCfg.images?.galleryItems) ? baseCfg.images.galleryItems : []
   };
 
   next.adminPanel = {
@@ -184,19 +187,23 @@ function gatherForm(baseCfg) {
 }
 
 async function persistAll(auto = false) {
-  const current = loadConfig();
-  const updated = gatherForm(current);
+  try {
+    const current = loadConfig();
+    const updated = gatherForm(current);
 
-  const newPass = document.getElementById("adm-new-password")?.value || "";
-  if (newPass.trim().length > 0) {
-    updated.adminPanel.passwordHash = await sha256(newPass.trim());
-    updated.adminPanel.plainFallback = null;
-    if (!auto) document.getElementById("adm-new-password").value = "";
+    const newPass = document.getElementById("adm-new-password")?.value || "";
+    if (newPass.trim().length > 0) {
+      updated.adminPanel.passwordHash = await sha256(newPass.trim());
+      updated.adminPanel.plainFallback = null;
+      if (!auto) document.getElementById("adm-new-password").value = "";
+    }
+
+    saveConfig(updated);
+    applyAdminTheme(updated.adminPanel);
+    setStatus(auto ? "Auto Saved" : "Saved Now");
+  } catch {
+    setStatus("Storage limit exceeded — large images/videos reduce කරන්න.", true);
   }
-
-  saveConfig(updated);
-  applyAdminTheme(updated.adminPanel);
-  setStatus(auto ? "Auto Saved" : "Saved Now");
 }
 
 function renderServiceManager(services) {
@@ -230,20 +237,24 @@ function renderServiceManager(services) {
     const id = card.getAttribute("data-id");
 
     card.querySelector(".srv-save-btn")?.addEventListener("click", async () => {
-      const cfg = loadConfig();
-      const title = card.querySelector(".srv-edit-title")?.value ?? "";
-      const description = card.querySelector(".srv-edit-desc")?.value ?? "";
-      const file = card.querySelector(".srv-edit-file")?.files?.[0];
-      const newImg = file ? await readFileAsDataUrl(file) : null;
+      try {
+        const cfg = loadConfig();
+        const title = card.querySelector(".srv-edit-title")?.value ?? "";
+        const description = card.querySelector(".srv-edit-desc")?.value ?? "";
+        const file = card.querySelector(".srv-edit-file")?.files?.[0];
+        const newImg = file ? await readFileAsDataUrl(file) : null;
 
-      cfg.images.serviceItems = cfg.images.serviceItems.map((item) =>
-        item.id === id
-          ? { ...item, title, description, image: newImg || item.image }
-          : item
-      );
-      saveConfig(cfg);
-      populateForm(cfg);
-      setStatus("Service Updated");
+        cfg.images.serviceItems = cfg.images.serviceItems.map((item) =>
+          item.id === id
+            ? { ...item, title, description, image: newImg || item.image }
+            : item
+        );
+        saveConfig(cfg);
+        populateForm(cfg);
+        setStatus("Service Updated");
+      } catch {
+        setStatus("Service update කරන්න නොහැකි විය.", true);
+      }
     });
 
     card.querySelector(".srv-del-btn")?.addEventListener("click", () => {
@@ -375,7 +386,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("save-now-btn")?.addEventListener("click", () => persistAll(false));
 
-  shell?.addEventListener("input", () => {
+  shell?.addEventListener("input", (e) => {
+    if (e.target.closest("#service-items-list, #gallery-items-list")) return;
     if (document.getElementById("auto-save-toggle")?.checked) {
       clearTimeout(persistAll._t);
       persistAll._t = setTimeout(() => persistAll(true), 250);
@@ -386,103 +398,183 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("img-bg-file")?.addEventListener("change", async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const dataUrl = await readFileAsDataUrl(file);
-    const urlInput = document.getElementById("img-bg-url");
-    if (urlInput) urlInput.value = dataUrl;
-    const prev = document.getElementById("img-bg-preview");
-    if (prev) {
-      prev.src = dataUrl;
-      prev.style.display = "block";
+    try {
+      const dataUrl = await readFileAsDataUrl(file);
+      const urlInput = document.getElementById("img-bg-url");
+      if (urlInput) urlInput.value = dataUrl;
+      const prev = document.getElementById("img-bg-preview");
+      if (prev) {
+        prev.src = dataUrl;
+        prev.style.display = "block";
+      }
+      await persistAll(true);
+    } catch {
+      setStatus("Background photo upload කරන්න නොහැකි විය.", true);
     }
-    await persistAll(true);
   });
 
   // Add Service + Photo + Introduction
   document.getElementById("add-service-btn")?.addEventListener("click", async () => {
-    const file = document.getElementById("srv-file")?.files?.[0];
-    const urlVal = (document.getElementById("srv-url")?.value || "").trim();
-    const title = (document.getElementById("srv-title")?.value || "").trim() || "Service Item";
-    const description = (document.getElementById("srv-desc")?.value || "").trim();
+    try {
+      const fileInput = document.getElementById("srv-file");
+      const urlInput = document.getElementById("srv-url");
+      const titleInput = document.getElementById("srv-title");
+      const descInput = document.getElementById("srv-desc");
 
-    const image = file ? await readFileAsDataUrl(file) : urlVal;
-    if (!image) return setStatus("Service එකට photo එකක් upload කරන්න හෝ URL දාන්න.", true);
+      const file = fileInput?.files?.[0];
+      const urlVal = (urlInput?.value || "").trim();
+      const title = (titleInput?.value || "").trim();
+      const description = (descInput?.value || "").trim();
 
-    const cfg = gatherForm(loadConfig());
-    cfg.images.serviceItems = [
-      ...(cfg.images.serviceItems || []),
-      { id: `srv-${Date.now()}`, title, description, image }
-    ];
-    saveConfig(cfg);
-    populateForm(cfg);
+      if (!title && !file && !urlVal) {
+        return setStatus("Service නමක්, photo එකක් හෝ URL එකක් දාන්න.", true);
+      }
 
-    document.getElementById("srv-file").value = "";
-    document.getElementById("srv-url").value = "";
-    document.getElementById("srv-title").value = "";
-    document.getElementById("srv-desc").value = "";
-    setStatus("New Service Added");
+      let image = urlVal;
+      if (file) {
+        image = await readFileAsDataUrl(file);
+      }
+      if (!image) {
+        image =
+          "https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=900&q=80";
+      }
+
+      const cfg = gatherForm(loadConfig());
+      cfg.images.serviceItems = [
+        ...(cfg.images.serviceItems || []),
+        {
+          id: `srv-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          title: title || "Service Item",
+          description,
+          image
+        }
+      ];
+
+      saveConfig(cfg);
+      populateForm(cfg);
+
+      if (fileInput) fileInput.value = "";
+      if (urlInput) urlInput.value = "";
+      if (titleInput) titleInput.value = "";
+      if (descInput) descInput.value = "";
+      setStatus("New Service Added");
+    } catch {
+      setStatus("Service add කරන්න නොහැකි විය (photo size අඩු කරන්න).", true);
+    }
   });
 
-  // Add multiple Gallery Photos / Videos at once
+  // Add Gallery Photos / Videos
   document.getElementById("add-gallery-btn")?.addEventListener("click", async () => {
-    const files = Array.from(document.getElementById("gal-files")?.files || []);
-    const urlVal = (document.getElementById("gal-url")?.value || "").trim();
-    const mediaType = document.getElementById("gal-media-type")?.value || "auto";
-    const title = (document.getElementById("gal-title")?.value || "").trim() || "Gallery Item";
-    const description = (document.getElementById("gal-desc")?.value || "").trim();
-
-    const cfg = gatherForm(loadConfig());
-    const newEntries = [];
-
-    for (let i = 0; i < files.length; i++) {
-      const f = files[i];
-      const dataUrl = await readFileAsDataUrl(f);
-      const detectedType =
-        mediaType !== "auto"
-          ? mediaType
-          : f.type.startsWith("video/")
-          ? "video"
-          : "image";
-      newEntries.push({
-        id: `gal-${Date.now()}-${i}`,
-        mediaType: detectedType,
-        title: files.length > 1 ? `${title} (${i + 1})` : title,
-        description,
-        src: dataUrl
-      });
-    }
-
-    if (urlVal) {
-      const detectedType =
-        mediaType !== "auto"
-          ? mediaType
-          : /\.(mp4|webm|ogg)(\?|$)|youtube\.com|youtu\.be/i.test(urlVal)
-          ? "video"
-          : "image";
-      newEntries.push({
-        id: `gal-${Date.now()}-url`,
-        mediaType: detectedType,
-        title,
-        description,
-        src: urlVal
-      });
-    }
-
-    if (!newEntries.length) {
-      return setStatus("Photo/Video file(s) තෝරන්න හෝ URL එකක් දාන්න.", true);
-    }
-
     try {
+      const fileInput = document.getElementById("gal-files");
+      const urlInput = document.getElementById("gal-url");
+      const typeSelect = document.getElementById("gal-media-type");
+      const titleInput = document.getElementById("gal-title");
+      const descInput = document.getElementById("gal-desc");
+
+      const files = Array.from(fileInput?.files || []);
+      const urlVal = (urlInput?.value || "").trim();
+      const mediaType = typeSelect?.value || "auto";
+      const title = (titleInput?.value || "").trim() || "Gallery Item";
+      const description = (descInput?.value || "").trim();
+
+      const newEntries = [];
+
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        const dataUrl = await readFileAsDataUrl(f);
+        const detectedType =
+          mediaType !== "auto"
+            ? mediaType
+            : f.type.startsWith("video/")
+            ? "video"
+            : "image";
+        newEntries.push({
+          id: `gal-${Date.now()}-${i}`,
+          mediaType: detectedType,
+          title: files.length > 1 ? `${title} (${i + 1})` : title,
+          description,
+          src: dataUrl
+        });
+      }
+
+      if (urlVal) {
+        const detectedType =
+          mediaType !== "auto"
+            ? mediaType
+            : /\.(mp4|webm|ogg)(\?|$)|youtube\.com|youtu\.be/i.test(urlVal)
+            ? "video"
+            : "image";
+        newEntries.push({
+          id: `gal-${Date.now()}-url`,
+          mediaType: detectedType,
+          title,
+          description,
+          src: urlVal
+        });
+      }
+
+      if (!newEntries.length) {
+        return setStatus("Photo/Video file(s) තෝරන්න හෝ URL එකක් දාන්න.", true);
+      }
+
+      const cfg = gatherForm(loadConfig());
       cfg.images.galleryItems = [...newEntries, ...(cfg.images.galleryItems || [])];
       saveConfig(cfg);
       populateForm(cfg);
 
-      document.getElementById("gal-files").value = "";
-      document.getElementById("gal-url").value = "";
-      document.getElementById("gal-title").value = "";
-      document.getElementById("gal-desc").value = "";
+      if (fileInput) fileInput.value = "";
+      if (urlInput) urlInput.value = "";
+      if (titleInput) titleInput.value = "";
+      if (descInput) descInput.value = "";
       setStatus(`${newEntries.length} Gallery item(s) added`);
     } catch {
-      setStatus("Storage full: විශාල video files සඳහා YouTube/MP4 URL භාවිතා කරන්න.", true);
+      setStatus("Storage full: විශාල videos සඳහා YouTube/MP4 URL දාන්න.", true);
     }
+  });
+
+  // Export JSON config for sharing / GitHub default
+  document.getElementById("export-json-btn")?.addEventListener("click", () => {
+    const cfg = loadConfig();
+    const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "tharanga-studio-config.json";
+    a.click();
+    URL.revokeObjectURL(url);
+    setStatus("Config JSON Exported");
+  });
+
+  // Import JSON config
+  document.getElementById("import-json-file")?.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const base = cloneData(DEFAULT_CONFIG);
+      const imported = {
+        colors: { ...base.colors, ...(parsed.colors || {}) },
+        textFont: { ...base.textFont, ...(parsed.textFont || {}) },
+        images: {
+          ...base.images,
+          ...(parsed.images || {}),
+          serviceItems: Array.isArray(parsed.images?.serviceItems)
+            ? parsed.images.serviceItems
+            : base.images.serviceItems,
+          galleryItems: Array.isArray(parsed.images?.galleryItems)
+            ? parsed.images.galleryItems
+            : base.images.galleryItems
+        },
+        adminPanel: { ...base.adminPanel, ...(parsed.adminPanel || {}) }
+      };
+      saveConfig(imported);
+      populateForm(imported);
+      setStatus("Config JSON Imported");
+    } catch {
+      setStatus("Invalid JSON file.", true);
+    }
+    e.target.value = "";
   });
 });
