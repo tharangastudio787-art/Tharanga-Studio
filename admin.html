@@ -3,32 +3,58 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Control Panel | Tharanga Studio</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>Control Panel | Tharanga Studio And Digital Color Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gemunu+Libre:wght@500;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
+      font-family: "Noto Sans Sinhala", "Poppins", "Inter", system-ui, sans-serif;
       background: #0b0b0d;
       color: #ffffff;
+      line-height: 1.6;
+      min-height: 100vh;
     }
-    .ctrl-wrap {
-      max-width: 1080px;
-      margin: 24px auto 80px;
-      padding: 0 18px;
+    .hidden { display: none !important; }
+
+    /* Login Card */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
     }
-    .login-box {
-      max-width: 390px;
-      margin: 80px auto;
+    .login-card {
+      width: 100%;
+      max-width: 400px;
       background: #ffffff;
       color: #111114;
       border-radius: 16px;
       padding: 28px;
-      border-top: 5px solid #dc2626;
+      border-top: 6px solid #dc2626;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
     }
-    .login-box h2 {
-      margin-bottom: 16px;
+    .login-card h2 {
+      font-size: 1.4rem;
       font-weight: 800;
+      margin-bottom: 6px;
+      color: #111114;
     }
-    .ctrl-header {
+    .login-sub {
+      font-size: 0.88rem;
+      color: #52525b;
+      margin-bottom: 18px;
+    }
+
+    /* Dashboard Layout */
+    .dash-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 18px 80px;
+    }
+    .dash-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -41,11 +67,11 @@
       padding: 18px 22px;
       margin-bottom: 14px;
     }
-    .ctrl-header h1 {
-      font-size: 1.2rem;
+    .dash-header h1 {
+      font-size: 1.18rem;
       font-weight: 800;
     }
-    .sync-strip {
+    .status-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -57,55 +83,56 @@
       padding: 12px 18px;
       margin-bottom: 16px;
     }
-    .ctrl-tabs {
+
+    /* Tabs */
+    .tabs-row {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       margin-bottom: 18px;
     }
-    .ctrl-tab-btn {
+    .tab-btn {
       padding: 10px 16px;
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.2);
       background: #ffffff;
       color: #111114;
+      font-family: inherit;
       font-weight: 700;
+      font-size: 0.92rem;
       cursor: pointer;
     }
-    .ctrl-tab-btn.active {
+    .tab-btn.active {
       background: #dc2626;
       border-color: #dc2626;
       color: #ffffff;
     }
-    .ctrl-pane {
+
+    /* Pane */
+    .pane {
       background: #ffffff;
       color: #111114;
       border-radius: 16px;
       padding: 26px;
     }
-    .hidden {
-      display: none !important;
-    }
-    .pane-heading {
+    .pane-title {
       font-size: 1.25rem;
       font-weight: 800;
       color: #dc2626;
       margin-bottom: 18px;
     }
-    .form-grid-2 {
+    .grid-2 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 16px;
     }
-    .form-grid-3 {
+    .grid-3 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
       gap: 14px;
     }
-    .f-group {
-      margin-bottom: 14px;
-    }
-    .f-group label {
+    .field { margin-bottom: 14px; }
+    .field label {
       display: block;
       font-size: 0.88rem;
       font-weight: 700;
@@ -122,7 +149,7 @@
       font-family: inherit;
       font-size: 0.94rem;
     }
-    .color-tile {
+    .color-box {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -133,58 +160,83 @@
       font-weight: 700;
       font-size: 0.9rem;
     }
-    .color-tile input[type="color"] {
+    .color-box input[type="color"] {
       width: 44px;
       height: 30px;
       border: none;
       background: transparent;
       cursor: pointer;
     }
-    .style-tile {
+    .style-box {
       background: #f4f4f5;
       border: 1px solid #e4e4e7;
       border-radius: 10px;
       padding: 12px;
     }
-    .style-tile-title {
+    .style-box-title {
       font-size: 0.86rem;
       font-weight: 800;
       margin-bottom: 8px;
       color: #18181b;
     }
-    .style-tile-row {
+    .style-box-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
-    .style-tile-row input[type="number"] {
-      width: 80px;
+    .style-box-row input[type="number"] {
+      width: 82px;
       padding: 6px 8px;
       border-radius: 7px;
       border: 1px solid #d4d4d8;
       background: #ffffff;
       color: #111114;
     }
-    .style-tile-row input[type="color"] {
+    .style-box-row input[type="color"] {
       width: 42px;
       height: 30px;
       border: none;
       background: transparent;
       cursor: pointer;
     }
-    .hero-prev-img {
+    .divider {
+      border: 0;
+      border-top: 1px solid #e4e4e7;
+      margin: 22px 0;
+    }
+    .hero-preview {
       max-height: 170px;
       border-radius: 10px;
       margin-top: 10px;
       display: none;
     }
-    .divider-line {
-      border: 0;
-      border-top: 1px solid #e4e4e7;
-      margin: 24px 0;
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-decoration: none;
+      cursor: pointer;
     }
-    .srv-manager-card {
+    .btn-red { background: #dc2626; color: #ffffff; border-color: #dc2626; }
+    .btn-red:hover { background: #b91c1c; }
+    .btn-black { background: #111114; color: #ffffff; border-color: #111114; }
+    .btn-black:hover { background: #dc2626; border-color: #dc2626; }
+    .btn-outline { background: #ffffff; color: #dc2626; border-color: #dc2626; }
+    .btn-outline:hover { background: #dc2626; color: #ffffff; }
+    .btn-sm { padding: 8px 14px; font-size: 0.85rem; }
+
+    /* Service Editor */
+    .srv-card {
       background: #fafafa;
       border: 1px solid #d4d4d8;
       border-left: 4px solid #dc2626;
@@ -192,7 +244,7 @@
       padding: 18px;
       margin-top: 14px;
     }
-    .srv-manager-head {
+    .srv-card-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -200,20 +252,20 @@
       gap: 10px;
       margin-bottom: 12px;
     }
-    .media-preview-grid {
+    .media-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
       gap: 12px;
       margin-top: 14px;
     }
-    .media-thumb-box {
+    .media-box {
       background: #ffffff;
       border: 1px solid #e4e4e7;
       border-radius: 10px;
       padding: 8px;
     }
-    .media-thumb-box img,
-    .media-thumb-box video {
+    .media-box img,
+    .media-box video {
       width: 100%;
       height: 110px;
       object-fit: cover;
@@ -221,80 +273,83 @@
       display: block;
       background: #111114;
     }
-    .media-thumb-cap {
+    .media-cap {
       font-size: 0.8rem;
       font-weight: 600;
-      margin: 6px 0;
       color: #27272a;
+      margin: 6px 0;
       word-break: break-word;
     }
   </style>
 </head>
 <body>
-  <div id="login-screen" class="login-box">
-    <h2>Admin Login</h2>
-    <p style="font-size:0.84rem; color:#52525b; margin-bottom:14px;">
-      Default: <strong>tharanga</strong> / <strong>2026</strong>
-    </p>
-    <form id="admin-login-form">
-      <div class="f-group">
-        <label for="login-username">Username</label>
-        <input type="text" id="login-username" class="inp" value="tharanga" required />
-      </div>
-      <div class="f-group">
-        <label for="login-password">Password</label>
-        <input type="password" id="login-password" class="inp" placeholder="2026" required />
-      </div>
-      <p id="login-error-msg" style="color: #dc2626; font-weight: 700; font-size: 0.88rem; margin-bottom: 10px;"></p>
-      <button type="submit" class="btn btn-red" style="width: 100%;">Login</button>
-    </form>
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="login-wrap">
+    <div class="login-card">
+      <h2>Admin Login</h2>
+      <p class="login-sub">Username: <strong>tharanga</strong> &nbsp;|&nbsp; Password: <strong>2026</strong></p>
+      <form id="login-form">
+        <div class="field">
+          <label for="login-user">Username</label>
+          <input type="text" id="login-user" class="inp" value="tharanga" required />
+        </div>
+        <div class="field">
+          <label for="login-pass">Password</label>
+          <input type="password" id="login-pass" class="inp" value="2026" required />
+        </div>
+        <p id="login-err" style="color:#dc2626; font-weight:700; font-size:0.88rem; margin-bottom:10px;"></p>
+        <button type="submit" class="btn btn-red" style="width:100%;">Open Control Panel</button>
+      </form>
+    </div>
   </div>
 
-  <div id="control-dashboard" class="ctrl-wrap hidden">
-    <div class="ctrl-header">
-      <h1 id="panel-main-title">THARANGA STUDIO CONTROL PANEL</h1>
-      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+  <!-- CONTROL PANEL DASHBOARD -->
+  <div id="dashboard" class="dash-wrap hidden">
+    <div class="dash-header">
+      <h1 id="panel-title">THARANGA STUDIO CONTROL PANEL</h1>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
         <a href="index.html" target="_blank" class="btn btn-black btn-sm">View Website</a>
-        <button type="button" id="manual-save-btn" class="btn btn-red btn-sm">Save to Firebase</button>
-        <button type="button" id="logout-btn" class="btn btn-outline-red btn-sm">Logout</button>
+        <button type="button" id="save-btn" class="btn btn-red btn-sm">Save to Firebase</button>
+        <button type="button" id="logout-btn" class="btn btn-outline btn-sm">Logout</button>
       </div>
     </div>
 
-    <div class="sync-strip">
-      <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
-        <input type="checkbox" id="autosave-checkbox" checked />
-        <strong>Auto Save to Firebase</strong>
-        <span style="color: #d4d4d8; font-size: 0.86rem;">(වෙනස් කරන විට Save වේ)</span>
+    <div class="status-bar">
+      <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer;">
+        <input type="checkbox" id="autosave-chk" checked />
+        <strong>Auto Save</strong>
+        <span style="color:#d4d4d8; font-size:0.86rem;">(වෙනස් කරන විට Firebase වල Save වේ)</span>
       </label>
-      <span id="firebase-status" style="color: #4ade80; font-weight: 700;">Ready</span>
+      <span id="status-msg" style="color:#4ade80; font-weight:700;">Ready</span>
     </div>
 
-    <div class="ctrl-tabs">
-      <button type="button" class="ctrl-tab-btn active" data-pane="hero-style">Hero, Colors &amp; Effects</button>
-      <button type="button" class="ctrl-tab-btn" data-pane="texts-fonts">Texts &amp; Fonts</button>
-      <button type="button" class="ctrl-tab-btn" data-pane="services-tab">Service Tabs &amp; Media</button>
-      <button type="button" class="ctrl-tab-btn" data-pane="admin-settings">Admin &amp; Contact</button>
+    <div class="tabs-row">
+      <button type="button" class="tab-btn active" data-tab="hero">Hero, Colors &amp; Effects</button>
+      <button type="button" class="tab-btn" data-tab="texts">Texts &amp; Fonts</button>
+      <button type="button" class="tab-btn" data-tab="services">Service Tabs &amp; Media</button>
+      <button type="button" class="tab-btn" data-tab="contact">Contact &amp; Admin</button>
     </div>
 
-    <section class="ctrl-pane" data-pane="hero-style">
-      <h2 class="pane-heading">Hero Background, Hero Text Size/Color, Colors &amp; Effects</h2>
+    <!-- TAB 1: HERO, COLORS & EFFECTS -->
+    <section class="pane" data-tab="hero">
+      <h2 class="pane-title">Hero Background, Hero Text Size/Color, Colors &amp; Effects</h2>
 
-      <div class="form-grid-2">
-        <div class="f-group">
-          <label for="cfg-hero-bg-file">Upload Hero Background Image</label>
-          <input type="file" id="cfg-hero-bg-file" accept="image/*" class="inp" />
+      <div class="grid-2">
+        <div class="field">
+          <label for="hero-bg-file">Upload Hero Background Image</label>
+          <input type="file" id="hero-bg-file" accept="image/*" class="inp" />
         </div>
-        <div class="f-group">
-          <label for="cfg-hero-bg-url">Hero Background Image URL</label>
-          <input type="text" id="cfg-hero-bg-url" class="inp" />
+        <div class="field">
+          <label for="hero-bg-url">Hero Background Image URL</label>
+          <input type="text" id="hero-bg-url" class="inp" />
         </div>
-        <div class="f-group">
-          <label for="cfg-hero-overlay">Hero Dark Overlay (0.1 – 0.9)</label>
-          <input type="number" id="cfg-hero-overlay" step="0.05" min="0.05" max="0.95" class="inp" />
+        <div class="field">
+          <label for="hero-overlay">Hero Dark Overlay (0.1 – 0.9)</label>
+          <input type="number" id="hero-overlay" step="0.05" min="0.05" max="0.95" class="inp" />
         </div>
-        <div class="f-group">
-          <label for="cfg-effect-mode">Animation &amp; Effect Style</label>
-          <select id="cfg-effect-mode" class="inp">
+        <div class="field">
+          <label for="effect-mode">Animation &amp; Effect Style</label>
+          <select id="effect-mode" class="inp">
             <option value="smooth">Smooth Fade &amp; Slide</option>
             <option value="dynamic">Dynamic Lift &amp; Scale</option>
             <option value="minimal">Minimal Instant</option>
@@ -302,83 +357,84 @@
           </select>
         </div>
       </div>
-      <img id="cfg-hero-preview" alt="Hero preview" class="hero-prev-img" />
+      <img id="hero-preview" alt="Hero preview" class="hero-preview" />
 
-      <hr class="divider-line" />
-      <h3 style="margin-bottom: 12px;">Hero Text Size &amp; Colors</h3>
-      <div class="form-grid-3">
-        <div class="style-tile">
-          <div class="style-tile-title">Hero Main Text (Size / Color)</div>
-          <div class="style-tile-row">
-            <input type="number" id="sz-hero-title" min="18" max="85" />
-            <input type="color" id="col-hero-title" />
+      <hr class="divider" />
+      <h3 style="margin-bottom:12px;">Hero Text Size &amp; Colors</h3>
+      <div class="grid-3">
+        <div class="style-box">
+          <div class="style-box-title">Hero Main Text (Size / Color)</div>
+          <div class="style-box-row">
+            <input type="number" id="sz-hero" min="18" max="85" />
+            <input type="color" id="col-hero" />
           </div>
         </div>
-        <div class="style-tile">
-          <div class="style-tile-title">Hero Subtitle (Size / Color)</div>
-          <div class="style-tile-row">
+        <div class="style-box">
+          <div class="style-box-title">Hero Subtitle (Size / Color)</div>
+          <div class="style-box-row">
             <input type="number" id="sz-hero-sub" min="12" max="36" />
             <input type="color" id="col-hero-sub" />
           </div>
         </div>
-        <div class="style-tile">
-          <div class="style-tile-title">Top-Left Studio Name (Size / Color)</div>
-          <div class="style-tile-row">
+        <div class="style-box">
+          <div class="style-box-title">Top-Left Studio Name (Size / Color)</div>
+          <div class="style-box-row">
             <input type="number" id="sz-brand" min="13" max="36" />
             <input type="color" id="col-brand" />
           </div>
         </div>
-        <div class="style-tile">
-          <div class="style-tile-title">Section Heading (Size / Color)</div>
-          <div class="style-tile-row">
+        <div class="style-box">
+          <div class="style-box-title">Section Heading (Size / Color)</div>
+          <div class="style-box-row">
             <input type="number" id="sz-section" min="18" max="54" />
             <input type="color" id="col-section" />
           </div>
         </div>
-        <div class="style-tile">
-          <div class="style-tile-title">Service Tab Title (Size / Color)</div>
-          <div class="style-tile-row">
+        <div class="style-box">
+          <div class="style-box-title">Service Tab Title (Size / Color)</div>
+          <div class="style-box-row">
             <input type="number" id="sz-srv-title" min="16" max="44" />
             <input type="color" id="col-srv-title" />
           </div>
         </div>
-        <div class="style-tile">
-          <div class="style-tile-title">Service Description (Size / Color)</div>
-          <div class="style-tile-row">
+        <div class="style-box">
+          <div class="style-box-title">Service Description (Size / Color)</div>
+          <div class="style-box-row">
             <input type="number" id="sz-srv-desc" min="12" max="26" />
             <input type="color" id="col-srv-desc" />
           </div>
         </div>
       </div>
 
-      <hr class="divider-line" />
-      <h3 style="margin-bottom: 12px;">Website Theme Colors (Red, Black, White)</h3>
-      <div class="form-grid-2">
-        <div class="color-tile"><span>Background (Black)</span><input type="color" id="col-bg" /></div>
-        <div class="color-tile"><span>Surface (Dark)</span><input type="color" id="col-surface" /></div>
-        <div class="color-tile"><span>Primary (Red)</span><input type="color" id="col-primary-red" /></div>
-        <div class="color-tile"><span>Accent (Bright Red)</span><input type="color" id="col-accent-red" /></div>
-        <div class="color-tile"><span>Service Card BG (White)</span><input type="color" id="col-card-light-bg" /></div>
-        <div class="color-tile"><span>Service Card Text (Black)</span><input type="color" id="col-card-light-text" /></div>
+      <hr class="divider" />
+      <h3 style="margin-bottom:12px;">Website Colors (Red, Black, White)</h3>
+      <div class="grid-2">
+        <div class="color-box"><span>Background (Black)</span><input type="color" id="c-bg" /></div>
+        <div class="color-box"><span>Surface (Dark)</span><input type="color" id="c-surface" /></div>
+        <div class="color-box"><span>Primary (Red)</span><input type="color" id="c-red" /></div>
+        <div class="color-box"><span>Accent (Bright Red)</span><input type="color" id="c-accent" /></div>
+        <div class="color-box"><span>Service Box BG (White)</span><input type="color" id="c-card-bg" /></div>
+        <div class="color-box"><span>Service Box Text (Black)</span><input type="color" id="c-card-text" /></div>
       </div>
     </section>
 
-    <section class="ctrl-pane hidden" data-pane="texts-fonts">
-      <h2 class="pane-heading">Website Texts &amp; Fonts</h2>
+    <!-- TAB 2: TEXTS & FONTS -->
+    <section class="pane hidden" data-tab="texts">
+      <h2 class="pane-title">Website Texts &amp; Fonts</h2>
 
-      <div class="form-grid-2">
-        <div class="f-group">
-          <label for="cfg-body-font">Body Font</label>
-          <select id="cfg-body-font" class="inp">
+      <div class="grid-2">
+        <div class="field">
+          <label for="f-body">Body Font</label>
+          <select id="f-body" class="inp">
             <option value="noto_sinhala">Noto Sans Sinhala</option>
             <option value="gemunu_sinhala">Gemunu Libre (Sinhala)</option>
             <option value="poppins">Poppins</option>
             <option value="inter">Inter</option>
           </select>
         </div>
-        <div class="f-group">
-          <label for="cfg-heading-font">Heading Font</label>
-          <select id="cfg-heading-font" class="inp">
+        <div class="field">
+          <label for="f-heading">Heading Font</label>
+          <select id="f-heading" class="inp">
             <option value="noto_sinhala">Noto Sans Sinhala</option>
             <option value="gemunu_sinhala">Gemunu Libre (Sinhala)</option>
             <option value="poppins">Poppins</option>
@@ -387,103 +443,105 @@
         </div>
       </div>
 
-      <div class="f-group">
-        <label for="cfg-studio-name">Studio Name (වම් පැත්තේ උඩ)</label>
-        <input type="text" id="cfg-studio-name" class="inp" />
+      <div class="field">
+        <label for="t-studio-name">Studio Name (වම් පැත්තේ උඩ)</label>
+        <input type="text" id="t-studio-name" class="inp" />
       </div>
 
-      <div class="f-group">
-        <label for="cfg-hero-title">Hero Main Text (තේමාව)</label>
-        <input type="text" id="cfg-hero-title" class="inp" />
+      <div class="field">
+        <label for="t-hero-title">Hero Main Text (තේමාව)</label>
+        <input type="text" id="t-hero-title" class="inp" />
       </div>
 
-      <div class="f-group">
-        <label for="cfg-hero-sub">Hero Subtitle</label>
-        <textarea id="cfg-hero-sub" rows="2" class="inp"></textarea>
+      <div class="field">
+        <label for="t-hero-sub">Hero Subtitle</label>
+        <textarea id="t-hero-sub" rows="2" class="inp"></textarea>
       </div>
 
-      <div class="form-grid-2">
-        <div class="f-group">
-          <label for="cfg-hero-pill">Hero Top Tag</label>
-          <input type="text" id="cfg-hero-pill" class="inp" />
+      <div class="grid-2">
+        <div class="field">
+          <label for="t-hero-pill">Hero Top Tag</label>
+          <input type="text" id="t-hero-pill" class="inp" />
         </div>
-        <div class="f-group">
-          <label for="cfg-hero-cta">Hero Primary Button Text</label>
-          <input type="text" id="cfg-hero-cta" class="inp" />
+        <div class="field">
+          <label for="t-hero-cta">Hero Primary Button Text</label>
+          <input type="text" id="t-hero-cta" class="inp" />
         </div>
-        <div class="f-group">
-          <label for="cfg-hero-wa">Hero WhatsApp Button Text</label>
-          <input type="text" id="cfg-hero-wa" class="inp" />
+        <div class="field">
+          <label for="t-hero-wa">Hero WhatsApp Button Text</label>
+          <input type="text" id="t-hero-wa" class="inp" />
         </div>
-        <div class="f-group">
-          <label for="cfg-services-heading">Services Section Heading</label>
-          <input type="text" id="cfg-services-heading" class="inp" />
+        <div class="field">
+          <label for="t-srv-heading">Services Section Heading</label>
+          <input type="text" id="t-srv-heading" class="inp" />
         </div>
       </div>
 
-      <div class="f-group">
-        <label for="cfg-services-desc">Services Section Description</label>
-        <textarea id="cfg-services-desc" rows="2" class="inp"></textarea>
+      <div class="field">
+        <label for="t-srv-desc">Services Section Description</label>
+        <textarea id="t-srv-desc" rows="2" class="inp"></textarea>
       </div>
 
-      <div class="f-group">
-        <label for="cfg-footer-copy">Footer Copyright</label>
-        <input type="text" id="cfg-footer-copy" class="inp" />
+      <div class="field">
+        <label for="t-footer-copy">Footer Copyright</label>
+        <input type="text" id="t-footer-copy" class="inp" />
       </div>
     </section>
 
-    <section class="ctrl-pane hidden" data-pane="services-tab">
-      <h2 class="pane-heading">Service Tabs — Add / Remove, Details, Images &amp; Videos</h2>
+    <!-- TAB 3: SERVICE TABS & MEDIA -->
+    <section class="pane hidden" data-tab="services">
+      <h2 class="pane-title">Service Tabs — Add / Remove, Details, Images &amp; Videos</h2>
 
-      <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px;">
-        <input type="text" id="new-service-name" class="inp" style="max-width: 300px;" placeholder="නව Service Tab නම..." />
-        <button type="button" id="add-new-service-btn" class="btn btn-red btn-sm">+ Add Service Tab</button>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px;">
+        <input type="text" id="new-srv-name" class="inp" style="max-width:300px;" placeholder="නව Service Tab නම..." />
+        <button type="button" id="add-srv-btn" class="btn btn-red btn-sm">+ Add Service Tab</button>
       </div>
 
-      <div id="services-editor-list"></div>
+      <div id="services-editor"></div>
     </section>
 
-    <section class="ctrl-pane hidden" data-pane="admin-settings">
-      <h2 class="pane-heading">Contact Number &amp; Admin Panel Settings</h2>
+    <!-- TAB 4: CONTACT & ADMIN -->
+    <section class="pane hidden" data-tab="contact">
+      <h2 class="pane-title">Contact Number &amp; Admin Panel Settings</h2>
 
-      <div class="form-grid-2">
-        <div class="f-group">
-          <label for="cfg-whatsapp-num">WhatsApp Number</label>
-          <input type="text" id="cfg-whatsapp-num" class="inp" />
+      <div class="grid-2">
+        <div class="field">
+          <label for="t-wa-num">WhatsApp Number</label>
+          <input type="text" id="t-wa-num" class="inp" />
         </div>
-        <div class="f-group">
-          <label for="cfg-phone-display">Display &amp; Copy Phone Number</label>
-          <input type="text" id="cfg-phone-display" class="inp" />
+        <div class="field">
+          <label for="t-phone-disp">Display &amp; Copy Phone Number</label>
+          <input type="text" id="t-phone-disp" class="inp" />
         </div>
-        <div class="f-group">
-          <label for="cfg-phone-call">Call Link Number (tel:)</label>
-          <input type="text" id="cfg-phone-call" class="inp" />
+        <div class="field">
+          <label for="t-phone-call">Call Link Number (tel:)</label>
+          <input type="text" id="t-phone-call" class="inp" />
         </div>
-        <div class="f-group">
-          <label for="cfg-info-title">Contact Info Card Title</label>
-          <input type="text" id="cfg-info-title" class="inp" />
+        <div class="field">
+          <label for="t-info-title">Contact Info Card Title</label>
+          <input type="text" id="t-info-title" class="inp" />
         </div>
       </div>
 
-      <div class="f-group">
-        <label for="cfg-info-text">Contact Info Card Description</label>
-        <textarea id="cfg-info-text" rows="2" class="inp"></textarea>
+      <div class="field">
+        <label for="t-info-text">Contact Info Card Description</label>
+        <textarea id="t-info-text" rows="2" class="inp"></textarea>
       </div>
 
-      <hr class="divider-line" />
-      <h3 style="margin-bottom: 12px;">Admin Login Credentials</h3>
-      <div class="form-grid-2">
-        <div class="f-group">
-          <label for="cfg-panel-title">Control Panel Title</label>
-          <input type="text" id="cfg-panel-title" class="inp" />
+      <hr class="divider" />
+      <h3 style="margin-bottom:12px;">Admin Login Credentials</h3>
+      <div class="grid-2">
+        <div class="field">
+          <label for="t-panel-title">Control Panel Title</label>
+          <input type="text" id="t-panel-title" class="inp" />
         </div>
-        <div class="f-group">
-          <label for="cfg-admin-user">Admin Username</label>
-          <input type="text" id="cfg-admin-user" class="inp" />
+        <div class="field">
+          <label for="t-admin-user">Admin Username</label>
+          <input type="text" id="t-admin-user" class="inp" />
         </div>
-        <div class="f-group">
-          <label for="cfg-admin-new-pass">New Password (වෙනස් කිරීමට පමණක්)</label>
-          <input type="password" id="cfg-admin-new-pass" class="inp" placeholder="Leave blank to keep current" />
+        <div class="field">
+          <label for="t-admin-pass">New Password (වෙනස් කරන්නේ නම් පමණක්)</label>
+          <input type="password" id="t-admin-pass" class="inp" placeholder="Leave blank to keep current" />
         </div>
       </div>
     </section>
@@ -491,7 +549,441 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="script.js"></script>
-  <script src="admin.js"></script>
+  <script>
+    (function () {
+      const CACHE_KEY = "tharanga_studio_lab_cache_v1";
+      const AUTH_KEY = "tharanga_studio_admin_session_v1";
+      const FS_COL = "tharangaStudioLab";
+      const FS_DOC = "mainConfig";
+
+      const FIREBASE_CFG = {
+        apiKey: "AIzaSyA4dKN0SFiEUqm_e0EufbdQCgokdgy9Uwk",
+        authDomain: "tharanga-studio-f0cfe.firebaseapp.com",
+        projectId: "tharanga-studio-f0cfe",
+        storageBucket: "tharanga-studio-f0cfe.firebasestorage.app",
+        messagingSenderId: "593825200564",
+        appId: "1:593825200564:web:637237eed566e5c2339ae1",
+        measurementId: "G-61RJ1V68PB"
+      };
+
+      const DEFAULT_SERVICES = [
+        { id: "online-id-card", name: "Online ID card", description: "නිවැරදි ප්‍රමාණ සහ පසුබිම් නියමයන්ට අනුව Online ID Card සඳහා ඡායාරූප සැකසීම සහ මුද්‍රණය.", orderText: "Tap Your Order", media: [] },
+        { id: "online-passpot", name: "Online Passpot", description: "විදේශ ගමන් බලපත්‍ර (Passport) සහ වීසා අයදුම්පත් සඳහා නිවැරදි මිනුම් සහිත ඡායාරූප සේවාව.", orderText: "Tap Your Order", media: [] },
+        { id: "government-service", name: "government service", description: "රජයේ ලියකියවිලි, අයදුම්පත් සහ අනෙකුත් රාජ්‍ය සේවා සඳහා අවශ්‍ය ඡායාරූප සහ මුද්‍රණ සහාය.", orderText: "Tap Your Order", media: [] },
+        { id: "photo-frame", name: "Photo Frame", description: "විවිධ ප්‍රමාණ සහ මෝස්තර වලින් යුත් කල්පවතින Photo Frames නිර්මාණය සහ සවි කිරීම.", orderText: "Tap Your Order", media: [] },
+        { id: "photo-shoot", name: "Photo Shoot", description: "Studio, Outdoor, Family, Birthday සහ විශේෂ අවස්ථා සඳහා වෘත්තීය ඡායාරූපකරණය.", orderText: "Tap Your Order", media: [] },
+        { id: "color-lab-digital-printing", name: "Color lab and Digital Printing", description: "නිවැරදි වර්ණ තාක්ෂණයෙන් යුත් Digital Color Lab ඡායාරූප මුද්‍රණය සහ විශාල ප්‍රමාණ Prints.", orderText: "Tap Your Order", media: [] },
+        { id: "mug-print", name: "Mug Print", description: "ඔබ කැමති ඡායාරූපයක් හෝ නිර්මාණයක් සමඟ කල්පවතින Magic / White Mug Print සේවාව.", orderText: "Tap Your Order", media: [] },
+        { id: "bottle-print", name: "Bottle Print", description: "දෛනික භාවිතයට ගැළපෙන උසස් නිමාවකින් යුත් Water / Sports Bottle Print.", orderText: "Tap Your Order", media: [] },
+        { id: "cristal-print", name: "Cristal Print", description: "විශේෂ තෑගි සහ මතක සටහන් සඳහා දිදුලන Crystal Print නිර්මාණ.", orderText: "Tap Your Order", media: [] },
+        { id: "madal-print", name: "madal print", description: "සම්මාන, උපහාර සහ විශේෂ අවස්ථා සඳහා පදක්කම් (Medal / Madal) මුද්‍රණය.", orderText: "Tap Your Order", media: [] },
+        { id: "gold-cup-print", name: "Gold Cup Print", description: "තරඟාවලි සහ විශේෂ උත්සව සඳහා Gold Cup / Trophy Print සහ නාම පුවරු සැකසීම.", orderText: "Tap Your Order", media: [] },
+        { id: "silva-and-gold-plate-print", name: "Silva and Gold Plate Print", description: "Silver සහ Gold Plate මත පැහැදිලි සහ කල්පවතින Engraved / Printed තෑගි තහඩු.", orderText: "Tap Your Order", media: [] },
+        { id: "tile-print", name: "Tile print", description: "නිවසේ හෝ කාර්යාලයේ අලංකරණයට ගැළපෙන Ceramic Tile Print නිර්මාණ.", orderText: "Tap Your Order", media: [] },
+        { id: "key-tag-print", name: "key tag print", description: "තනිව හෝ තොග වශයෙන් ලබාගත හැකි හැඩකාර Key Tag Print.", orderText: "Tap Your Order", media: [] },
+        { id: "phone-back-covers-print", name: "Phone back covers print", description: "විවිධ දුරකථන මාදිලි සඳහා කල්පවතින Custom Phone Back Cover Print.", orderText: "Tap Your Order", media: [] },
+        { id: "light-frames", name: "Light frames", description: "LED ආලෝකයෙන් දිදුලන නවීන Light Frames නිර්මාණය.", orderText: "Tap Your Order", media: [] },
+        { id: "wood-print", name: "Wood Print", description: "ස්වභාවික ලී පෘෂ්ඨ මත කලාත්මක පෙනුමකින් යුත් Wood Print නිර්මාණ.", orderText: "Tap Your Order", media: [] }
+      ];
+
+      const DEFAULT_CFG = {
+        studioName: "Tharanga Studio And Digital Color Lab",
+        pageTitle: "Tharanga Studio And Digital Color Lab",
+        whatsappNumber: "94705537057",
+        phoneDisplay: "+94705537057",
+        phoneCall: "+94705537057",
+        heroPill: "DIGITAL COLOR LAB & CUSTOM PRINTING",
+        heroTitle: "කලාත්මක උසස් නිමාවකින් යුත් කල්පවතින චායාරූප සදහා",
+        heroSubtitle: "උසස් තත්ත්වයේ ඡායාරූපකරණය, ඩිජිටල් මුද්‍රණ සහ විශේෂිත තෑගි නිර්මාණ එකම තැනකින්.",
+        heroCtaText: "Explore Services",
+        heroWaText: "WhatsApp Order",
+        heroBackground: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1600&q=80",
+        heroOverlayOpacity: 0.72,
+        servicesTag: "OUR SERVICES",
+        servicesHeading: "අපගේ සේවාවන්",
+        servicesDesc: "පහත Tab එකක් තෝරා එම සේවාවේ විස්තර, ඡායාරූප / වීඩියෝ බලා Tap Your Order මඟින් WhatsApp හරහා ඇණවුම යොමු කරන්න.",
+        contactHeading: "සම්බන්ධ වන්න",
+        contactDesc: "ඇණවුම් සහ විමසීම් සඳහා +94705537057 අංකයට WhatsApp පණිවිඩයක් යවන්න, Call කරන්න හෝ Copy කරගන්න.",
+        infoCardTitle: "Tharanga Studio And Digital Color Lab",
+        infoCardText: "කලාත්මක උසස් නිමාවකින් යුත් කල්පවතින ඡායාරූප, ID / Passport සේවා, Framing සහ සියලුම Digital & Gift Printing සේවාවන් විශ්වාසනීයව ඉටු කර දෙනු ලැබේ.",
+        footerCopyright: "© 2026 Tharanga Studio And Digital Color Lab. All Rights Reserved.",
+        colors: { bgColor: "#0b0b0d", surfaceColor: "#141418", primaryRed: "#dc2626", accentRed: "#ef4444", cardLightBg: "#ffffff", cardLightText: "#111114" },
+        typography: {
+          bodyFont: "noto_sinhala", headingFont: "noto_sinhala",
+          brandSize: 18, brandColor: "#ffffff",
+          heroSize: 42, heroColor: "#ffffff",
+          heroSubSize: 17, heroSubColor: "#f4f4f5",
+          sectionTitleSize: 30, sectionTitleColor: "#ffffff",
+          serviceTitleSize: 26, serviceTitleColor: "#111114",
+          serviceDescSize: 16, serviceDescColor: "#3f3f46"
+        },
+        effectMode: "smooth",
+        adminAuth: { panelTitle: "THARANGA STUDIO CONTROL PANEL", username: "tharanga", passwordHash: null, defaultPass: "2026" },
+        services: DEFAULT_SERVICES
+      };
+
+      const clone = (o) => JSON.parse(JSON.stringify(o));
+      const toArr = (v) => (!v ? [] : Array.isArray(v) ? v.filter(Boolean) : typeof v === "object" ? Object.values(v).filter(Boolean) : []);
+      const esc = (s) => String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+
+      function norm(raw) {
+        const b = clone(DEFAULT_CFG);
+        if (!raw || typeof raw !== "object") return b;
+        return {
+          ...b,
+          ...raw,
+          colors: { ...b.colors, ...(raw.colors || {}) },
+          typography: { ...b.typography, ...(raw.typography || {}) },
+          adminAuth: { ...b.adminAuth, ...(raw.adminAuth || {}) },
+          services: "services" in raw && raw.services !== null
+            ? toArr(raw.services).map((s, i) => ({
+                id: s.id || `srv-${i + 1}`,
+                name: s.name || `Service ${i + 1}`,
+                description: s.description || "",
+                orderText: s.orderText || "Tap Your Order",
+                media: toArr(s.media).map((m, mi) => ({ id: m.id || `m-${i}-${mi}`, type: m.type || "image", caption: m.caption || "", src: m.src || "" }))
+              }))
+            : b.services
+        };
+      }
+
+      let cfg = clone(DEFAULT_CFG);
+      try {
+        const cached = localStorage.getItem(CACHE_KEY);
+        if (cached) cfg = norm(JSON.parse(cached));
+      } catch {}
+
+      let fsDoc = null;
+      try {
+        if (window.firebase && window.firebase.firestore) {
+          if (!window.firebase.apps.length) window.firebase.initializeApp(FIREBASE_CFG);
+          fsDoc = window.firebase.firestore().collection(FS_COL).doc(FS_DOC);
+        }
+      } catch {}
+
+      function setStatus(msg, err = false) {
+        const el = document.getElementById("status-msg");
+        if (!el) return;
+        el.textContent = msg;
+        el.style.color = err ? "#f87171" : "#4ade80";
+      }
+
+      function val(id, v) {
+        const el = document.getElementById(id);
+        if (el && v !== undefined && v !== null) el.value = v;
+      }
+      function g(id) {
+        const el = document.getElementById(id);
+        return el ? el.value : "";
+      }
+
+      async function sha(str) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(str)));
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      }
+
+      function toDataUrl(file) {
+        return new Promise((res, rej) => {
+          const r = new FileReader();
+          r.onload = () => res(r.result);
+          r.onerror = rej;
+          r.readAsDataURL(file);
+        });
+      }
+
+      function renderServices() {
+        const box = document.getElementById("services-editor");
+        if (!box) return;
+        const list = cfg.services || [];
+        if (!list.length) {
+          box.innerHTML = `<p style="color:#52525b;">තවම Service Tab එකක් නැත.</p>`;
+          return;
+        }
+        box.innerHTML = list.map((s, i) => {
+          const media = toArr(s.media);
+          const mHtml = media.map((m, mi) => {
+            const isV = m.type === "video" || (m.src && m.src.startsWith("data:video/")) || /\.(mp4|webm|ogg)(\?|$)/i.test(m.src || "");
+            const tag = isV ? `<video src="${esc(m.src)}" muted controls playsinline></video>` : `<img src="${esc(m.src)}" alt="${esc(m.caption || s.name)}" />`;
+            return `<div class="media-box">${tag}<div class="media-cap">${esc(m.caption || (isV ? "Video" : "Image"))}</div><button type="button" class="btn btn-red btn-sm del-m" data-si="${i}" data-mi="${mi}" style="width:100%;">Remove</button></div>`;
+          }).join("");
+
+          return `
+            <div class="srv-card">
+              <div class="srv-card-top">
+                <strong>Tab #${i + 1}: ${esc(s.name)}</strong>
+                <button type="button" class="btn btn-red btn-sm del-s" data-si="${i}">Remove Tab</button>
+              </div>
+              <div class="grid-2">
+                <div class="field"><label>Service Tab Name</label><input type="text" class="inp s-name" data-si="${i}" value="${esc(s.name)}" /></div>
+                <div class="field"><label>Order Button Text</label><input type="text" class="inp s-ord" data-si="${i}" value="${esc(s.orderText || "Tap Your Order")}" /></div>
+              </div>
+              <div class="field"><label>Service විස්තරය</label><textarea rows="2" class="inp s-desc" data-si="${i}">${esc(s.description || "")}</textarea></div>
+              <div class="grid-2">
+                <div class="field"><label>Upload Image(s) / Video(s)</label><input type="file" accept="image/*,video/*" multiple class="inp s-file" data-si="${i}" /></div>
+                <div class="field"><label>Or Image / Video / YouTube URL</label><div style="display:flex;gap:8px;"><input type="text" class="inp s-url" data-si="${i}" placeholder="https://..." /><input type="text" class="inp s-cap" data-si="${i}" placeholder="Caption" /></div></div>
+              </div>
+              <button type="button" class="btn btn-black btn-sm add-m" data-si="${i}">+ Add Image / Video</button>
+              <div class="media-grid">${mHtml}</div>
+            </div>
+          `;
+        }).join("");
+
+        box.querySelectorAll(".s-name").forEach((el) => el.addEventListener("input", () => { cfg.services[Number(el.dataset.si)].name = el.value; autoSave(); }));
+        box.querySelectorAll(".s-ord").forEach((el) => el.addEventListener("input", () => { cfg.services[Number(el.dataset.si)].orderText = el.value; autoSave(); }));
+        box.querySelectorAll(".s-desc").forEach((el) => el.addEventListener("input", () => { cfg.services[Number(el.dataset.si)].description = el.value; autoSave(); }));
+
+        box.querySelectorAll(".del-s").forEach((btn) => btn.addEventListener("click", async () => {
+          cfg.services.splice(Number(btn.dataset.si), 1);
+          renderServices();
+          await saveNow(false);
+        }));
+
+        box.querySelectorAll(".add-m").forEach((btn) => btn.addEventListener("click", async () => {
+          const si = Number(btn.dataset.si);
+          const srv = cfg.services[si];
+          const card = btn.closest(".srv-card");
+          const fInp = card.querySelector(".s-file");
+          const uInp = card.querySelector(".s-url");
+          const cInp = card.querySelector(".s-cap");
+          const files = Array.from(fInp.files || []);
+          const uStr = uInp.value.trim();
+          const cap = cInp.value.trim();
+          if (!files.length && !uStr) return setStatus("File එකක් තෝරන්න හෝ URL දාන්න.", true);
+          try {
+            srv.media = toArr(srv.media);
+            for (let k = 0; k < files.length; k++) {
+              const d = await toDataUrl(files[k]);
+              srv.media.push({ id: `m-${Date.now()}-${k}`, type: files[k].type.startsWith("video/") ? "video" : "image", caption: cap || files[k].name, src: d });
+            }
+            if (uStr) {
+              const isV = /\.(mp4|webm|ogg)(\?|$)|youtube\.com|youtu\.be/i.test(uStr);
+              srv.media.push({ id: `m-${Date.now()}-u`, type: isV ? "video" : "image", caption: cap || (isV ? "Video" : "Image"), src: uStr });
+            }
+            fInp.value = ""; uInp.value = ""; cInp.value = "";
+            renderServices();
+            await saveNow(false);
+          } catch {
+            setStatus("Media upload failed (large video වලට URL දාන්න).", true);
+          }
+        }));
+
+        box.querySelectorAll(".del-m").forEach((btn) => btn.addEventListener("click", async () => {
+          cfg.services[Number(btn.dataset.si)].media.splice(Number(btn.dataset.mi), 1);
+          renderServices();
+          await saveNow(false);
+        }));
+      }
+
+      function fillForm() {
+        val("hero-bg-url", cfg.heroBackground);
+        val("hero-overlay", cfg.heroOverlayOpacity);
+        val("effect-mode", cfg.effectMode);
+        const prev = document.getElementById("hero-preview");
+        if (prev && cfg.heroBackground) { prev.src = cfg.heroBackground; prev.style.display = "block"; }
+
+        const t = cfg.typography || {};
+        val("sz-hero", t.heroSize); val("col-hero", t.heroColor);
+        val("sz-hero-sub", t.heroSubSize); val("col-hero-sub", t.heroSubColor);
+        val("sz-brand", t.brandSize); val("col-brand", t.brandColor);
+        val("sz-section", t.sectionTitleSize); val("col-section", t.sectionTitleColor);
+        val("sz-srv-title", t.serviceTitleSize); val("col-srv-title", t.serviceTitleColor);
+        val("sz-srv-desc", t.serviceDescSize); val("col-srv-desc", t.serviceDescColor);
+
+        const c = cfg.colors || {};
+        val("c-bg", c.bgColor); val("c-surface", c.surfaceColor);
+        val("c-red", c.primaryRed); val("c-accent", c.accentRed);
+        val("c-card-bg", c.cardLightBg); val("c-card-text", c.cardLightText);
+
+        val("f-body", t.bodyFont); val("f-heading", t.headingFont);
+        val("t-studio-name", cfg.studioName);
+        val("t-hero-title", cfg.heroTitle);
+        val("t-hero-sub", cfg.heroSubtitle);
+        val("t-hero-pill", cfg.heroPill);
+        val("t-hero-cta", cfg.heroCtaText);
+        val("t-hero-wa", cfg.heroWaText);
+        val("t-srv-heading", cfg.servicesHeading);
+        val("t-srv-desc", cfg.servicesDesc);
+        val("t-footer-copy", cfg.footerCopyright);
+
+        val("t-wa-num", cfg.whatsappNumber);
+        val("t-phone-disp", cfg.phoneDisplay);
+        val("t-phone-call", cfg.phoneCall);
+        val("t-info-title", cfg.infoCardTitle);
+        val("t-info-text", cfg.infoCardText);
+
+        const a = cfg.adminAuth || {};
+        val("t-panel-title", a.panelTitle);
+        val("t-admin-user", a.username);
+        const pt = document.getElementById("panel-title");
+        if (pt) pt.textContent = a.panelTitle || "THARANGA STUDIO CONTROL PANEL";
+
+        renderServices();
+      }
+
+      async function saveNow(isAuto) {
+        try {
+          setStatus(isAuto ? "Auto Saving..." : "Saving...");
+          cfg.heroBackground = g("hero-bg-url").trim();
+          cfg.heroOverlayOpacity = Number(g("hero-overlay")) || 0.72;
+          cfg.effectMode = g("effect-mode") || "smooth";
+
+          cfg.colors = {
+            bgColor: g("c-bg") || "#0b0b0d",
+            surfaceColor: g("c-surface") || "#141418",
+            primaryRed: g("c-red") || "#dc2626",
+            accentRed: g("c-accent") || "#ef4444",
+            cardLightBg: g("c-card-bg") || "#ffffff",
+            cardLightText: g("c-card-text") || "#111114"
+          };
+
+          cfg.typography = {
+            bodyFont: g("f-body") || "noto_sinhala",
+            headingFont: g("f-heading") || "noto_sinhala",
+            brandSize: Number(g("sz-brand")) || 18,
+            brandColor: g("col-brand") || "#ffffff",
+            heroSize: Number(g("sz-hero")) || 42,
+            heroColor: g("col-hero") || "#ffffff",
+            heroSubSize: Number(g("sz-hero-sub")) || 17,
+            heroSubColor: g("col-hero-sub") || "#f4f4f5",
+            sectionTitleSize: Number(g("sz-section")) || 30,
+            sectionTitleColor: g("col-section") || "#ffffff",
+            serviceTitleSize: Number(g("sz-srv-title")) || 26,
+            serviceTitleColor: g("col-srv-title") || "#111114",
+            serviceDescSize: Number(g("sz-srv-desc")) || 16,
+            serviceDescColor: g("col-srv-desc") || "#3f3f46"
+          };
+
+          cfg.studioName = g("t-studio-name") || "Tharanga Studio And Digital Color Lab";
+          cfg.pageTitle = cfg.studioName;
+          cfg.heroTitle = g("t-hero-title");
+          cfg.heroSubtitle = g("t-hero-sub");
+          cfg.heroPill = g("t-hero-pill");
+          cfg.heroCtaText = g("t-hero-cta");
+          cfg.heroWaText = g("t-hero-wa");
+          cfg.servicesHeading = g("t-srv-heading");
+          cfg.servicesDesc = g("t-srv-desc");
+          cfg.footerCopyright = g("t-footer-copy");
+
+          cfg.whatsappNumber = g("t-wa-num").trim() || "94705537057";
+          cfg.phoneDisplay = g("t-phone-disp").trim() || "+94705537057";
+          cfg.phoneCall = g("t-phone-call").trim() || "+94705537057";
+          cfg.infoCardTitle = g("t-info-title");
+          cfg.infoCardText = g("t-info-text");
+
+          cfg.adminAuth.panelTitle = g("t-panel-title") || "THARANGA STUDIO CONTROL PANEL";
+          cfg.adminAuth.username = g("t-admin-user").trim() || "tharanga";
+          const newP = g("t-admin-pass").trim();
+          if (newP) {
+            cfg.adminAuth.passwordHash = await sha(newP);
+            cfg.adminAuth.defaultPass = null;
+            if (!isAuto) val("t-admin-pass", "");
+          }
+
+          try { localStorage.setItem(CACHE_KEY, JSON.stringify(cfg)); } catch {}
+          if (fsDoc) {
+            await fsDoc.set(cfg);
+            setStatus(isAuto ? "Auto Saved to Firebase" : "Saved to Firebase");
+          } else {
+            setStatus("Saved locally (Firebase offline)");
+          }
+        } catch (e) {
+          console.error(e);
+          setStatus("Save error (check Firestore)", true);
+        }
+      }
+
+      let timer = null;
+      function autoSave() {
+        const chk = document.getElementById("autosave-chk");
+        if (!chk || !chk.checked) return;
+        clearTimeout(timer);
+        timer = setTimeout(() => saveNow(true), 450);
+      }
+
+      function openDash() {
+        document.getElementById("login-screen").classList.add("hidden");
+        document.getElementById("dashboard").classList.remove("hidden");
+        fillForm();
+      }
+
+      async function checkAuth(u, p) {
+        const a = cfg.adminAuth || {};
+        if (u.trim() !== (a.username || "tharanga").trim()) return false;
+        if (a.passwordHash) return (await sha(p)) === a.passwordHash;
+        return p === (a.defaultPass || "2026");
+      }
+
+      document.addEventListener("DOMContentLoaded", async () => {
+        if (sessionStorage.getItem(AUTH_KEY) === "1") openDash();
+
+        document.getElementById("login-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (await checkAuth(g("login-user"), g("login-pass"))) {
+            sessionStorage.setItem(AUTH_KEY, "1");
+            openDash();
+          } else {
+            document.getElementById("login-err").textContent = "Username හෝ Password වැරදියි (tharanga / 2026).";
+          }
+        });
+
+        document.getElementById("logout-btn").addEventListener("click", () => {
+          sessionStorage.removeItem(AUTH_KEY);
+          location.reload();
+        });
+
+        document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => {
+          const t = b.dataset.tab;
+          document.querySelectorAll(".tab-btn").forEach((x) => x.classList.toggle("active", x.dataset.tab === t));
+          document.querySelectorAll(".pane").forEach((p) => p.classList.toggle("hidden", p.dataset.tab !== t));
+        }));
+
+        document.getElementById("save-btn").addEventListener("click", () => saveNow(false));
+
+        document.getElementById("dashboard").addEventListener("input", (e) => {
+          if (!e.target.closest("#services-editor")) autoSave();
+        });
+        document.getElementById("dashboard").addEventListener("change", (e) => {
+          if (e.target.id !== "hero-bg-file" && !e.target.closest("#services-editor")) autoSave();
+        });
+
+        document.getElementById("hero-bg-file").addEventListener("change", async (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const d = await toDataUrl(f);
+          val("hero-bg-url", d);
+          const prev = document.getElementById("hero-preview");
+          if (prev) { prev.src = d; prev.style.display = "block"; }
+          await saveNow(true);
+        });
+
+        document.getElementById("add-srv-btn").addEventListener("click", async () => {
+          const n = g("new-srv-name").trim();
+          if (!n) return setStatus("නව Service Tab නමක් දාන්න.", true);
+          cfg.services = cfg.services || [];
+          cfg.services.push({ id: `srv-${Date.now()}`, name: n, description: `${n} සේවාව පිළිබඳ විස්තරය.`, orderText: "Tap Your Order", media: [] });
+          val("new-srv-name", "");
+          renderServices();
+          await saveNow(false);
+        });
+
+        if (fsDoc) {
+          try {
+            const snap = await fsDoc.get();
+            if (snap.exists) {
+              cfg = norm(snap.data());
+              try { localStorage.setItem(CACHE_KEY, JSON.stringify(cfg)); } catch {}
+              setStatus("Connected to Firestore");
+              if (sessionStorage.getItem(AUTH_KEY) === "1") fillForm();
+            } else {
+              await fsDoc.set(cfg);
+              setStatus("Initialized in Firestore");
+            }
+          } catch {
+            setStatus("Firestore read check needed", true);
+          }
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
