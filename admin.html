@@ -3,327 +3,183 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Control Panel | Tharanga Studio And Digital Color Lab</title>
+  <title>Tharanga Studio — Control Panel</title>
   <link id="admin-favicon" rel="icon" href="data:," />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Gemunu+Libre:wght@500;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
       font-family: "Noto Sans Sinhala", "Poppins", "Inter", system-ui, sans-serif;
-      background: #0b0b0d;
-      color: #ffffff;
+      background: #f4f4f6;
+      color: #111114;
       line-height: 1.6;
-      min-height: 100vh;
     }
+
     .hidden { display: none !important; }
 
-    /* Top Animated Save Toast Popup */
+    /* Top Toast Popup */
     .top-toast {
       position: fixed;
       top: 18px;
       left: 50%;
-      transform: translate(-50%, -140%);
+      transform: translate(-50%, -24px);
       z-index: 9999;
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 22px;
-      border-radius: 999px;
       background: #111114;
       color: #ffffff;
-      border: 2px solid #22c55e;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
-      font-weight: 800;
-      font-size: 0.92rem;
+      border: 2px solid #dc2626;
+      border-left: 6px solid #22c55e;
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
       opacity: 0;
       pointer-events: none;
-      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
-      max-width: calc(100vw - 24px);
-      text-align: center;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 92vw;
     }
+
     .top-toast.show {
-      transform: translate(-50%, 0);
       opacity: 1;
+      transform: translate(-50%, 0);
     }
+
     .top-toast.error {
-      border-color: #ef4444;
-      background: #1c1012;
-      color: #fecaca;
+      border-left-color: #ef4444;
     }
+
     .toast-dot {
       width: 10px;
       height: 10px;
       border-radius: 50%;
       background: #22c55e;
       flex-shrink: 0;
-      box-shadow: 0 0 10px rgba(34, 197, 94, 0.8);
     }
+
     .top-toast.error .toast-dot {
       background: #ef4444;
-      box-shadow: 0 0 10px rgba(239, 68, 68, 0.8);
     }
 
-    /* Login Card */
-    .login-wrap {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .login-card {
-      width: 100%;
-      max-width: 400px;
-      background: #ffffff;
-      color: #111114;
-      border-radius: 16px;
-      padding: 28px;
-      border-top: 6px solid #dc2626;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-    }
-    .login-card h2 {
-      font-size: 1.4rem;
-      font-weight: 800;
-      margin-bottom: 6px;
-      color: #111114;
-    }
-    .login-sub {
-      font-size: 0.88rem;
-      color: #52525b;
-      margin-bottom: 18px;
-    }
+    /* Login */
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: #111114; }
+    .login-card { width: 100%; max-width: 400px; background: #ffffff; border-radius: 16px; padding: 30px; border-top: 5px solid #dc2626; }
+    .login-card h1 { font-size: 1.4rem; margin-bottom: 6px; }
+    .login-card p { font-size: 0.9rem; color: #52525b; margin-bottom: 18px; }
 
-    /* Dashboard Layout */
-    .dash-wrap {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 24px 18px 80px;
-    }
-    .dash-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      background: #ffffff;
-      color: #111114;
-      border-radius: 14px;
-      border-left: 6px solid #dc2626;
-      padding: 18px 22px;
-      margin-bottom: 14px;
-    }
-    .dash-header h1 {
-      font-size: 1.18rem;
-      font-weight: 800;
-    }
-    .status-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      background: #141418;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 12px;
-      padding: 12px 18px;
-      margin-bottom: 16px;
-    }
+    /* Topbar */
+    .topbar { position: sticky; top: 0; z-index: 40; background: #111114; color: #ffffff; border-bottom: 3px solid #dc2626; padding: 12px 18px; }
+    .topbar-in { max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .topbar-title { font-weight: 800; font-size: 1rem; }
+    .topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .auto-lbl { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; color: #e4e4e7; cursor: pointer; }
+    .status-txt { font-size: 0.82rem; font-weight: 700; color: #4ade80; }
 
     /* Tabs */
-    .tabs-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .tab-btn {
-      padding: 10px 16px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: #ffffff;
-      color: #111114;
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 0.92rem;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: #dc2626;
-      border-color: #dc2626;
-      color: #ffffff;
-    }
+    .tabs { max-width: 1200px; margin: 18px auto 0; padding: 0 18px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab-btn { padding: 10px 16px; border-radius: 10px; border: 1px solid #d4d4d8; background: #ffffff; color: #111114; font-family: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+    .tab-btn.active { background: #dc2626; border-color: #dc2626; color: #ffffff; }
 
-    /* Pane */
-    .pane {
-      background: #ffffff;
-      color: #111114;
-      border-radius: 16px;
-      padding: 26px;
+    /* Device Switcher */
+    .device-switch-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .device-btn {
+      padding: 10px 18px; border-radius: 10px; border: 1.5px solid #d4d4d8;
+      background: #ffffff; color: #111114; font-family: inherit; font-weight: 800; font-size: 0.92rem; cursor: pointer;
     }
-    .pane-title {
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: #dc2626;
-      margin-bottom: 18px;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
-    }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
-      gap: 14px;
-    }
+    .device-btn.active { background: #111114; border-color: #dc2626; color: #ffffff; }
+
+    /* Main */
+    .main { max-width: 1200px; margin: 16px auto 60px; padding: 0 18px; }
+    .panel { background: #ffffff; border-radius: 14px; padding: 24px; border: 1px solid #e4e4e7; margin-bottom: 18px; }
+    .panel h2 { font-size: 1.15rem; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 2px solid #f4f4f5; }
+    .panel h3 { font-size: 1rem; margin-bottom: 10px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
     .field { margin-bottom: 14px; }
-    .field-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    .field label {
-      display: block;
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: #27272a;
-      margin-bottom: 6px;
-    }
+    .field-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
+    .field label { display: block; font-size: 0.86rem; font-weight: 700; color: #27272a; margin-bottom: 5px; }
     .field-top label { margin-bottom: 0; }
+    .inp { width: 100%; padding: 10px 12px; border: 1.5px solid #d4d4d8; border-radius: 9px; font-family: inherit; font-size: 0.94rem; background: #ffffff; color: #111114; }
+    .inp:focus { outline: none; border-color: #dc2626; }
+    textarea.inp { resize: vertical; min-height: 82px; line-height: 1.6; }
+    input[type="color"].inp { height: 42px; padding: 4px 6px; cursor: pointer; }
 
-    /* Alignment Controls */
-    .align-group {
-      display: inline-flex;
-      border: 1px solid #d4d4d8;
-      border-radius: 8px;
-      overflow: hidden;
-      background: #f4f4f5;
-    }
+    .align-group { display: inline-flex; border: 1px solid #d4d4d8; border-radius: 8px; overflow: hidden; background: #f4f4f5; }
     .align-btn {
-      padding: 4px 10px;
-      border: none;
-      background: transparent;
-      color: #27272a;
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
+      padding: 4px 10px; border: 0; background: transparent; color: #27272a;
+      font-family: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer;
     }
-    .align-btn + .align-btn { border-left: 1px solid #d4d4d8; }
-    .align-btn.active {
-      background: #dc2626;
-      color: #ffffff;
-    }
+    .align-btn.active { background: #dc2626; color: #ffffff; }
 
-    .inp {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 9px;
-      border: 1px solid #d4d4d8;
-      background: #ffffff;
-      color: #111114;
-      font-family: inherit;
-      font-size: 0.94rem;
-      white-space: pre-line;
-    }
-    .color-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #f4f4f5;
-      border: 1px solid #e4e4e7;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-weight: 700;
-      font-size: 0.9rem;
-    }
-    .color-box input[type="color"] {
-      width: 44px;
-      height: 30px;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-    }
-    .style-box {
-      background: #f4f4f5;
-      border: 1px solid #e4e4e7;
-      border-radius: 10px;
-      padding: 12px;
-    }
-    .style-box-title {
-      font-size: 0.86rem;
-      font-weight: 800;
-      margin-bottom: 8px;
-      color: #18181b;
-    }
-    .style-box-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .style-box-row input[type="number"] {
-      width: 82px;
-      padding: 6px 8px;
-      border-radius: 7px;
-      border: 1px solid #d4d4d8;
-      background: #ffffff;
-      color: #111114;
-    }
-    .style-box-row input[type="color"] {
-      width: 42px;
-      height: 30px;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-    }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; border-radius: 9px; border: 0; font-family: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; text-decoration: none; }
+    .btn-red { background: #dc2626; color: #ffffff; }
+    .btn-red:hover { background: #b91c1c; }
+    .btn-black { background: #18181b; color: #ffffff; }
+    .btn-black:hover { background: #dc2626; }
+    .btn-light { background: #f4f4f5; color: #111114; border: 1px solid #d4d4d8; }
+    .btn-sm { padding: 7px 12px; font-size: 0.82rem; }
 
-    /* Button Customizer Cards */
+    .preview-img { width: 100%; max-height: 190px; object-fit: cover; border-radius: 10px; margin-top: 8px; border: 1px solid #e4e4e7; display: none; }
+    .round-preview { width: 76px; height: 76px; object-fit: cover; border-radius: 50%; margin-top: 8px; border: 2px solid #dc2626; display: none; }
+    .divider { border: 0; border-top: 1px solid #e4e4e7; margin: 18px 0; }
+    .err-txt { color: #dc2626; font-size: 0.86rem; font-weight: 700; margin-top: 8px; min-height: 20px; }
+
+    .srv-card { border: 1.5px solid #e4e4e7; border-left: 5px solid #dc2626; border-radius: 12px; padding: 18px; margin-bottom: 16px; background: #fafafa; }
+    .srv-card-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-top: 12px; }
+    .media-box { background: #ffffff; border: 1px solid #e4e4e7; border-radius: 10px; padding: 8px; }
+    .media-box img, .media-box video { width: 100%; height: 115px; object-fit: cover; border-radius: 7px; display: block; background: #111114; }
+    .media-cap { font-size: 0.8rem; font-weight: 600; margin: 6px 0; word-break: break-word; }
+
+    /* Buttons Customizer Cards */
     .btn-cfg-card {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-left: 4px solid #dc2626;
+      border: 1.5px solid #e4e4e7;
       border-radius: 12px;
       padding: 14px;
+      background: #fafafa;
     }
     .btn-cfg-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 10px;
+      flex-wrap: wrap;
     }
     .btn-cfg-title {
-      font-size: 0.9rem;
       font-weight: 800;
+      font-size: 0.92rem;
       color: #111114;
     }
     .btn-cfg-colors {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: #27272a;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
     }
     .btn-cfg-colors label {
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 5px;
-      margin-bottom: 0;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #27272a;
+      background: #ffffff;
+      border: 1px solid #e4e4e7;
+      border-radius: 8px;
+      padding: 6px 8px;
     }
     .btn-cfg-colors input[type="color"] {
       width: 34px;
-      height: 24px;
-      border: none;
+      height: 26px;
+      border: 0;
+      padding: 0;
       background: transparent;
       cursor: pointer;
     }
@@ -331,468 +187,288 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-top: 10px;
     }
     .btn-cfg-offsets label {
+      display: block;
       font-size: 0.78rem;
+      font-weight: 700;
+      color: #3f3f46;
       margin-bottom: 3px;
     }
     .btn-cfg-offsets input[type="number"] {
       width: 100%;
-      padding: 6px 8px;
-      border-radius: 7px;
-      border: 1px solid #cbd5e1;
+      padding: 7px 9px;
+      border: 1px solid #d4d4d8;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.88rem;
       background: #ffffff;
       color: #111114;
-      font-size: 0.86rem;
-    }
-
-    .mini-preview-round {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid #dc2626;
-      margin-top: 8px;
-      display: none;
-    }
-    .mini-preview-dp {
-      width: 48px;
-      height: 48px;
-      border-radius: 10px;
-      object-fit: cover;
-      border: 2px solid #111114;
-      margin-top: 8px;
-      display: none;
-    }
-
-    .divider {
-      border: 0;
-      border-top: 1px solid #e4e4e7;
-      margin: 22px 0;
-    }
-    .hero-preview {
-      max-height: 170px;
-      border-radius: 10px;
-      margin-top: 10px;
-      display: none;
-    }
-
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 11px 18px;
-      border-radius: 10px;
-      border: 2px solid transparent;
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 0.92rem;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .btn-red { background: #dc2626; color: #ffffff; border-color: #dc2626; }
-    .btn-red:hover { background: #b91c1c; }
-    .btn-black { background: #111114; color: #ffffff; border-color: #111114; }
-    .btn-black:hover { background: #dc2626; border-color: #dc2626; }
-    .btn-outline { background: #ffffff; color: #dc2626; border-color: #dc2626; }
-    .btn-outline:hover { background: #dc2626; color: #ffffff; }
-    .btn-sm { padding: 8px 14px; font-size: 0.85rem; }
-
-    /* Service Editor */
-    .srv-card {
-      background: #fafafa;
-      border: 1px solid #d4d4d8;
-      border-left: 4px solid #dc2626;
-      border-radius: 12px;
-      padding: 18px;
-      margin-top: 14px;
-    }
-    .srv-card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .media-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-      gap: 12px;
-      margin-top: 14px;
-    }
-    .media-box {
-      background: #ffffff;
-      border: 1px solid #e4e4e7;
-      border-radius: 10px;
-      padding: 8px;
-    }
-    .media-box img,
-    .media-box video {
-      width: 100%;
-      height: 110px;
-      object-fit: cover;
-      border-radius: 7px;
-      display: block;
-      background: #111114;
-    }
-    .media-cap {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: #27272a;
-      margin: 6px 0;
-      word-break: break-word;
     }
   </style>
 </head>
 <body>
-  <!-- TOP ANIMATED SAVE POPUP -->
   <div id="top-toast" class="top-toast" role="status" aria-live="polite">
-    <span class="toast-dot" aria-hidden="true"></span>
-    <span id="top-toast-text">Save වුණා!</span>
+    <span class="toast-dot"></span>
+    <span id="top-toast-text">වෙනස් කළ දෑ Save වුණා!</span>
   </div>
 
-  <!-- LOGIN SCREEN -->
+  <!-- Login -->
   <div id="login-screen" class="login-wrap">
-    <div class="login-card">
-      <h2>Admin Login</h2>
-      <p class="login-sub">Control Panel වෙත පිවිසෙන්න</p>
-      <form id="login-form">
-        <div class="field">
-          <label for="login-user">Username</label>
-          <input type="text" id="login-user" class="inp" value="tharanga" required />
-        </div>
-        <div class="field">
-          <label for="login-pass">Password</label>
-          <input type="password" id="login-pass" class="inp" required />
-        </div>
-        <p id="login-err" style="color:#dc2626; font-weight:700; font-size:0.88rem; margin-bottom:10px;"></p>
-        <button type="submit" class="btn btn-red" style="width:100%;">Open Control Panel</button>
-      </form>
-    </div>
+    <form id="login-form" class="login-card">
+      <h1>Admin Control Panel</h1>
+      <p>Tharanga Studio And Digital Color Lab</p>
+      <div class="field"><label for="login-user">Username</label><input id="login-user" type="text" class="inp" required autocomplete="username" /></div>
+      <div class="field"><label for="login-pass">Password</label><input id="login-pass" type="password" class="inp" required autocomplete="current-password" /></div>
+      <button type="submit" class="btn btn-red" style="width:100%;">Login</button>
+      <p id="login-err" class="err-txt"></p>
+    </form>
   </div>
 
-  <!-- CONTROL PANEL DASHBOARD -->
-  <div id="dashboard" class="dash-wrap hidden">
-    <div class="dash-header">
-      <h1 id="panel-title">THARANGA STUDIO CONTROL PANEL</h1>
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <a href="index.html" target="_blank" class="btn btn-black btn-sm">View Website</a>
-        <button type="button" id="save-btn" class="btn btn-red btn-sm">Save to Firebase</button>
-        <button type="button" id="logout-btn" class="btn btn-outline btn-sm">Logout</button>
+  <!-- Dashboard -->
+  <div id="dashboard" class="hidden">
+    <header class="topbar">
+      <div class="topbar-in">
+        <span class="topbar-title" id="panel-title">THARANGA STUDIO CONTROL PANEL</span>
+        <div class="topbar-actions">
+          <label class="auto-lbl"><input id="autosave-chk" type="checkbox" checked /> Auto Save</label>
+          <span id="status-msg" class="status-txt">Ready</span>
+          <button type="button" id="save-btn" class="btn btn-red btn-sm">Save Now</button>
+          <a href="index.html" target="_blank" class="btn btn-light btn-sm">View Site</a>
+          <button type="button" id="logout-btn" class="btn btn-black btn-sm">Logout</button>
+        </div>
       </div>
-    </div>
+    </header>
 
-    <div class="status-bar">
-      <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer;">
-        <input type="checkbox" id="autosave-chk" checked />
-        <strong>Auto Save</strong>
-        <span style="color:#d4d4d8; font-size:0.86rem;">(වෙනස් කරන විට Firebase වල Save වේ • Max Upload: 20 MB)</span>
-      </label>
-      <span id="status-msg" style="color:#4ade80; font-weight:700;">Ready</span>
-    </div>
-
-    <div class="tabs-row">
-      <button type="button" class="tab-btn active" data-tab="hero">Hero, Colors &amp; Effects</button>
-      <button type="button" class="tab-btn" data-tab="texts">Texts &amp; Fonts</button>
-      <button type="button" class="tab-btn" data-tab="services">Service Tabs &amp; Media</button>
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="design">Design &amp; Sizes</button>
+      <button type="button" class="tab-btn" data-tab="devices">Mobile &amp; PC View</button>
+      <button type="button" class="tab-btn" data-tab="content">Texts &amp; Hero</button>
+      <button type="button" class="tab-btn" data-tab="services">Service Tabs</button>
       <button type="button" class="tab-btn" data-tab="contact">Contact &amp; Admin</button>
     </div>
 
-    <!-- TAB 1: HERO, COLORS & EFFECTS -->
-    <section class="pane" data-tab="hero">
-      <h2 class="pane-title">Logo, Site DP, Hero Background, Buttons &amp; Colors</h2>
+    <main class="main">
+      <!-- Design & Sizes -->
+      <section class="panel pane" data-tab="design">
+        <h2>Brand Logo, Site DP, Font Sizes, Colors &amp; Buttons</h2>
 
-      <h3 style="margin-bottom:12px;">Top-Left Round Logo &amp; Site DP (Browser / Search Icon)</h3>
-      <div class="grid-2">
-        <div class="field">
-          <label for="brand-logo-file">Round Brand Logo Upload (Studio නම ළඟ රවුමට)</label>
-          <input type="file" id="brand-logo-file" accept="image/*" class="inp" />
-          <img id="brand-logo-preview" alt="Round logo preview" class="mini-preview-round" />
-        </div>
-        <div class="field">
-          <label for="brand-logo-url">Round Brand Logo URL</label>
-          <input type="text" id="brand-logo-url" class="inp" placeholder="https://..." />
-        </div>
-        <div class="field">
-          <label for="site-dp-file">Site DP / Favicon Upload (Google / Tab Icon)</label>
-          <input type="file" id="site-dp-file" accept="image/*" class="inp" />
-          <img id="site-dp-preview" alt="Site DP preview" class="mini-preview-dp" />
-        </div>
-        <div class="field">
-          <label for="site-dp-url">Site DP / Favicon URL</label>
-          <input type="text" id="site-dp-url" class="inp" placeholder="https://..." />
-        </div>
-      </div>
-
-      <hr class="divider" />
-      <h3 style="margin-bottom:12px;">Hero Background &amp; Animation</h3>
-      <div class="grid-2">
-        <div class="field">
-          <label for="hero-bg-file">Upload Hero Background Image (Max 20 MB)</label>
-          <input type="file" id="hero-bg-file" accept="image/*" class="inp" />
-        </div>
-        <div class="field">
-          <label for="hero-bg-url">Hero Background Image URL</label>
-          <input type="text" id="hero-bg-url" class="inp" />
-        </div>
-        <div class="field">
-          <label for="hero-overlay">Hero Dark Overlay (0.1 – 0.9)</label>
-          <input type="number" id="hero-overlay" step="0.05" min="0.05" max="0.95" class="inp" />
-        </div>
-        <div class="field">
-          <label for="effect-mode">Animation &amp; Effect Style</label>
-          <select id="effect-mode" class="inp">
-            <option value="smooth">Smooth Fade &amp; Slide</option>
-            <option value="dynamic">Dynamic Lift &amp; Scale</option>
-            <option value="minimal">Minimal Instant</option>
-            <option value="off">Off (No Animation)</option>
-          </select>
-        </div>
-      </div>
-      <img id="hero-preview" alt="Hero preview" class="hero-preview" />
-
-      <hr class="divider" />
-      <h3 style="margin-bottom:12px;">All Buttons Position (Left / Center / Right / Custom X,Y) &amp; Colors</h3>
-      <div class="grid-2" id="buttons-customizer-grid"></div>
-
-      <hr class="divider" />
-      <h3 style="margin-bottom:12px;">Text Size &amp; Colors</h3>
-      <div class="grid-3">
-        <div class="style-box">
-          <div class="style-box-title">Hero Main Text (Size / Color)</div>
-          <div class="style-box-row">
-            <input type="number" id="sz-hero" min="18" max="85" />
-            <input type="color" id="col-hero" />
+        <div class="grid-2">
+          <div class="field">
+            <label for="brand-logo-file">Studio Round Logo Upload (Header Left)</label>
+            <input id="brand-logo-file" type="file" accept="image/*" class="inp" />
+            <input id="brand-logo-url" type="text" class="inp" style="margin-top:8px;" placeholder="Or Round Logo Image URL" />
+            <img id="brand-logo-preview" alt="Round Logo Preview" class="round-preview" />
+          </div>
+          <div class="field">
+            <label for="site-dp-file">Website DP / Browser Icon Upload (Favicon)</label>
+            <input id="site-dp-file" type="file" accept="image/*" class="inp" />
+            <input id="site-dp-url" type="text" class="inp" style="margin-top:8px;" placeholder="Or Site DP Image URL" />
+            <img id="site-dp-preview" alt="Site DP Preview" class="round-preview" />
           </div>
         </div>
-        <div class="style-box">
-          <div class="style-box-title">Hero Subtitle (Size / Color)</div>
-          <div class="style-box-row">
-            <input type="number" id="sz-hero-sub" min="12" max="36" />
-            <input type="color" id="col-hero-sub" />
+
+        <hr class="divider" />
+
+        <div class="grid-3">
+          <div class="field"><label for="sz-hero">Hero Main Text Size (px)</label><input id="sz-hero" type="number" class="inp" min="18" max="85" /></div>
+          <div class="field"><label for="col-hero">Hero Main Text Color</label><input id="col-hero" type="color" class="inp" /></div>
+          <div class="field"><label for="sz-hero-sub">Hero Subtitle Size (px)</label><input id="sz-hero-sub" type="number" class="inp" min="12" max="36" /></div>
+          <div class="field"><label for="col-hero-sub">Hero Subtitle Color</label><input id="col-hero-sub" type="color" class="inp" /></div>
+          <div class="field"><label for="sz-brand">Studio Name Size (px)</label><input id="sz-brand" type="number" class="inp" min="12" max="36" /></div>
+          <div class="field"><label for="col-brand">Studio Name Color</label><input id="col-brand" type="color" class="inp" /></div>
+          <div class="field"><label for="sz-section">Section Heading Size (px)</label><input id="sz-section" type="number" class="inp" min="18" max="54" /></div>
+          <div class="field"><label for="col-section">Section Heading Color</label><input id="col-section" type="color" class="inp" /></div>
+          <div class="field"><label for="sz-srv-title">Service Title Size (px)</label><input id="sz-srv-title" type="number" class="inp" min="16" max="44" /></div>
+          <div class="field"><label for="col-srv-title">Service Title Color</label><input id="col-srv-title" type="color" class="inp" /></div>
+          <div class="field"><label for="sz-srv-desc">Service Description Size (px)</label><input id="sz-srv-desc" type="number" class="inp" min="12" max="26" /></div>
+          <div class="field"><label for="col-srv-desc">Service Description Color</label><input id="col-srv-desc" type="color" class="inp" /></div>
+        </div>
+
+        <hr class="divider" />
+        <div class="grid-3">
+          <div class="field"><label for="c-bg">Page Background</label><input id="c-bg" type="color" class="inp" /></div>
+          <div class="field"><label for="c-surface">Section Surface</label><input id="c-surface" type="color" class="inp" /></div>
+          <div class="field"><label for="c-red">Primary Red</label><input id="c-red" type="color" class="inp" /></div>
+          <div class="field"><label for="c-accent">Accent Red</label><input id="c-accent" type="color" class="inp" /></div>
+          <div class="field"><label for="c-card-bg">Service Box Background</label><input id="c-card-bg" type="color" class="inp" /></div>
+          <div class="field"><label for="c-card-text">Service Box Text</label><input id="c-card-text" type="color" class="inp" /></div>
+        </div>
+
+        <hr class="divider" />
+        <div class="grid-3">
+          <div class="field">
+            <label for="f-body">Body Font</label>
+            <select id="f-body" class="inp">
+              <option value="noto_sinhala">Noto Sans Sinhala</option>
+              <option value="gemunu_sinhala">Gemunu Libre (Sinhala)</option>
+              <option value="poppins">Poppins</option>
+              <option value="inter">Inter</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-heading">Heading Font</label>
+            <select id="f-heading" class="inp">
+              <option value="noto_sinhala">Noto Sans Sinhala</option>
+              <option value="gemunu_sinhala">Gemunu Libre (Sinhala)</option>
+              <option value="poppins">Poppins</option>
+              <option value="inter">Inter</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="effect-mode">Animation Effect</label>
+            <select id="effect-mode" class="inp">
+              <option value="smooth">Smooth</option>
+              <option value="dynamic">Dynamic</option>
+              <option value="off">Off</option>
+            </select>
           </div>
         </div>
-        <div class="style-box">
-          <div class="style-box-title">Top-Left Studio Name (Size / Color)</div>
-          <div class="style-box-row">
-            <input type="number" id="sz-brand" min="13" max="36" />
-            <input type="color" id="col-brand" />
+
+        <hr class="divider" />
+        <h3>Buttons Customize (Position, Color &amp; X / Y Offset)</h3>
+        <div id="buttons-customizer-grid" class="grid-2"></div>
+      </section>
+
+      <!-- Mobile & PC View -->
+      <section class="panel pane hidden" data-tab="devices">
+        <h2>Mobile View &amp; PC View Customizer</h2>
+        <p style="font-size:0.88rem;color:#52525b;margin-bottom:14px;">
+          Mobile view එක සහ PC view එක වෙන වෙනම customize කරන්න. Phone/Mobile screen වලදී Mobile settings ක්‍රියාත්මක වන අතර Desktop/PC screen වලදී PC settings ක්‍රියාත්මක වේ.
+        </p>
+
+        <div class="device-switch-bar" role="tablist" aria-label="Device View Switcher">
+          <button type="button" class="device-btn active" data-device="mobile">Mobile View</button>
+          <button type="button" class="device-btn" data-device="pc">PC View</button>
+        </div>
+
+        <div id="device-editor-box"></div>
+      </section>
+
+      <!-- Texts & Hero -->
+      <section class="panel pane hidden" data-tab="content">
+        <h2>Texts &amp; Hero Background</h2>
+        <div class="grid-2">
+          <div class="field"><label for="t-studio-name">Studio Name</label><input id="t-studio-name" type="text" class="inp" /></div>
+          <div class="field"><label for="t-hero-pill">Hero Top Tag</label><input id="t-hero-pill" type="text" class="inp" /></div>
+        </div>
+        <div class="field">
+          <div class="field-top">
+            <label for="t-hero-title">Hero Main Title (පේළි ගණනාවකට කඩන්න පුළුවන්)</label>
+            <div class="align-group" data-align-target="heroTitleAlign">
+              <button type="button" class="align-btn" data-align="left">Left</button>
+              <button type="button" class="align-btn" data-align="center">Center</button>
+              <button type="button" class="align-btn" data-align="right">Right</button>
+            </div>
+          </div>
+          <textarea id="t-hero-title" rows="2" class="inp"></textarea>
+        </div>
+        <div class="field">
+          <div class="field-top">
+            <label for="t-hero-sub">Hero Subtitle (පේළි ගණනාවකට කඩන්න පුළුවන්)</label>
+            <div class="align-group" data-align-target="heroSubtitleAlign">
+              <button type="button" class="align-btn" data-align="left">Left</button>
+              <button type="button" class="align-btn" data-align="center">Center</button>
+              <button type="button" class="align-btn" data-align="right">Right</button>
+            </div>
+          </div>
+          <textarea id="t-hero-sub" rows="3" class="inp"></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label for="t-hero-cta">Explore Button Text</label><input id="t-hero-cta" type="text" class="inp" /></div>
+          <div class="field"><label for="t-hero-wa">Hero WhatsApp Button Text</label><input id="t-hero-wa" type="text" class="inp" /></div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="hero-bg-file">Upload Hero Background Image (Max 10 MB)</label>
+            <input id="hero-bg-file" type="file" accept="image/*" class="inp" />
+            <input id="hero-bg-url" type="text" class="inp" style="margin-top:8px;" placeholder="Or Image URL" />
+            <img id="hero-preview" alt="Hero Preview" class="preview-img" />
+          </div>
+          <div class="field"><label for="hero-overlay">Hero Dark Overlay (0.1 - 0.95)</label><input id="hero-overlay" type="number" step="0.05" min="0.1" max="0.95" class="inp" /></div>
+        </div>
+        <hr class="divider" />
+        <div class="grid-2">
+          <div class="field"><label for="t-srv-heading">Services Section Heading</label><input id="t-srv-heading" type="text" class="inp" /></div>
+          <div class="field"><label for="t-footer-copy">Footer Copyright</label><input id="t-footer-copy" type="text" class="inp" /></div>
+        </div>
+        <div class="field">
+          <div class="field-top">
+            <label for="t-srv-desc">Services Description (පේළි ගණනාවකට කඩන්න පුළුවන්)</label>
+            <div class="align-group" data-align-target="servicesDescAlign">
+              <button type="button" class="align-btn" data-align="left">Left</button>
+              <button type="button" class="align-btn" data-align="center">Center</button>
+              <button type="button" class="align-btn" data-align="right">Right</button>
+            </div>
+          </div>
+          <textarea id="t-srv-desc" rows="2" class="inp"></textarea>
+        </div>
+      </section>
+
+      <!-- Service Tabs -->
+      <section class="panel pane hidden" data-tab="services">
+        <h2>Service Tabs &amp; Media</h2>
+        <div class="grid-2" style="margin-bottom:18px;">
+          <div class="field"><label for="new-srv-name">New Service Tab Name</label><input id="new-srv-name" type="text" class="inp" placeholder="Ex: Wedding Album" /></div>
+          <div class="field" style="display:flex;align-items:flex-end;"><button type="button" id="add-srv-btn" class="btn btn-red">+ Add Service Tab</button></div>
+        </div>
+        <div id="services-editor"></div>
+      </section>
+
+      <!-- Contact & Admin -->
+      <section class="panel pane hidden" data-tab="contact">
+        <h2>Contact Details, FB Page Link &amp; Admin Login</h2>
+        <div class="grid-3">
+          <div class="field"><label for="t-wa-num">WhatsApp Number (Country code)</label><input id="t-wa-num" type="text" class="inp" /></div>
+          <div class="field"><label for="t-phone-disp">Display Phone</label><input id="t-phone-disp" type="text" class="inp" /></div>
+          <div class="field"><label for="t-phone-call">Call Link Number</label><input id="t-phone-call" type="text" class="inp" /></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label for="t-fb-url">Facebook / GB Page Link (URL)</label><input id="t-fb-url" type="url" class="inp" placeholder="https://www.facebook.com/yourpage" /></div>
+          <div class="field"><label for="t-fb-text">Facebook / GB Button Text</label><input id="t-fb-text" type="text" class="inp" placeholder="Facebook Page" /></div>
+        </div>
+        <div class="field"><label for="t-info-title">Studio Info Title</label><input id="t-info-title" type="text" class="inp" /></div>
+        <div class="field">
+          <div class="field-top">
+            <label for="t-info-text">Studio Info Text (පේළි ගණනාවකට කඩන්න පුළුවන්)</label>
+            <div class="align-group" data-align-target="infoCardAlign">
+              <button type="button" class="align-btn" data-align="left">Left</button>
+              <button type="button" class="align-btn" data-align="center">Center</button>
+              <button type="button" class="align-btn" data-align="right">Right</button>
+            </div>
+          </div>
+          <textarea id="t-info-text" rows="3" class="inp"></textarea>
+        </div>
+        <hr class="divider" />
+        <div class="grid-2">
+          <div class="field"><label for="t-panel-title">Control Panel Title</label><input id="t-panel-title" type="text" class="inp" /></div>
+          <div class="field"><label for="t-admin-user">Admin Username</label><input id="t-admin-user" type="text" class="inp" /></div>
+        </div>
+        <div class="field">
+          <label for="t-admin-pass">New Password (leave blank to keep current)</label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <input id="t-admin-pass" type="password" class="inp" style="flex:1;min-width:220px;" autocomplete="new-password" />
+            <button type="button" id="save-pass-btn" class="btn btn-red">Save New Password</button>
           </div>
         </div>
-        <div class="style-box">
-          <div class="style-box-title">Section Heading (Size / Color)</div>
-          <div class="style-box-row">
-            <input type="number" id="sz-section" min="18" max="54" />
-            <input type="color" id="col-section" />
-          </div>
-        </div>
-        <div class="style-box">
-          <div class="style-box-title">Service Tab Title (Size / Color)</div>
-          <div class="style-box-row">
-            <input type="number" id="sz-srv-title" min="16" max="44" />
-            <input type="color" id="col-srv-title" />
-          </div>
-        </div>
-        <div class="style-box">
-          <div class="style-box-title">Service Description (Size / Color)</div>
-          <div class="style-box-row">
-            <input type="number" id="sz-srv-desc" min="12" max="26" />
-            <input type="color" id="col-srv-desc" />
-          </div>
-        </div>
-      </div>
-
-      <hr class="divider" />
-      <h3 style="margin-bottom:12px;">Website Colors (Red, Black, White)</h3>
-      <div class="grid-2">
-        <div class="color-box"><span>Background (Black)</span><input type="color" id="c-bg" /></div>
-        <div class="color-box"><span>Surface (Dark)</span><input type="color" id="c-surface" /></div>
-        <div class="color-box"><span>Primary (Red)</span><input type="color" id="c-red" /></div>
-        <div class="color-box"><span>Accent (Bright Red)</span><input type="color" id="c-accent" /></div>
-        <div class="color-box"><span>Service Box BG (White)</span><input type="color" id="c-card-bg" /></div>
-        <div class="color-box"><span>Service Box Text (Black)</span><input type="color" id="c-card-text" /></div>
-      </div>
-    </section>
-
-    <!-- TAB 2: TEXTS & FONTS -->
-    <section class="pane hidden" data-tab="texts">
-      <h2 class="pane-title">Website Texts, Multi-Line &amp; Alignment</h2>
-
-      <div class="grid-2">
-        <div class="field">
-          <label for="f-body">Body Font</label>
-          <select id="f-body" class="inp">
-            <option value="noto_sinhala">Noto Sans Sinhala</option>
-            <option value="gemunu_sinhala">Gemunu Libre (Sinhala)</option>
-            <option value="poppins">Poppins</option>
-            <option value="inter">Inter</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="f-heading">Heading Font</label>
-          <select id="f-heading" class="inp">
-            <option value="noto_sinhala">Noto Sans Sinhala</option>
-            <option value="gemunu_sinhala">Gemunu Libre (Sinhala)</option>
-            <option value="poppins">Poppins</option>
-            <option value="inter">Inter</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="field">
-        <label for="t-studio-name">Studio Name (වම් පැත්තේ උඩ)</label>
-        <input type="text" id="t-studio-name" class="inp" />
-      </div>
-
-      <div class="field">
-        <div class="field-top">
-          <label for="t-hero-title">Hero Main Text (Enter ඔබා පේළි ගණනාවකට කඩන්න පුළුවන්)</label>
-          <div class="align-group" data-align-target="heroTitleAlign">
-            <button type="button" class="align-btn" data-align="left">Left</button>
-            <button type="button" class="align-btn" data-align="center">Center</button>
-            <button type="button" class="align-btn" data-align="right">Right</button>
-          </div>
-        </div>
-        <textarea id="t-hero-title" rows="3" class="inp"></textarea>
-      </div>
-
-      <div class="field">
-        <div class="field-top">
-          <label for="t-hero-sub">Hero Subtitle (පේළි ගණනාවකට කඩන්න පුළුවන්)</label>
-          <div class="align-group" data-align-target="heroSubtitleAlign">
-            <button type="button" class="align-btn" data-align="left">Left</button>
-            <button type="button" class="align-btn" data-align="center">Center</button>
-            <button type="button" class="align-btn" data-align="right">Right</button>
-          </div>
-        </div>
-        <textarea id="t-hero-sub" rows="3" class="inp"></textarea>
-      </div>
-
-      <div class="grid-2">
-        <div class="field">
-          <label for="t-hero-pill">Hero Top Tag</label>
-          <input type="text" id="t-hero-pill" class="inp" />
-        </div>
-        <div class="field">
-          <label for="t-hero-cta">Hero Primary Button Text</label>
-          <input type="text" id="t-hero-cta" class="inp" />
-        </div>
-        <div class="field">
-          <label for="t-hero-wa">Hero WhatsApp Button Text</label>
-          <input type="text" id="t-hero-wa" class="inp" />
-        </div>
-        <div class="field">
-          <label for="t-srv-heading">Services Section Heading</label>
-          <input type="text" id="t-srv-heading" class="inp" />
-        </div>
-      </div>
-
-      <div class="field">
-        <div class="field-top">
-          <label for="t-srv-desc">Services Section Description (පේළි ගණනාවකට කඩන්න පුළුවන්)</label>
-          <div class="align-group" data-align-target="servicesDescAlign">
-            <button type="button" class="align-btn" data-align="left">Left</button>
-            <button type="button" class="align-btn" data-align="center">Center</button>
-            <button type="button" class="align-btn" data-align="right">Right</button>
-          </div>
-        </div>
-        <textarea id="t-srv-desc" rows="3" class="inp"></textarea>
-      </div>
-
-      <div class="field">
-        <label for="t-footer-copy">Footer Copyright</label>
-        <input type="text" id="t-footer-copy" class="inp" />
-      </div>
-    </section>
-
-    <!-- TAB 3: SERVICE TABS & MEDIA -->
-    <section class="pane hidden" data-tab="services">
-      <h2 class="pane-title">Service Tabs — Add / Remove, Details, Images &amp; Videos</h2>
-
-      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px;">
-        <input type="text" id="new-srv-name" class="inp" style="max-width:300px;" placeholder="නව Service Tab නම..." />
-        <button type="button" id="add-srv-btn" class="btn btn-red btn-sm">+ Add Service Tab</button>
-      </div>
-
-      <div id="services-editor"></div>
-    </section>
-
-    <!-- TAB 4: CONTACT & ADMIN -->
-    <section class="pane hidden" data-tab="contact">
-      <h2 class="pane-title">Contact Number &amp; Admin Panel Settings</h2>
-
-      <div class="grid-2">
-        <div class="field">
-          <label for="t-wa-num">WhatsApp Number</label>
-          <input type="text" id="t-wa-num" class="inp" />
-        </div>
-        <div class="field">
-          <label for="t-phone-disp">Display &amp; Copy Phone Number</label>
-          <input type="text" id="t-phone-disp" class="inp" />
-        </div>
-        <div class="field">
-          <label for="t-phone-call">Call Link Number (tel:)</label>
-          <input type="text" id="t-phone-call" class="inp" />
-        </div>
-        <div class="field">
-          <label for="t-info-title">Contact Info Card Title</label>
-          <input type="text" id="t-info-title" class="inp" />
-        </div>
-      </div>
-
-      <div class="field">
-        <div class="field-top">
-          <label for="t-info-text">Contact Info Card Description (පේළි ගණනාවකට කඩන්න පුළුවන්)</label>
-          <div class="align-group" data-align-target="infoCardAlign">
-            <button type="button" class="align-btn" data-align="left">Left</button>
-            <button type="button" class="align-btn" data-align="center">Center</button>
-            <button type="button" class="align-btn" data-align="right">Right</button>
-          </div>
-        </div>
-        <textarea id="t-info-text" rows="3" class="inp"></textarea>
-      </div>
-
-      <hr class="divider" />
-      <h3 style="margin-bottom:12px;">Admin Login Credentials</h3>
-      <div class="grid-2">
-        <div class="field">
-          <label for="t-panel-title">Control Panel Title</label>
-          <input type="text" id="t-panel-title" class="inp" />
-        </div>
-        <div class="field">
-          <label for="t-admin-user">Admin Username</label>
-          <input type="text" id="t-admin-user" class="inp" />
-        </div>
-        <div class="field">
-          <label for="t-admin-pass">New Password (වෙනස් කරන්නේ නම් පමණක්)</label>
-          <div style="display:flex; gap:8px; align-items:center;">
-            <input type="password" id="t-admin-pass" class="inp" placeholder="අලුත් Password එක මෙහි ටයිප් කරන්න" />
-            <button type="button" id="save-pass-btn" class="btn btn-black btn-sm" style="white-space:nowrap;">Update Password</button>
-          </div>
-        </div>
-      </div>
-    </section>
+      </section>
+    </main>
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script>
     (function () {
-      const MAX_FILE_MB = 20;
-      const MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024;
-      const MAX_FIRESTORE_DOC_BYTES = 920000;
-
       const CACHE_KEY = "tharanga_studio_lab_cache_v1";
-      const AUTH_KEY = "tharanga_studio_admin_session_v1";
+      const AUTH_KEY = "tharanga_studio_admin_auth_v1";
       const FS_COL = "tharangaStudioLab";
       const FS_DOC = "mainConfig";
       const FS_MEDIA_COL = "tharangaStudioLabMedia";
       const HERO_MEDIA_DOC = "heroBackground";
       const BRAND_MEDIA_DOC = "brandAndDpMedia";
+      const MAX_FILE_MB = 10;
+      const MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024;
+      const MAX_FIRESTORE_DOC_BYTES = 950000;
 
       const FIREBASE_CFG = {
         apiKey: "AIzaSyA4dKN0SFiEUqm_e0EufbdQCgokdgy9Uwk",
@@ -805,12 +481,13 @@
       };
 
       const BUTTON_DEFS = [
-        { key: "heroCta", label: "Hero Button (Explore Services)", defaultAlign: "left", defaultBg: "#dc2626", defaultColor: "#ffffff", defaultX: 0, defaultY: 0 },
-        { key: "heroWa", label: "Hero WhatsApp Button", defaultAlign: "left", defaultBg: "#ffffff", defaultColor: "#111114", defaultX: 0, defaultY: 0 },
-        { key: "serviceOrder", label: "Service Order Button (Tap Your Order)", defaultAlign: "right", defaultBg: "#dc2626", defaultColor: "#ffffff", defaultX: 0, defaultY: 0 },
-        { key: "copyPhone", label: "Copy Number Button", defaultAlign: "right", defaultBg: "#111114", defaultColor: "#ffffff", defaultX: 0, defaultY: 0 },
-        { key: "contactWa", label: "Contact WhatsApp Message Button", defaultAlign: "left", defaultBg: "#dc2626", defaultColor: "#ffffff", defaultX: 0, defaultY: 0 },
-        { key: "contactCall", label: "Contact Call Now Button", defaultAlign: "left", defaultBg: "#ffffff", defaultColor: "#dc2626", defaultX: 0, defaultY: 0 }
+        { key: "heroCta", label: "Hero — Explore Services Button", defaultAlign: "left", defaultBg: "#dc2626", defaultColor: "#ffffff" },
+        { key: "heroWa", label: "Hero — WhatsApp Order Button", defaultAlign: "left", defaultBg: "#ffffff", defaultColor: "#111114" },
+        { key: "serviceOrder", label: "Service Tab — Tap Your Order Button", defaultAlign: "right", defaultBg: "#dc2626", defaultColor: "#ffffff" },
+        { key: "copyPhone", label: "Contact — Copy Number Button", defaultAlign: "right", defaultBg: "#111114", defaultColor: "#ffffff" },
+        { key: "contactWa", label: "Contact — WhatsApp Message Button", defaultAlign: "left", defaultBg: "#dc2626", defaultColor: "#ffffff" },
+        { key: "contactCall", label: "Contact — Call Now Button", defaultAlign: "left", defaultBg: "#ffffff", defaultColor: "#dc2626" },
+        { key: "contactFb", label: "Contact — Facebook / GB Page Button", defaultAlign: "left", defaultBg: "#1877f2", defaultColor: "#ffffff" }
       ];
 
       function makeDefaultButtons() {
@@ -820,11 +497,48 @@
             align: d.defaultAlign,
             bgColor: d.defaultBg,
             textColor: d.defaultColor,
-            offsetX: d.defaultX,
-            offsetY: d.defaultY
+            offsetX: 0,
+            offsetY: 0
           };
         });
         return out;
+      }
+
+      function makeDefaultDeviceView(mode) {
+        const isMob = mode === "mobile";
+        return {
+          heroMinHeight: isMob ? 62 : 74,
+          heroPaddingV: isMob ? 48 : 72,
+          brandSize: isMob ? 15 : 18,
+          heroSize: isMob ? 26 : 42,
+          heroSubSize: isMob ? 15 : 17,
+          sectionTitleSize: isMob ? 24 : 30,
+          serviceTitleSize: isMob ? 21 : 26,
+          serviceDescSize: isMob ? 15 : 16,
+          headerStack: isMob ? "column" : "row",
+          showNavMenu: true,
+          mediaCols: isMob ? "1" : "auto",
+          buttons: makeDefaultButtons()
+        };
+      }
+
+      function normDeviceView(raw, mode) {
+        const def = makeDefaultDeviceView(mode);
+        const r = (raw && typeof raw === "object") ? raw : {};
+        return {
+          heroMinHeight: Number(r.heroMinHeight) || def.heroMinHeight,
+          heroPaddingV: Number(r.heroPaddingV) || def.heroPaddingV,
+          brandSize: Number(r.brandSize) || def.brandSize,
+          heroSize: Number(r.heroSize) || def.heroSize,
+          heroSubSize: Number(r.heroSubSize) || def.heroSubSize,
+          sectionTitleSize: Number(r.sectionTitleSize) || def.sectionTitleSize,
+          serviceTitleSize: Number(r.serviceTitleSize) || def.serviceTitleSize,
+          serviceDescSize: Number(r.serviceDescSize) || def.serviceDescSize,
+          headerStack: ["row", "column"].includes(r.headerStack) ? r.headerStack : def.headerStack,
+          showNavMenu: typeof r.showNavMenu === "boolean" ? r.showNavMenu : def.showNavMenu,
+          mediaCols: ["auto", "1", "2", "3"].includes(String(r.mediaCols)) ? String(r.mediaCols) : def.mediaCols,
+          buttons: normButtons(r.buttons)
+        };
       }
 
       const DEFAULT_SERVICES = [
@@ -855,6 +569,8 @@
         whatsappNumber: "94705537057",
         phoneDisplay: "+94705537057",
         phoneCall: "+94705537057",
+        facebookUrl: "",
+        facebookText: "Facebook Page",
         heroPill: "DIGITAL COLOR LAB & CUSTOM PRINTING",
         heroTitle: "කලාත්මක උසස් නිමාවකින් යුත් කල්පවතින චායාරූප සදහා",
         heroTitleAlign: "left",
@@ -885,6 +601,10 @@
           serviceDescSize: 16, serviceDescColor: "#3f3f46"
         },
         buttons: makeDefaultButtons(),
+        deviceViews: {
+          mobile: makeDefaultDeviceView("mobile"),
+          pc: makeDefaultDeviceView("pc")
+        },
         effectMode: "smooth",
         adminAuth: { panelTitle: "THARANGA STUDIO CONTROL PANEL", username: "tharanga", passwordHash: null, defaultPass: "2026" },
         services: DEFAULT_SERVICES
@@ -915,12 +635,17 @@
       function norm(raw) {
         const b = clone(DEFAULT_CFG);
         if (!raw || typeof raw !== "object") return b;
+        const dv = raw.deviceViews || {};
         return {
           ...b,
           ...raw,
           colors: { ...b.colors, ...(raw.colors || {}) },
           typography: { ...b.typography, ...(raw.typography || {}) },
           buttons: normButtons(raw.buttons),
+          deviceViews: {
+            mobile: normDeviceView(dv.mobile, "mobile"),
+            pc: normDeviceView(dv.pc, "pc")
+          },
           adminAuth: { ...b.adminAuth, ...(raw.adminAuth || {}) },
           services: "services" in raw && raw.services !== null
             ? toArr(raw.services).map((s, i) => ({
@@ -936,6 +661,7 @@
       }
 
       let cfg = clone(DEFAULT_CFG);
+      let currentDeviceTab = "mobile";
       let extraMediaByService = {};
       let heroBgStoredData = "";
       let brandLogoStoredData = "";
@@ -967,9 +693,7 @@
         void toast.offsetWidth;
         toast.classList.add("show");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          toast.classList.remove("show");
-        }, 2800);
+        toastTimer = setTimeout(() => { toast.classList.remove("show"); }, 2800);
       }
 
       function setStatus(msg, err = false) {
@@ -1037,20 +761,169 @@
               autoSave();
             });
           });
-          card.querySelector(".b-bg")?.addEventListener("input", (e) => {
-            cfg.buttons[key].bgColor = e.target.value;
+          card.querySelector(".b-bg")?.addEventListener("input", (e) => { cfg.buttons[key].bgColor = e.target.value; autoSave(); });
+          card.querySelector(".b-txt")?.addEventListener("input", (e) => { cfg.buttons[key].textColor = e.target.value; autoSave(); });
+          card.querySelector(".b-x")?.addEventListener("input", (e) => { cfg.buttons[key].offsetX = Number(e.target.value) || 0; autoSave(); });
+          card.querySelector(".b-y")?.addEventListener("input", (e) => { cfg.buttons[key].offsetY = Number(e.target.value) || 0; autoSave(); });
+        });
+      }
+
+      function renderDeviceEditor() {
+        const box = document.getElementById("device-editor-box");
+        if (!box) return;
+        cfg.deviceViews = {
+          mobile: normDeviceView(cfg.deviceViews && cfg.deviceViews.mobile, "mobile"),
+          pc: normDeviceView(cfg.deviceViews && cfg.deviceViews.pc, "pc")
+        };
+        const dv = cfg.deviceViews[currentDeviceTab];
+        const labelMode = currentDeviceTab === "mobile" ? "Mobile View" : "PC View";
+
+        const btnCards = BUTTON_DEFS.map((def) => {
+          const bCfg = dv.buttons[def.key];
+          return `
+            <div class="btn-cfg-card" data-dv-btn="${def.key}">
+              <div class="btn-cfg-head">
+                <span class="btn-cfg-title">${esc(def.label)} (${labelMode})</span>
+                <div class="align-group">
+                  <button type="button" class="align-btn ${bCfg.align === "left" ? "active" : ""}" data-align="left">Left</button>
+                  <button type="button" class="align-btn ${bCfg.align === "center" ? "active" : ""}" data-align="center">Center</button>
+                  <button type="button" class="align-btn ${bCfg.align === "right" ? "active" : ""}" data-align="right">Right</button>
+                </div>
+              </div>
+              <div class="btn-cfg-colors">
+                <label>Button BG <input type="color" class="dv-b-bg" value="${esc(bCfg.bgColor)}" /></label>
+                <label>Text Color <input type="color" class="dv-b-txt" value="${esc(bCfg.textColor)}" /></label>
+              </div>
+              <div class="btn-cfg-offsets">
+                <div>
+                  <label>Custom X (px)</label>
+                  <input type="number" class="dv-b-x" value="${Number(bCfg.offsetX) || 0}" step="5" min="-400" max="400" />
+                </div>
+                <div>
+                  <label>Custom Y (px)</label>
+                  <input type="number" class="dv-b-y" value="${Number(bCfg.offsetY) || 0}" step="5" min="-300" max="300" />
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        box.innerHTML = `
+          <h3 style="margin-bottom:12px;">${labelMode} Layout &amp; Sizes</h3>
+          <div class="grid-3">
+            <div class="field">
+              <label>Hero Height (vh)</label>
+              <input type="number" id="dv-hero-vh" class="inp" min="35" max="100" value="${dv.heroMinHeight}" />
+            </div>
+            <div class="field">
+              <label>Hero Top/Bottom Padding (px)</label>
+              <input type="number" id="dv-hero-pad" class="inp" min="16" max="140" value="${dv.heroPaddingV}" />
+            </div>
+            <div class="field">
+              <label>Media Grid Columns</label>
+              <select id="dv-media-cols" class="inp">
+                <option value="auto" ${dv.mediaCols === "auto" ? "selected" : ""}>Auto Fit</option>
+                <option value="1" ${dv.mediaCols === "1" ? "selected" : ""}>1 Column</option>
+                <option value="2" ${dv.mediaCols === "2" ? "selected" : ""}>2 Columns</option>
+                <option value="3" ${dv.mediaCols === "3" ? "selected" : ""}>3 Columns</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Top Header Layout</label>
+              <select id="dv-header-stack" class="inp">
+                <option value="row" ${dv.headerStack === "row" ? "selected" : ""}>Side by Side (Row)</option>
+                <option value="column" ${dv.headerStack === "column" ? "selected" : ""}>Stacked (Column)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Top Nav Menu (Services / Contact)</label>
+              <select id="dv-show-nav" class="inp">
+                <option value="true" ${dv.showNavMenu ? "selected" : ""}>Show</option>
+                <option value="false" ${!dv.showNavMenu ? "selected" : ""}>Hide</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Studio Name Size (px)</label>
+              <input type="number" id="dv-brand-sz" class="inp" min="12" max="36" value="${dv.brandSize}" />
+            </div>
+            <div class="field">
+              <label>Hero Main Text Size (px)</label>
+              <input type="number" id="dv-hero-sz" class="inp" min="18" max="85" value="${dv.heroSize}" />
+            </div>
+            <div class="field">
+              <label>Hero Subtitle Size (px)</label>
+              <input type="number" id="dv-sub-sz" class="inp" min="12" max="36" value="${dv.heroSubSize}" />
+            </div>
+            <div class="field">
+              <label>Section Heading Size (px)</label>
+              <input type="number" id="dv-sec-sz" class="inp" min="18" max="54" value="${dv.sectionTitleSize}" />
+            </div>
+            <div class="field">
+              <label>Service Title Size (px)</label>
+              <input type="number" id="dv-srvt-sz" class="inp" min="16" max="44" value="${dv.serviceTitleSize}" />
+            </div>
+            <div class="field">
+              <label>Service Description Size (px)</label>
+              <input type="number" id="dv-srvd-sz" class="inp" min="12" max="26" value="${dv.serviceDescSize}" />
+            </div>
+          </div>
+
+          <hr class="divider" />
+          <h3 style="margin-bottom:12px;">${labelMode} Buttons Position &amp; Colors</h3>
+          <div class="grid-2">${btnCards}</div>
+        `;
+
+        const bindNum = (id, key) => {
+          document.getElementById(id)?.addEventListener("input", (e) => {
+            cfg.deviceViews[currentDeviceTab][key] = Number(e.target.value) || 0;
             autoSave();
           });
-          card.querySelector(".b-txt")?.addEventListener("input", (e) => {
-            cfg.buttons[key].textColor = e.target.value;
+        };
+        bindNum("dv-hero-vh", "heroMinHeight");
+        bindNum("dv-hero-pad", "heroPaddingV");
+        bindNum("dv-brand-sz", "brandSize");
+        bindNum("dv-hero-sz", "heroSize");
+        bindNum("dv-sub-sz", "heroSubSize");
+        bindNum("dv-sec-sz", "sectionTitleSize");
+        bindNum("dv-srvt-sz", "serviceTitleSize");
+        bindNum("dv-srvd-sz", "serviceDescSize");
+
+        document.getElementById("dv-media-cols")?.addEventListener("change", (e) => {
+          cfg.deviceViews[currentDeviceTab].mediaCols = e.target.value;
+          autoSave();
+        });
+        document.getElementById("dv-header-stack")?.addEventListener("change", (e) => {
+          cfg.deviceViews[currentDeviceTab].headerStack = e.target.value;
+          autoSave();
+        });
+        document.getElementById("dv-show-nav")?.addEventListener("change", (e) => {
+          cfg.deviceViews[currentDeviceTab].showNavMenu = e.target.value === "true";
+          autoSave();
+        });
+
+        box.querySelectorAll(".btn-cfg-card[data-dv-btn]").forEach((card) => {
+          const bKey = card.dataset.dvBtn;
+          card.querySelectorAll(".align-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              cfg.deviceViews[currentDeviceTab].buttons[bKey].align = btn.dataset.align;
+              card.querySelectorAll(".align-btn").forEach((x) => x.classList.toggle("active", x.dataset.align === btn.dataset.align));
+              autoSave();
+            });
+          });
+          card.querySelector(".dv-b-bg")?.addEventListener("input", (e) => {
+            cfg.deviceViews[currentDeviceTab].buttons[bKey].bgColor = e.target.value;
             autoSave();
           });
-          card.querySelector(".b-x")?.addEventListener("input", (e) => {
-            cfg.buttons[key].offsetX = Number(e.target.value) || 0;
+          card.querySelector(".dv-b-txt")?.addEventListener("input", (e) => {
+            cfg.deviceViews[currentDeviceTab].buttons[bKey].textColor = e.target.value;
             autoSave();
           });
-          card.querySelector(".b-y")?.addEventListener("input", (e) => {
-            cfg.buttons[key].offsetY = Number(e.target.value) || 0;
+          card.querySelector(".dv-b-x")?.addEventListener("input", (e) => {
+            cfg.deviceViews[currentDeviceTab].buttons[bKey].offsetX = Number(e.target.value) || 0;
+            autoSave();
+          });
+          card.querySelector(".dv-b-y")?.addEventListener("input", (e) => {
+            cfg.deviceViews[currentDeviceTab].buttons[bKey].offsetY = Number(e.target.value) || 0;
             autoSave();
           });
         });
@@ -1102,9 +975,7 @@
               const ctx = canvas.getContext("2d");
               ctx.drawImage(img, 0, 0, w, h);
               let out = canvas.toDataURL("image/jpeg", quality);
-              if (out.length > 360000) {
-                out = canvas.toDataURL("image/jpeg", 0.52);
-              }
+              if (out.length > 360000) out = canvas.toDataURL("image/jpeg", 0.52);
               if (out.length > 520000) {
                 const smallerW = 760;
                 const smallerH = Math.round((h * smallerW) / w);
@@ -1131,7 +1002,7 @@
         if (file.type.startsWith("image/")) {
           return await compressImageFile(file, maxW, quality);
         }
-        throw new Error("Video files සඳහා YouTube / direct video link එකක් URL box එකේ දාන්න (Free Spark plan හි Storage bucket නැත).");
+        throw new Error("Video files සඳහා YouTube / direct video link එකක් URL box එකේ දාන්න.");
       }
 
       function estimateDocBytes(obj) {
@@ -1177,8 +1048,7 @@
           const map = {};
           snap.forEach((doc) => {
             if (doc.id === HERO_MEDIA_DOC) {
-              const hd = doc.data() || {};
-              heroBgStoredData = hd.src || "";
+              heroBgStoredData = (doc.data() || {}).src || "";
               return;
             }
             if (doc.id === BRAND_MEDIA_DOC) {
@@ -1187,8 +1057,7 @@
               siteDpStoredData = bd.siteDp || "";
               return;
             }
-            const d = doc.data() || {};
-            map[doc.id] = toArr(d.items);
+            map[doc.id] = toArr((doc.data() || {}).items);
           });
           extraMediaByService = map;
         } catch (err) {
@@ -1236,9 +1105,7 @@
             const existingIds = new Set(existingExtra.map((x) => x.id));
             const merged = [...existingExtra];
             for (const item of inlineItems) {
-              if (!existingIds.has(item.id)) {
-                merged.push(item);
-              }
+              if (!existingIds.has(item.id)) merged.push(item);
             }
             extraMediaByService[srv.id] = merged;
             if (db) await db.collection(FS_MEDIA_COL).doc(srv.id).set({ serviceId: srv.id, items: merged });
@@ -1356,21 +1223,11 @@
             const nextExtra = clone(prevExtra);
             for (let k = 0; k < files.length; k++) {
               const imgData = await processUploadFile(files[k]);
-              nextExtra.push({
-                id: `m-${Date.now()}-${k}`,
-                type: "image",
-                caption: cap || files[k].name,
-                src: imgData
-              });
+              nextExtra.push({ id: `m-${Date.now()}-${k}`, type: "image", caption: cap || files[k].name, src: imgData });
             }
             if (uStr) {
               const isV = /\.(mp4|webm|ogg)(\?|$)|youtube\.com|youtu\.be/i.test(uStr);
-              nextExtra.push({
-                id: `m-${Date.now()}-u`,
-                type: isV ? "video" : "image",
-                caption: cap || (isV ? "Video" : "Image"),
-                src: uStr
-              });
+              nextExtra.push({ id: `m-${Date.now()}-u`, type: isV ? "video" : "image", caption: cap || (isV ? "Video" : "Image"), src: uStr });
             }
             await saveServiceExtraMedia(srv.id, nextExtra);
             fInp.value = ""; uInp.value = ""; cInp.value = "";
@@ -1462,6 +1319,8 @@
         val("t-wa-num", cfg.whatsappNumber);
         val("t-phone-disp", cfg.phoneDisplay);
         val("t-phone-call", cfg.phoneCall);
+        val("t-fb-url", cfg.facebookUrl || "");
+        val("t-fb-text", cfg.facebookText || "Facebook Page");
         val("t-info-title", cfg.infoCardTitle);
         val("t-info-text", cfg.infoCardText);
 
@@ -1472,6 +1331,7 @@
         if (pt) pt.textContent = a.panelTitle || "THARANGA STUDIO CONTROL PANEL";
 
         renderButtonsCustomizer();
+        renderDeviceEditor();
         syncAlignButtons();
         applyInputAlignments();
         renderServices();
@@ -1482,25 +1342,17 @@
           setStatus(isAuto ? "Auto Saving..." : "Saving...");
 
           const logoUrlInput = g("brand-logo-url").trim();
-          if (logoUrlInput) {
-            cfg.brandLogoUrl = logoUrlInput;
-          } else if (!brandLogoStoredData) {
-            cfg.brandLogoUrl = "";
-          }
+          if (logoUrlInput) cfg.brandLogoUrl = logoUrlInput;
+          else if (!brandLogoStoredData) cfg.brandLogoUrl = "";
 
           const dpUrlInput = g("site-dp-url").trim();
-          if (dpUrlInput) {
-            cfg.siteDpUrl = dpUrlInput;
-          } else if (!siteDpStoredData) {
-            cfg.siteDpUrl = "";
-          }
+          if (dpUrlInput) cfg.siteDpUrl = dpUrlInput;
+          else if (!siteDpStoredData) cfg.siteDpUrl = "";
 
           const heroUrlInput = g("hero-bg-url").trim();
           if (heroUrlInput) {
             cfg.heroBackground = heroUrlInput;
-            if (!isInlineData(heroUrlInput)) {
-              await saveHeroBgDoc("");
-            }
+            if (!isInlineData(heroUrlInput)) await saveHeroBgDoc("");
           } else if (!heroBgStoredData) {
             cfg.heroBackground = "";
           }
@@ -1508,6 +1360,10 @@
           cfg.heroOverlayOpacity = Number(g("hero-overlay")) || 0.72;
           cfg.effectMode = g("effect-mode") || "smooth";
           cfg.buttons = normButtons(cfg.buttons);
+          cfg.deviceViews = {
+            mobile: normDeviceView(cfg.deviceViews && cfg.deviceViews.mobile, "mobile"),
+            pc: normDeviceView(cfg.deviceViews && cfg.deviceViews.pc, "pc")
+          };
 
           cfg.colors = {
             bgColor: g("c-bg") || "#0b0b0d",
@@ -1549,6 +1405,8 @@
           cfg.whatsappNumber = g("t-wa-num").trim() || "94705537057";
           cfg.phoneDisplay = g("t-phone-disp").trim() || "+94705537057";
           cfg.phoneCall = g("t-phone-call").trim() || "+94705537057";
+          cfg.facebookUrl = g("t-fb-url").trim();
+          cfg.facebookText = g("t-fb-text").trim() || "Facebook Page";
           cfg.infoCardTitle = g("t-info-title");
           cfg.infoCardText = g("t-info-text");
 
@@ -1649,6 +1507,12 @@
           document.querySelectorAll(".pane").forEach((p) => p.classList.toggle("hidden", p.dataset.tab !== t));
         }));
 
+        document.querySelectorAll(".device-btn").forEach((b) => b.addEventListener("click", () => {
+          currentDeviceTab = b.dataset.device;
+          document.querySelectorAll(".device-btn").forEach((x) => x.classList.toggle("active", x.dataset.device === currentDeviceTab));
+          renderDeviceEditor();
+        }));
+
         document.querySelectorAll(".align-group[data-align-target]").forEach((grp) => {
           const prop = grp.dataset.alignTarget;
           grp.querySelectorAll(".align-btn").forEach((btn) => {
@@ -1673,10 +1537,10 @@
 
         document.getElementById("dashboard").addEventListener("input", (e) => {
           if (e.target.id === "t-admin-pass") return;
-          if (!e.target.closest("#services-editor") && !e.target.closest("#buttons-customizer-grid")) autoSave();
+          if (!e.target.closest("#services-editor") && !e.target.closest("#buttons-customizer-grid") && !e.target.closest("#device-editor-box")) autoSave();
         });
         document.getElementById("dashboard").addEventListener("change", (e) => {
-          if (!["hero-bg-file", "brand-logo-file", "site-dp-file"].includes(e.target.id) && !e.target.closest("#services-editor")) autoSave();
+          if (!["hero-bg-file", "brand-logo-file", "site-dp-file"].includes(e.target.id) && !e.target.closest("#services-editor") && !e.target.closest("#device-editor-box")) autoSave();
         });
 
         document.getElementById("brand-logo-file").addEventListener("change", async (e) => {
