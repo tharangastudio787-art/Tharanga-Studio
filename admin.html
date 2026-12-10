@@ -549,7 +549,6 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
   <script>
     (function () {
       const MAX_FILE_MB = 20;
@@ -658,16 +657,10 @@
       } catch {}
 
       let fsDoc = null;
-      let fbStorage = null;
       try {
-        if (window.firebase) {
+        if (window.firebase && window.firebase.firestore) {
           if (!window.firebase.apps.length) window.firebase.initializeApp(FIREBASE_CFG);
-          if (window.firebase.firestore) {
-            fsDoc = window.firebase.firestore().collection(FS_COL).doc(FS_DOC);
-          }
-          if (window.firebase.storage) {
-            fbStorage = window.firebase.storage();
-          }
+          fsDoc = window.firebase.firestore().collection(FS_COL).doc(FS_DOC);
         }
       } catch {}
 
@@ -692,30 +685,46 @@
         return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
       }
 
-      function toDataUrl(file) {
-        return new Promise((res, rej) => {
-          const r = new FileReader();
-          r.onload = () => res(r.result);
-          r.onerror = rej;
-          r.readAsDataURL(file);
+      function compressImageFile(file, maxW = 1280, quality = 0.78) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxW) {
+                h = Math.round((h * maxW) / w);
+                w = maxW;
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, w, h);
+              let out = canvas.toDataURL("image/jpeg", quality);
+              if (out.length > 650000) {
+                out = canvas.toDataURL("image/jpeg", 0.55);
+              }
+              resolve(out);
+            };
+            img.onerror = reject;
+            img.src = ev.target.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
         });
       }
 
-      async function uploadMediaFile(file, folder) {
+      async function processUploadFile(file) {
         if (file.size > MAX_FILE_BYTES) {
           const mb = (file.size / (1024 * 1024)).toFixed(1);
           throw new Error(`"${file.name}" (${mb} MB) — උපරිම සීමාව ${MAX_FILE_MB} MB වේ.`);
         }
-
-        if (fbStorage) {
-          const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-          const path = `${folder}/${Date.now()}_${safeName}`;
-          const ref = fbStorage.ref().child(path);
-          const snap = await ref.put(file);
-          return await snap.ref.getDownloadURL();
+        if (file.type.startsWith("image/")) {
+          return await compressImageFile(file);
         }
-
-        return await toDataUrl(file);
+        throw new Error("Video files සඳහා YouTube / direct video link එකක් URL box එකේ දාන්න (Free Spark plan හි Storage bucket නැත).");
       }
 
       function renderServices() {
@@ -729,7 +738,7 @@
         box.innerHTML = list.map((s, i) => {
           const media = toArr(s.media);
           const mHtml = media.map((m, mi) => {
-            const isV = m.type === "video" || (m.src && m.src.startsWith("data:video/")) || /\.(mp4|webm|ogg)(\?|$)/i.test(m.src || "");
+            const isV = m.type === "video" || (m.src && m.src.startsWith("data:video/")) || /\.(mp4|webm|ogg)(\?|$)/i.test(m.src || "") || /youtube\.com|youtu\.be/i.test(m.src || "");
             const tag = isV ? `<video src="${esc(m.src)}" muted controls playsinline></video>` : `<img src="${esc(m.src)}" alt="${esc(m.caption || s.name)}" />`;
             return `<div class="media-box">${tag}<div class="media-cap">${esc(m.caption || (isV ? "Video" : "Image"))}</div><button type="button" class="btn btn-red btn-sm del-m" data-si="${i}" data-mi="${mi}" style="width:100%;">Remove</button></div>`;
           }).join("");
@@ -746,7 +755,7 @@
               </div>
               <div class="field"><label>Service විස්තරය</label><textarea rows="2" class="inp s-desc" data-si="${i}">${esc(s.description || "")}</textarea></div>
               <div class="grid-2">
-                <div class="field"><label>Upload Image(s) / Video(s) (Max ${MAX_FILE_MB} MB)</label><input type="file" accept="image/*,video/*" multiple class="inp s-file" data-si="${i}" /></div>
+                <div class="field"><label>Upload Image(s) (Max ${MAX_FILE_MB} MB)</label><input type="file" accept="image/*" multiple class="inp s-file" data-si="${i}" /></div>
                 <div class="field"><label>Or Image / Video / YouTube URL</label><div style="display:flex;gap:8px;"><input type="text" class="inp s-url" data-si="${i}" placeholder="https://..." /><input type="text" class="inp s-cap" data-si="${i}" placeholder="Caption" /></div></div>
               </div>
               <button type="button" class="btn btn-black btn-sm add-m" data-si="${i}">+ Add Image / Video</button>
@@ -777,15 +786,15 @@
           const cap = cInp.value.trim();
           if (!files.length && !uStr) return setStatus("File එකක් තෝරන්න හෝ URL දාන්න.", true);
           try {
-            setStatus(`Uploading (Max ${MAX_FILE_MB} MB)...`);
+            setStatus(`Processing (Max ${MAX_FILE_MB} MB)...`);
             srv.media = toArr(srv.media);
             for (let k = 0; k < files.length; k++) {
-              const fileUrl = await uploadMediaFile(files[k], `services/${srv.id || si}`);
+              const imgData = await processUploadFile(files[k]);
               srv.media.push({
                 id: `m-${Date.now()}-${k}`,
-                type: files[k].type.startsWith("video/") ? "video" : "image",
+                type: "image",
                 caption: cap || files[k].name,
-                src: fileUrl
+                src: imgData
               });
             }
             if (uStr) {
@@ -983,11 +992,11 @@
           const f = e.target.files && e.target.files[0];
           if (!f) return;
           try {
-            setStatus(`Uploading Hero Image (Max ${MAX_FILE_MB} MB)...`);
-            const urlOrData = await uploadMediaFile(f, "hero");
-            val("hero-bg-url", urlOrData);
+            setStatus(`Processing Hero Image (Max ${MAX_FILE_MB} MB)...`);
+            const imgData = await processUploadFile(f);
+            val("hero-bg-url", imgData);
             const prev = document.getElementById("hero-preview");
-            if (prev) { prev.src = urlOrData; prev.style.display = "block"; }
+            if (prev) { prev.src = imgData; prev.style.display = "block"; }
             await saveNow(true);
           } catch (err) {
             setStatus(err.message || "Hero image upload failed.", true);
