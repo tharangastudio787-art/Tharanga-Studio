@@ -678,6 +678,7 @@
       const FS_COL = "tharangaStudioLab";
       const FS_DOC = "mainConfig";
       const FS_MEDIA_COL = "tharangaStudioLabMedia";
+      const HERO_MEDIA_DOC = "heroBackground";
 
       const FIREBASE_CFG = {
         apiKey: "AIzaSyA4dKN0SFiEUqm_e0EufbdQCgokdgy9Uwk",
@@ -752,6 +753,7 @@
       const clone = (o) => JSON.parse(JSON.stringify(o));
       const toArr = (v) => (!v ? [] : Array.isArray(v) ? v.filter(Boolean) : typeof v === "object" ? Object.values(v).filter(Boolean) : []);
       const esc = (s) => String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+      const isInlineData = (s) => typeof s === "string" && s.startsWith("data:");
 
       function norm(raw) {
         const b = clone(DEFAULT_CFG);
@@ -776,8 +778,9 @@
       }
 
       let cfg = clone(DEFAULT_CFG);
-      // Separate per-service extra media docs stored in FS_MEDIA_COL/<serviceId> so mainConfig never hits 1MB
       let extraMediaByService = {};
+      let heroBgStoredData = "";
+
       try {
         const cached = localStorage.getItem(CACHE_KEY);
         if (cached) cfg = norm(JSON.parse(cached));
@@ -907,12 +910,6 @@
         return new TextEncoder().encode(JSON.stringify(obj)).length;
       }
 
-      function getCombinedServiceMedia(srv) {
-        const legacy = toArr(srv.media);
-        const extra = toArr(extraMediaByService[srv.id]);
-        return [...legacy, ...extra];
-      }
-
       async function saveServiceExtraMedia(srvId, newExtraList) {
         extraMediaByService[srvId] = newExtraList;
         if (estimateDocBytes({ items: newExtraList }) > MAX_FIRESTORE_DOC_BYTES) {
@@ -923,12 +920,28 @@
         }
       }
 
+      async function saveHeroBgDoc(bgVal) {
+        heroBgStoredData = isInlineData(bgVal) ? bgVal : "";
+        if (db) {
+          if (heroBgStoredData) {
+            await db.collection(FS_MEDIA_COL).doc(HERO_MEDIA_DOC).set({ src: heroBgStoredData });
+          } else {
+            try { await db.collection(FS_MEDIA_COL).doc(HERO_MEDIA_DOC).delete(); } catch {}
+          }
+        }
+      }
+
       async function loadAllExtraMedia() {
         if (!db) return;
         try {
           const snap = await db.collection(FS_MEDIA_COL).get();
           const map = {};
           snap.forEach((doc) => {
+            if (doc.id === HERO_MEDIA_DOC) {
+              const hd = doc.data() || {};
+              heroBgStoredData = hd.src || "";
+              return;
+            }
             const d = doc.data() || {};
             map[doc.id] = toArr(d.items);
           });
@@ -936,6 +949,41 @@
         } catch (err) {
           console.error("Error loading extra media:", err);
         }
+      }
+
+      // Automatically offload any base64/inline media out of mainConfig into FS_MEDIA_COL so mainConfig stays small
+      async function offloadInlineMediaFromMainCfg(targetCfg) {
+        if (!db) return targetCfg;
+        const clean = clone(targetCfg);
+
+        if (isInlineData(clean.heroBackground)) {
+          heroBgStoredData = clean.heroBackground;
+          await db.collection(FS_MEDIA_COL).doc(HERO_MEDIA_DOC).set({ src: heroBgStoredData });
+          clean.heroBackground = "";
+        }
+
+        for (let i = 0; i < (clean.services || []).length; i++) {
+          const srv = clean.services[i];
+          const rawList = toArr(srv.media);
+          const inlineItems = rawList.filter((m) => isInlineData(m && m.src));
+          const keptItems = rawList.filter((m) => !isInlineData(m && m.src));
+
+          if (inlineItems.length) {
+            const existingExtra = toArr(extraMediaByService[srv.id]);
+            const existingIds = new Set(existingExtra.map((x) => x.id));
+            const merged = [...existingExtra];
+            for (const item of inlineItems) {
+              if (!existingIds.has(item.id)) {
+                merged.push(item);
+              }
+            }
+            extraMediaByService[srv.id] = merged;
+            await db.collection(FS_MEDIA_COL).doc(srv.id).set({ serviceId: srv.id, items: merged });
+          }
+          srv.media = keptItems;
+        }
+
+        return clean;
       }
 
       function renderServices() {
@@ -1106,11 +1154,12 @@
       }
 
       function fillForm() {
-        val("hero-bg-url", cfg.heroBackground);
+        const displayHeroBg = cfg.heroBackground || heroBgStoredData || "";
+        val("hero-bg-url", isInlineData(displayHeroBg) ? "" : displayHeroBg);
         val("hero-overlay", cfg.heroOverlayOpacity);
         val("effect-mode", cfg.effectMode);
         const prev = document.getElementById("hero-preview");
-        if (prev && cfg.heroBackground) { prev.src = cfg.heroBackground; prev.style.display = "block"; }
+        if (prev && displayHeroBg) { prev.src = displayHeroBg; prev.style.display = "block"; }
 
         const t = cfg.typography || {};
         val("sz-hero", t.heroSize); val("col-hero", t.heroColor);
@@ -1156,7 +1205,16 @@
       async function saveNow(isAuto, customPopupMsg = "") {
         try {
           setStatus(isAuto ? "Auto Saving..." : "Saving...");
-          cfg.heroBackground = g("hero-bg-url").trim();
+          const heroUrlInput = g("hero-bg-url").trim();
+          if (heroUrlInput) {
+            cfg.heroBackground = heroUrlInput;
+            if (!isInlineData(heroUrlInput)) {
+              await saveHeroBgDoc("");
+            }
+          } else if (!heroBgStoredData) {
+            cfg.heroBackground = "";
+          }
+
           cfg.heroOverlayOpacity = Number(g("hero-overlay")) || 0.72;
           cfg.effectMode = g("effect-mode") || "smooth";
 
@@ -1218,17 +1276,21 @@
             val("t-admin-pass", "");
           }
 
-          if (estimateDocBytes(cfg) > MAX_FIRESTORE_DOC_BYTES) {
-            const errMsg = "Main settings size limit පිරී ඇත — Hero image URL එකක් දාන්න.";
+          const mainToSave = await offloadInlineMediaFromMainCfg(cfg);
+          cfg.heroBackground = mainToSave.heroBackground;
+          cfg.services = mainToSave.services;
+
+          if (estimateDocBytes(mainToSave) > MAX_FIRESTORE_DOC_BYTES) {
+            const errMsg = "Main settings size limit පිරී ඇත — Service descriptions ටිකක් කෙටි කරන්න.";
             setStatus(errMsg, true);
             showToast(errMsg, true);
             return false;
           }
 
-          try { localStorage.setItem(CACHE_KEY, JSON.stringify(cfg)); } catch {}
+          try { localStorage.setItem(CACHE_KEY, JSON.stringify(mainToSave)); } catch {}
 
           if (fsDoc) {
-            await fsDoc.set(cfg);
+            await fsDoc.set(mainToSave);
             const doneMsg = isAuto ? "Auto Saved to Firebase" : "Saved to Firebase";
             setStatus(doneMsg);
             showToast(customPopupMsg || (passwordChanged ? "Password වෙනස් කර Firebase වල Save වුණා!" : "වෙනස් කළ දෑ Save වුණා!"));
@@ -1325,19 +1387,24 @@
         document.getElementById("hero-bg-file").addEventListener("change", async (e) => {
           const f = e.target.files && e.target.files[0];
           if (!f) return;
-          const prevBg = cfg.heroBackground;
+          const prevHeroStored = heroBgStoredData;
+          const prevHeroUrl = cfg.heroBackground;
           try {
             setStatus(`Processing Hero Image (Max ${MAX_FILE_MB} MB)...`);
             const imgData = await processUploadFile(f);
-            val("hero-bg-url", imgData);
+            await saveHeroBgDoc(imgData);
+            cfg.heroBackground = "";
+            val("hero-bg-url", "");
             const prev = document.getElementById("hero-preview");
             if (prev) { prev.src = imgData; prev.style.display = "block"; }
             const ok = await saveNow(true, "Hero Background Save වුණා!");
             if (!ok) {
-              cfg.heroBackground = prevBg;
-              val("hero-bg-url", prevBg);
+              heroBgStoredData = prevHeroStored;
+              cfg.heroBackground = prevHeroUrl;
             }
           } catch (err) {
+            heroBgStoredData = prevHeroStored;
+            cfg.heroBackground = prevHeroUrl;
             const msg = err.message || "Hero image upload failed.";
             setStatus(msg, true);
             showToast(msg, true);

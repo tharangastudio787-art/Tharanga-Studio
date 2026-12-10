@@ -604,6 +604,7 @@
       const FS_COL = "tharangaStudioLab";
       const FS_DOC = "mainConfig";
       const FS_MEDIA_COL = "tharangaStudioLabMedia";
+      const HERO_MEDIA_DOC = "heroBackground";
 
       const FIREBASE_CFG = {
         apiKey: "AIzaSyA4dKN0SFiEUqm_e0EufbdQCgokdgy9Uwk",
@@ -768,6 +769,7 @@
       let activeTabId = null;
       let currentCfg = loadLocal();
       let extraMediaByService = {};
+      let heroBgStoredData = "";
 
       function applyMultiLineAndAlign(cfg, activeSrv) {
         const bindings = [
@@ -875,7 +877,8 @@
 
         const alpha = Math.min(0.95, Math.max(0.05, Number(cfg.heroOverlayOpacity ?? 0.72)));
         root.style.setProperty("--hero-overlay", `rgba(11, 11, 13, ${alpha})`);
-        root.style.setProperty("--hero-bg-image", cfg.heroBackground ? `url("${cfg.heroBackground.replaceAll('"', "%22")}")` : "none");
+        const effectiveHeroBg = cfg.heroBackground || heroBgStoredData || "";
+        root.style.setProperty("--hero-bg-image", effectiveHeroBg ? `url("${effectiveHeroBg.replaceAll('"', "%22")}")` : "none");
 
         root.style.setProperty("--section-title-size", `${Number(t.sectionTitleSize) || 30}px`);
         root.style.setProperty("--section-title-color", t.sectionTitleColor || "#ffffff");
@@ -953,11 +956,16 @@
             db.collection(FS_MEDIA_COL).onSnapshot((snap) => {
               const nextMap = {};
               snap.forEach((doc) => {
+                if (doc.id === HERO_MEDIA_DOC) {
+                  const hd = doc.data() || {};
+                  heroBgStoredData = hd.src || "";
+                  return;
+                }
                 const d = doc.data() || {};
                 nextMap[doc.id] = toArr(d.items);
               });
               extraMediaByService = nextMap;
-              renderTabs(currentCfg);
+              applyCfg(currentCfg);
             });
 
             db.collection(FS_COL).doc(FS_DOC).onSnapshot((snap) => {
