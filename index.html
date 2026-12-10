@@ -7,7 +7,500 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Gemunu+Libre:wght@500;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <style>
+    :root {
+      --bg-color: #0b0b0d;
+      --surface-color: #141418;
+      --card-light-bg: #ffffff;
+      --card-light-text: #111114;
+      --text-color: #ffffff;
+      --muted-color: #d4d4d8;
+      --primary-red: #dc2626;
+      --accent-red: #ef4444;
+      --border-subtle: rgba(255, 255, 255, 0.14);
+
+      --font-body: "Noto Sans Sinhala", "Poppins", "Inter", system-ui, sans-serif;
+      --font-heading: "Noto Sans Sinhala", "Poppins", "Inter", system-ui, sans-serif;
+
+      --brand-size: 18px;
+      --brand-color: #ffffff;
+
+      --hero-size: 42px;
+      --hero-color: #ffffff;
+      --hero-sub-size: 17px;
+      --hero-sub-color: #f4f4f5;
+      --hero-bg-image: url("https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1600&q=80");
+      --hero-overlay: rgba(11, 11, 13, 0.72);
+
+      --section-title-size: 30px;
+      --section-title-color: #ffffff;
+
+      --service-title-size: 26px;
+      --service-title-color: #111114;
+      --service-desc-size: 16px;
+      --service-desc-color: #3f3f46;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .brand-text { font-family: var(--font-heading); }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 11, 13, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 2px solid var(--primary-red);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 70px;
+      gap: 16px;
+    }
+
+    .brand-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 12px;
+      height: 28px;
+      border-radius: 4px;
+      background: var(--primary-red);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      font-size: var(--brand-size);
+      font-weight: 800;
+      color: var(--brand-color);
+      letter-spacing: 0.2px;
+      line-height: 1.25;
+    }
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-shrink: 0;
+    }
+
+    .nav-menu a {
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.96rem;
+      transition: color 0.2s ease;
+    }
+
+    .nav-menu a:hover { color: var(--accent-red); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.96rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-red { background: var(--primary-red); color: #ffffff; border-color: var(--primary-red); }
+    .btn-red:hover { background: #b91c1c; border-color: #b91c1c; }
+
+    .btn-white { background: #ffffff; color: #111114; border-color: #ffffff; }
+    .btn-white:hover { background: #f4f4f5; }
+
+    .btn-black { background: #111114; color: #ffffff; border-color: #111114; }
+    .btn-black:hover { background: var(--primary-red); border-color: var(--primary-red); }
+
+    .btn-outline-red { background: #ffffff; color: var(--primary-red); border-color: var(--primary-red); }
+    .btn-outline-red:hover { background: var(--primary-red); color: #ffffff; }
+
+    .btn-sm { padding: 8px 14px; font-size: 0.86rem; }
+
+    /* Hero */
+    .hero-section {
+      position: relative;
+      min-height: 74vh;
+      display: flex;
+      align-items: center;
+      background-color: var(--surface-color);
+      background-image: var(--hero-bg-image);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--hero-overlay);
+      z-index: 1;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 840px;
+      padding: 72px 0;
+    }
+
+    .hero-pill {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--primary-red);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      margin-bottom: 16px;
+    }
+
+    .hero-title {
+      font-size: var(--hero-size);
+      color: var(--hero-color);
+      font-weight: 800;
+      line-height: 1.28;
+      margin-bottom: 16px;
+    }
+
+    .hero-sub {
+      font-size: var(--hero-sub-size);
+      color: var(--hero-sub-color);
+      max-width: 700px;
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Sections */
+    .section-pad { padding: 72px 0; }
+    .section-head { margin-bottom: 28px; }
+
+    .section-tag {
+      display: inline-block;
+      color: var(--accent-red);
+      font-weight: 800;
+      font-size: 0.82rem;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+
+    .section-heading {
+      font-size: var(--section-title-size);
+      color: var(--section-title-color);
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .section-desc {
+      color: var(--muted-color);
+      max-width: 780px;
+    }
+
+    /* Service Tabs */
+    .service-tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--surface-color);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .service-tab-btn {
+      padding: 10px 16px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: #ffffff;
+      color: #111114;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .service-tab-btn:hover {
+      border-color: var(--primary-red);
+      color: var(--primary-red);
+    }
+
+    .service-tab-btn.active {
+      background: var(--primary-red);
+      border-color: var(--primary-red);
+      color: #ffffff;
+    }
+
+    .service-detail-box {
+      background: var(--card-light-bg);
+      color: var(--card-light-text);
+      border-radius: 16px;
+      border: 2px solid var(--primary-red);
+      padding: 28px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .service-detail-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 18px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #e4e4e7;
+      margin-bottom: 22px;
+    }
+
+    .service-detail-title {
+      font-size: var(--service-title-size);
+      color: var(--service-title-color);
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+
+    .service-detail-desc {
+      font-size: var(--service-desc-size);
+      color: var(--service-desc-color);
+      white-space: pre-line;
+      max-width: 720px;
+    }
+
+    .tap-order-btn {
+      background: var(--primary-red);
+      color: #ffffff;
+      border-color: var(--primary-red);
+      padding: 13px 22px;
+      font-size: 1rem;
+      border-radius: 11px;
+      white-space: nowrap;
+    }
+
+    .tap-order-btn:hover {
+      background: #111114;
+      border-color: #111114;
+      color: #ffffff;
+    }
+
+    .service-media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .media-card {
+      background: #fafafa;
+      border: 1px solid #e4e4e7;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .media-card img,
+    .media-card video,
+    .media-card iframe {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      display: block;
+      border: 0;
+      background: #111114;
+    }
+
+    .media-card-caption {
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #18181b;
+    }
+
+    .empty-media-note {
+      background: #f4f4f5;
+      color: #3f3f46;
+      border-radius: 10px;
+      padding: 18px;
+      font-size: 0.95rem;
+    }
+
+    /* Contact */
+    .contact-section {
+      background: var(--surface-color);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 22px;
+    }
+
+    .contact-card {
+      background: #ffffff;
+      color: #111114;
+      border-radius: 16px;
+      padding: 26px;
+      border-left: 5px solid var(--primary-red);
+    }
+
+    .contact-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--primary-red);
+      margin-bottom: 10px;
+    }
+
+    .number-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #f4f4f5;
+      border: 1px solid #e4e4e7;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .number-value {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #111114;
+      letter-spacing: 0.4px;
+    }
+
+    .copy-status {
+      min-height: 22px;
+      margin-top: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #15803d;
+    }
+
+    .contact-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .info-card-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #111114;
+      margin-bottom: 10px;
+    }
+
+    .info-card-text {
+      color: #3f3f46;
+      font-size: 0.98rem;
+    }
+
+    /* Footer */
+    .site-footer {
+      background: #060608;
+      border-top: 2px solid var(--primary-red);
+      padding: 24px 0;
+      color: #e4e4e7;
+      font-size: 0.92rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Effects & Animations */
+    html[data-effect="off"] .btn,
+    html[data-effect="off"] .service-tab-btn {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    @keyframes softReveal {
+      from { opacity: 0.45; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes popReveal {
+      from { opacity: 0.45; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    html[data-effect="smooth"] .section-pad,
+    html[data-effect="smooth"] .service-detail-box {
+      animation: softReveal 0.45s ease both;
+    }
+
+    html[data-effect="dynamic"] .section-pad,
+    html[data-effect="dynamic"] .service-detail-box {
+      animation: popReveal 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    html[data-effect="dynamic"] .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(220, 38, 38, 0.28);
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .nav-inner { flex-direction: column; align-items: flex-start; padding: 12px 0; gap: 10px; }
+      .brand-text { font-size: clamp(0.95rem, 4.4vw, var(--brand-size)); }
+      .hero-section { min-height: 62vh; }
+      .hero-content { padding: 48px 0; }
+      .hero-title { font-size: clamp(1.5rem, 6.8vw, var(--hero-size)); }
+      .hero-sub { font-size: clamp(0.95rem, 4vw, var(--hero-sub-size)); }
+      .section-pad { padding: 48px 0; }
+      .service-detail-box { padding: 18px; }
+      .service-detail-title { font-size: clamp(1.2rem, 5.5vw, var(--service-title-size)); }
+      .tap-order-btn { width: 100%; }
+      .footer-inner { flex-direction: column; text-align: center; }
+    }
+  </style>
 </head>
 <body>
   <header class="site-header">
@@ -25,7 +518,6 @@
   </header>
 
   <main>
-    <!-- HERO SECTION -->
     <section id="hero" class="hero-section">
       <div class="hero-overlay" id="hero-overlay"></div>
       <div class="container hero-content">
@@ -39,7 +531,6 @@
       </div>
     </section>
 
-    <!-- SERVICES WITH TABS -->
     <section id="services" class="section-pad">
       <div class="container">
         <div class="section-head">
@@ -53,7 +544,6 @@
       </div>
     </section>
 
-    <!-- CONTACT SECTION -->
     <section id="contact" class="section-pad contact-section">
       <div class="container">
         <div class="section-head">
@@ -95,6 +585,313 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="script.js"></script>
+  <script>
+    (function () {
+      const CACHE_KEY = "tharanga_studio_lab_cache_v1";
+      const FS_COL = "tharangaStudioLab";
+      const FS_DOC = "mainConfig";
+
+      const FIREBASE_CFG = {
+        apiKey: "AIzaSyA4dKN0SFiEUqm_e0EufbdQCgokdgy9Uwk",
+        authDomain: "tharanga-studio-f0cfe.firebaseapp.com",
+        projectId: "tharanga-studio-f0cfe",
+        storageBucket: "tharanga-studio-f0cfe.firebasestorage.app",
+        messagingSenderId: "593825200564",
+        appId: "1:593825200564:web:637237eed566e5c2339ae1",
+        measurementId: "G-61RJ1V68PB"
+      };
+
+      const FONTS = {
+        noto_sinhala: '"Noto Sans Sinhala", "Poppins", "Inter", system-ui, sans-serif',
+        gemunu_sinhala: '"Gemunu Libre", "Noto Sans Sinhala", system-ui, sans-serif',
+        poppins: '"Poppins", "Noto Sans Sinhala", system-ui, sans-serif',
+        inter: '"Inter", "Noto Sans Sinhala", system-ui, sans-serif'
+      };
+
+      const DEFAULT_SERVICES = [
+        { id: "online-id-card", name: "Online ID card", description: "නිවැරදි ප්‍රමාණ සහ පසුබිම් නියමයන්ට අනුව Online ID Card සඳහා ඡායාරූප සැකසීම සහ මුද්‍රණය.", orderText: "Tap Your Order", media: [] },
+        { id: "online-passpot", name: "Online Passpot", description: "විදේශ ගමන් බලපත්‍ර (Passport) සහ වීසා අයදුම්පත් සඳහා නිවැරදි මිනුම් සහිත ඡායාරූප සේවාව.", orderText: "Tap Your Order", media: [] },
+        { id: "government-service", name: "government service", description: "රජයේ ලියකියවිලි, අයදුම්පත් සහ අනෙකුත් රාජ්‍ය සේවා සඳහා අවශ්‍ය ඡායාරූප සහ මුද්‍රණ සහාය.", orderText: "Tap Your Order", media: [] },
+        { id: "photo-frame", name: "Photo Frame", description: "විවිධ ප්‍රමාණ සහ මෝස්තර වලින් යුත් කල්පවතින Photo Frames නිර්මාණය සහ සවි කිරීම.", orderText: "Tap Your Order", media: [] },
+        { id: "photo-shoot", name: "Photo Shoot", description: "Studio, Outdoor, Family, Birthday සහ විශේෂ අවස්ථා සඳහා වෘත්තීය ඡායාරූපකරණය.", orderText: "Tap Your Order", media: [] },
+        { id: "color-lab-digital-printing", name: "Color lab and Digital Printing", description: "නිවැරදි වර්ණ තාක්ෂණයෙන් යුත් Digital Color Lab ඡායාරූප මුද්‍රණය සහ විශාල ප්‍රමාණ Prints.", orderText: "Tap Your Order", media: [] },
+        { id: "mug-print", name: "Mug Print", description: "ඔබ කැමති ඡායාරූපයක් හෝ නිර්මාණයක් සමඟ කල්පවතින Magic / White Mug Print සේවාව.", orderText: "Tap Your Order", media: [] },
+        { id: "bottle-print", name: "Bottle Print", description: "දෛනික භාවිතයට ගැළපෙන උසස් නිමාවකින් යුත් Water / Sports Bottle Print.", orderText: "Tap Your Order", media: [] },
+        { id: "cristal-print", name: "Cristal Print", description: "විශේෂ තෑගි සහ මතක සටහන් සඳහා දිදුලන Crystal Print නිර්මාණ.", orderText: "Tap Your Order", media: [] },
+        { id: "madal-print", name: "madal print", description: "සම්මාන, උපහාර සහ විශේෂ අවස්ථා සඳහා පදක්කම් (Medal / Madal) මුද්‍රණය.", orderText: "Tap Your Order", media: [] },
+        { id: "gold-cup-print", name: "Gold Cup Print", description: "තරඟාවලි සහ විශේෂ උත්සව සඳහා Gold Cup / Trophy Print සහ නාම පුවරු සැකසීම.", orderText: "Tap Your Order", media: [] },
+        { id: "silva-and-gold-plate-print", name: "Silva and Gold Plate Print", description: "Silver සහ Gold Plate මත පැහැදිලි සහ කල්පවතින Engraved / Printed තෑගි තහඩු.", orderText: "Tap Your Order", media: [] },
+        { id: "tile-print", name: "Tile print", description: "නිවසේ හෝ කාර්යාලයේ අලංකරණයට ගැළපෙන Ceramic Tile Print නිර්මාණ.", orderText: "Tap Your Order", media: [] },
+        { id: "key-tag-print", name: "key tag print", description: "තනිව හෝ තොග වශයෙන් ලබාගත හැකි හැඩකාර Key Tag Print.", orderText: "Tap Your Order", media: [] },
+        { id: "phone-back-covers-print", name: "Phone back covers print", description: "විවිධ දුරකථන මාදිලි සඳහා කල්පවතින Custom Phone Back Cover Print.", orderText: "Tap Your Order", media: [] },
+        { id: "light-frames", name: "Light frames", description: "LED ආලෝකයෙන් දිදුලන නවීන Light Frames නිර්මාණය.", orderText: "Tap Your Order", media: [] },
+        { id: "wood-print", name: "Wood Print", description: "ස්වභාවික ලී පෘෂ්ඨ මත කලාත්මක පෙනුමකින් යුත් Wood Print නිර්මාණ.", orderText: "Tap Your Order", media: [] }
+      ];
+
+      const DEFAULT_CFG = {
+        studioName: "Tharanga Studio And Digital Color Lab",
+        pageTitle: "Tharanga Studio And Digital Color Lab",
+        whatsappNumber: "94705537057",
+        phoneDisplay: "+94705537057",
+        phoneCall: "+94705537057",
+        heroPill: "DIGITAL COLOR LAB & CUSTOM PRINTING",
+        heroTitle: "කලාත්මක උසස් නිමාවකින් යුත් කල්පවතින චායාරූප සදහා",
+        heroSubtitle: "උසස් තත්ත්වයේ ඡායාරූපකරණය, ඩිජිටල් මුද්‍රණ සහ විශේෂිත තෑගි නිර්මාණ එකම තැනකින්.",
+        heroCtaText: "Explore Services",
+        heroWaText: "WhatsApp Order",
+        heroBackground: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1600&q=80",
+        heroOverlayOpacity: 0.72,
+        servicesTag: "OUR SERVICES",
+        servicesHeading: "අපගේ සේවාවන්",
+        servicesDesc: "පහත Tab එකක් තෝරා එම සේවාවේ විස්තර, ඡායාරූප / වීඩියෝ බලා Tap Your Order මඟින් WhatsApp හරහා ඇණවුම යොමු කරන්න.",
+        contactHeading: "සම්බන්ධ වන්න",
+        contactDesc: "ඇණවුම් සහ විමසීම් සඳහා +94705537057 අංකයට WhatsApp පණිවිඩයක් යවන්න, Call කරන්න හෝ Copy කරගන්න.",
+        infoCardTitle: "Tharanga Studio And Digital Color Lab",
+        infoCardText: "කලාත්මක උසස් නිමාවකින් යුත් කල්පවතින ඡායාරූප, ID / Passport සේවා, Framing සහ සියලුම Digital & Gift Printing සේවාවන් විශ්වාසනීයව ඉටු කර දෙනු ලැබේ.",
+        footerCopyright: "© 2026 Tharanga Studio And Digital Color Lab. All Rights Reserved.",
+        colors: { bgColor: "#0b0b0d", surfaceColor: "#141418", primaryRed: "#dc2626", accentRed: "#ef4444", cardLightBg: "#ffffff", cardLightText: "#111114" },
+        typography: {
+          bodyFont: "noto_sinhala", headingFont: "noto_sinhala",
+          brandSize: 18, brandColor: "#ffffff",
+          heroSize: 42, heroColor: "#ffffff",
+          heroSubSize: 17, heroSubColor: "#f4f4f5",
+          sectionTitleSize: 30, sectionTitleColor: "#ffffff",
+          serviceTitleSize: 26, serviceTitleColor: "#111114",
+          serviceDescSize: 16, serviceDescColor: "#3f3f46"
+        },
+        effectMode: "smooth",
+        services: DEFAULT_SERVICES
+      };
+
+      const clone = (o) => JSON.parse(JSON.stringify(o));
+      const toArr = (v) => (!v ? [] : Array.isArray(v) ? v.filter(Boolean) : typeof v === "object" ? Object.values(v).filter(Boolean) : []);
+      const esc = (s) => String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+
+      function norm(raw) {
+        const b = clone(DEFAULT_CFG);
+        if (!raw || typeof raw !== "object") return b;
+        return {
+          ...b,
+          ...raw,
+          colors: { ...b.colors, ...(raw.colors || {}) },
+          typography: { ...b.typography, ...(raw.typography || {}) },
+          services: "services" in raw && raw.services !== null
+            ? toArr(raw.services).map((s, i) => ({
+                id: s.id || `srv-${i + 1}`,
+                name: s.name || `Service ${i + 1}`,
+                description: s.description || "",
+                orderText: s.orderText || "Tap Your Order",
+                media: toArr(s.media).map((m, mi) => ({ id: m.id || `m-${i}-${mi}`, type: m.type || "image", caption: m.caption || "", src: m.src || "" }))
+              }))
+            : b.services
+        };
+      }
+
+      function loadLocal() {
+        try {
+          const s = localStorage.getItem(CACHE_KEY);
+          return s ? norm(JSON.parse(s)) : clone(DEFAULT_CFG);
+        } catch {
+          return clone(DEFAULT_CFG);
+        }
+      }
+
+      function waUrl(num, serviceName) {
+        const d = String(num || "94705537057").replace(/\D/g, "");
+        const txt = serviceName
+          ? `ආයුබෝවන් Tharanga Studio And Digital Color Lab! මට "${serviceName}" සේවාව සඳහා ඇණවුමක් (Order) ලබා ගැනීමට අවශ්‍යයි.`
+          : `ආයුබෝවන් Tharanga Studio And Digital Color Lab! මට සේවාවන් පිළිබඳව විමසීමට / ඇණවුමක් කිරීමට අවශ්‍යයි.`;
+        return `https://wa.me/${d}?text=${encodeURIComponent(txt)}`;
+      }
+
+      function ytEmbed(url) {
+        if (!url) return null;
+        const m1 = url.match(/[?&]v=([a-zA-Z0-9_-]{6,})/);
+        if (m1) return `https://www.youtube.com/embed/${m1[1]}`;
+        const m2 = url.match(/youtu\.be\/([a-zA-Z0-9_-]{6,})/);
+        if (m2) return `https://www.youtube.com/embed/${m2[1]}`;
+        return null;
+      }
+
+      function renderMedia(item) {
+        const src = item.src || "";
+        const cap = esc(item.caption || "");
+        const isVid = item.type === "video" || src.startsWith("data:video/") || /\.(mp4|webm|ogg)(\?|$)/i.test(src) || /youtube\.com|youtu\.be/i.test(src);
+        let mediaTag = "";
+        if (isVid) {
+          const emb = ytEmbed(src);
+          mediaTag = emb
+            ? `<iframe src="${esc(emb)}" title="${cap || "Video"}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
+            : `<video src="${esc(src)}" controls playsinline preload="metadata"></video>`;
+        } else {
+          mediaTag = `<img src="${esc(src)}" alt="${cap || "Image"}" loading="lazy" />`;
+        }
+        return `<article class="media-card">${mediaTag}${cap ? `<div class="media-card-caption">${cap}</div>` : ""}</article>`;
+      }
+
+      let activeTabId = null;
+      let currentCfg = loadLocal();
+
+      function renderTabs(cfg) {
+        const bar = document.getElementById("service-tabs-bar");
+        const box = document.getElementById("service-detail-box");
+        if (!bar || !box) return;
+
+        const list = cfg.services || [];
+        if (!list.length) {
+          bar.innerHTML = "";
+          box.innerHTML = `<p class="empty-media-note">දැනට Services නැත.</p>`;
+          return;
+        }
+
+        if (!activeTabId || !list.some((s) => s.id === activeTabId)) {
+          activeTabId = list[0].id;
+        }
+
+        bar.innerHTML = list.map((s) => `
+          <button type="button" role="tab" aria-selected="${s.id === activeTabId ? "true" : "false"}"
+            class="service-tab-btn ${s.id === activeTabId ? "active" : ""}" data-id="${esc(s.id)}">
+            ${esc(s.name)}
+          </button>
+        `).join("");
+
+        bar.querySelectorAll(".service-tab-btn").forEach((b) => {
+          b.addEventListener("click", () => {
+            activeTabId = b.dataset.id;
+            renderTabs(cfg);
+          });
+        });
+
+        const cur = list.find((s) => s.id === activeTabId) || list[0];
+        const mediaArr = toArr(cur.media);
+
+        box.innerHTML = `
+          <div class="service-detail-top">
+            <div>
+              <h3 class="service-detail-title">${esc(cur.name)}</h3>
+              <p class="service-detail-desc">${esc(cur.description || "")}</p>
+            </div>
+            <a href="${esc(waUrl(cfg.whatsappNumber, cur.name))}" target="_blank" rel="noopener" class="btn tap-order-btn">
+              ${esc(cur.orderText || "Tap Your Order")}
+            </a>
+          </div>
+          <div class="service-media-grid">
+            ${mediaArr.length ? mediaArr.map(renderMedia).join("") : `<p class="empty-media-note">මෙම සේවාව සඳහා Photos / Videos Control Panel එකෙන් Add කළ හැක.</p>`}
+          </div>
+        `;
+      }
+
+      function applyCfg(raw) {
+        const cfg = norm(raw);
+        currentCfg = cfg;
+        const root = document.documentElement;
+        const c = cfg.colors;
+        const t = cfg.typography;
+
+        root.setAttribute("data-effect", cfg.effectMode || "smooth");
+        root.style.setProperty("--bg-color", c.bgColor);
+        root.style.setProperty("--surface-color", c.surfaceColor);
+        root.style.setProperty("--primary-red", c.primaryRed);
+        root.style.setProperty("--accent-red", c.accentRed);
+        root.style.setProperty("--card-light-bg", c.cardLightBg);
+        root.style.setProperty("--card-light-text", c.cardLightText);
+
+        root.style.setProperty("--font-body", FONTS[t.bodyFont] || FONTS.noto_sinhala);
+        root.style.setProperty("--font-heading", FONTS[t.headingFont] || FONTS.noto_sinhala);
+
+        root.style.setProperty("--brand-size", `${Number(t.brandSize) || 18}px`);
+        root.style.setProperty("--brand-color", t.brandColor || "#ffffff");
+        root.style.setProperty("--hero-size", `${Number(t.heroSize) || 42}px`);
+        root.style.setProperty("--hero-color", t.heroColor || "#ffffff");
+        root.style.setProperty("--hero-sub-size", `${Number(t.heroSubSize) || 17}px`);
+        root.style.setProperty("--hero-sub-color", t.heroSubColor || "#f4f4f5");
+
+        const alpha = Math.min(0.95, Math.max(0.05, Number(cfg.heroOverlayOpacity ?? 0.72)));
+        root.style.setProperty("--hero-overlay", `rgba(11, 11, 13, ${alpha})`);
+        root.style.setProperty("--hero-bg-image", cfg.heroBackground ? `url("${cfg.heroBackground.replaceAll('"', "%22")}")` : "none");
+
+        root.style.setProperty("--section-title-size", `${Number(t.sectionTitleSize) || 30}px`);
+        root.style.setProperty("--section-title-color", t.sectionTitleColor || "#ffffff");
+        root.style.setProperty("--service-title-size", `${Number(t.serviceTitleSize) || 26}px`);
+        root.style.setProperty("--service-title-color", t.serviceTitleColor || "#111114");
+        root.style.setProperty("--service-desc-size", `${Number(t.serviceDescSize) || 16}px`);
+        root.style.setProperty("--service-desc-color", t.serviceDescColor || "#3f3f46");
+
+        document.title = cfg.pageTitle || cfg.studioName || "Tharanga Studio And Digital Color Lab";
+
+        const setT = (id, v) => {
+          const el = document.getElementById(id);
+          if (el && v !== undefined && v !== null) el.textContent = v;
+        };
+
+        setT("site-brand-name", cfg.studioName);
+        setT("hero-pill", cfg.heroPill);
+        setT("hero-title", cfg.heroTitle);
+        setT("hero-sub", cfg.heroSubtitle);
+        setT("hero-cta-btn", cfg.heroCtaText);
+        setT("hero-wa-btn", cfg.heroWaText);
+        setT("services-tag", cfg.servicesTag);
+        setT("services-heading", cfg.servicesHeading);
+        setT("services-desc", cfg.servicesDesc);
+        setT("contact-heading", cfg.contactHeading);
+        setT("contact-desc", cfg.contactDesc);
+        setT("contact-phone-display", cfg.phoneDisplay || "+94705537057");
+        setT("info-card-title", cfg.infoCardTitle);
+        setT("info-card-text", cfg.infoCardText);
+        setT("footer-copy", cfg.footerCopyright);
+
+        const generalWa = waUrl(cfg.whatsappNumber, "");
+        const hWa = document.getElementById("hero-wa-btn");
+        if (hWa) hWa.href = generalWa;
+        const cWa = document.getElementById("contact-wa-btn");
+        if (cWa) cWa.href = generalWa;
+        const cCall = document.getElementById("contact-call-btn");
+        if (cCall) cCall.href = `tel:${(cfg.phoneCall || cfg.phoneDisplay || "+94705537057").replace(/[^\d+]/g, "")}`;
+
+        renderTabs(cfg);
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        applyCfg(currentCfg);
+
+        const copyBtn = document.getElementById("copy-phone-btn");
+        const copyFb = document.getElementById("copy-status");
+        copyBtn?.addEventListener("click", async () => {
+          const num = (currentCfg.phoneDisplay || "+94705537057").trim();
+          try {
+            await navigator.clipboard.writeText(num);
+          } catch {
+            const ta = document.createElement("textarea");
+            ta.value = num;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          if (copyFb) copyFb.textContent = `Copied: ${num}`;
+          setTimeout(() => { if (copyFb) copyFb.textContent = ""; }, 3000);
+        });
+
+        window.addEventListener("storage", (e) => {
+          if (e.key === CACHE_KEY && e.newValue) {
+            try { applyCfg(JSON.parse(e.newValue)); } catch {}
+          }
+        });
+
+        try {
+          if (window.firebase && window.firebase.firestore) {
+            if (!window.firebase.apps.length) window.firebase.initializeApp(FIREBASE_CFG);
+            window.firebase.firestore().collection(FS_COL).doc(FS_DOC).onSnapshot((snap) => {
+              if (snap.exists) {
+                const d = snap.data();
+                try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch {}
+                applyCfg(d);
+              }
+            });
+          }
+        } catch {}
+      });
+    })();
+  </script>
 </body>
 </html>
