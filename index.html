@@ -296,6 +296,9 @@
       gap: 18px;
       padding-bottom: 20px;
       border-bottom: 1px solid #e4e4e7;
+    }
+
+    .service-detail-top.has-media {
       margin-bottom: 22px;
     }
 
@@ -341,6 +344,10 @@
       gap: 18px;
     }
 
+    .service-media-grid:empty {
+      display: none;
+    }
+
     .media-card {
       background: #fafafa;
       border: 1px solid #e4e4e7;
@@ -364,14 +371,6 @@
       font-size: 0.92rem;
       font-weight: 600;
       color: #18181b;
-    }
-
-    .empty-media-note {
-      background: #f4f4f5;
-      color: #3f3f46;
-      border-radius: 10px;
-      padding: 18px;
-      font-size: 0.95rem;
     }
 
     /* Contact */
@@ -789,7 +788,7 @@
         const list = cfg.services || [];
         if (!list.length) {
           bar.innerHTML = "";
-          box.innerHTML = `<p class="empty-media-note">දැනට Services නැත.</p>`;
+          box.innerHTML = "";
           applyMultiLineAndAlign(cfg, null);
           return;
         }
@@ -813,10 +812,11 @@
         });
 
         const cur = list.find((s) => s.id === activeTabId) || list[0];
-        const mediaArr = toArr(cur.media);
+        const mediaArr = toArr(cur.media).filter((m) => m && String(m.src || "").trim() !== "");
+        const hasMedia = mediaArr.length > 0;
 
         box.innerHTML = `
-          <div class="service-detail-top">
+          <div class="service-detail-top ${hasMedia ? "has-media" : ""}">
             <div class="service-detail-info">
               <h3 class="service-detail-title">${esc(cur.name)}</h3>
               <p class="service-detail-desc" id="service-detail-desc">${esc(cur.description || "")}</p>
@@ -825,9 +825,7 @@
               ${esc(cur.orderText || "Tap Your Order")}
             </a>
           </div>
-          <div class="service-media-grid">
-            ${mediaArr.length ? mediaArr.map(renderMedia).join("") : `<p class="empty-media-note">මෙම සේවාව සඳහා Photos / Videos Control Panel එකෙන් Add කළ හැක.</p>`}
-          </div>
+          <div class="service-media-grid">${hasMedia ? mediaArr.map(renderMedia).join("") : ""}</div>
         `;
 
         applyMultiLineAndAlign(cfg, cur);
