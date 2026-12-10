@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Control Panel | Tharanga Studio And Digital Color Lab</title>
+  <link id="admin-favicon" rel="icon" href="data:," />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Gemunu+Libre:wght@500;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -281,6 +282,90 @@
       background: transparent;
       cursor: pointer;
     }
+
+    /* Button Customizer Cards */
+    .btn-cfg-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #dc2626;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .btn-cfg-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .btn-cfg-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #111114;
+    }
+    .btn-cfg-colors {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #27272a;
+    }
+    .btn-cfg-colors label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 0;
+    }
+    .btn-cfg-colors input[type="color"] {
+      width: 34px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    .btn-cfg-offsets {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .btn-cfg-offsets label {
+      font-size: 0.78rem;
+      margin-bottom: 3px;
+    }
+    .btn-cfg-offsets input[type="number"] {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #111114;
+      font-size: 0.86rem;
+    }
+
+    .mini-preview-round {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #dc2626;
+      margin-top: 8px;
+      display: none;
+    }
+    .mini-preview-dp {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 2px solid #111114;
+      margin-top: 8px;
+      display: none;
+    }
+
     .divider {
       border: 0;
       border-top: 1px solid #e4e4e7;
@@ -419,8 +504,32 @@
 
     <!-- TAB 1: HERO, COLORS & EFFECTS -->
     <section class="pane" data-tab="hero">
-      <h2 class="pane-title">Hero Background, Hero Text Size/Color, Colors &amp; Effects</h2>
+      <h2 class="pane-title">Logo, Site DP, Hero Background, Buttons &amp; Colors</h2>
 
+      <h3 style="margin-bottom:12px;">Top-Left Round Logo &amp; Site DP (Browser / Search Icon)</h3>
+      <div class="grid-2">
+        <div class="field">
+          <label for="brand-logo-file">Round Brand Logo Upload (Studio නම ළඟ රවුමට)</label>
+          <input type="file" id="brand-logo-file" accept="image/*" class="inp" />
+          <img id="brand-logo-preview" alt="Round logo preview" class="mini-preview-round" />
+        </div>
+        <div class="field">
+          <label for="brand-logo-url">Round Brand Logo URL</label>
+          <input type="text" id="brand-logo-url" class="inp" placeholder="https://..." />
+        </div>
+        <div class="field">
+          <label for="site-dp-file">Site DP / Favicon Upload (Google / Tab Icon)</label>
+          <input type="file" id="site-dp-file" accept="image/*" class="inp" />
+          <img id="site-dp-preview" alt="Site DP preview" class="mini-preview-dp" />
+        </div>
+        <div class="field">
+          <label for="site-dp-url">Site DP / Favicon URL</label>
+          <input type="text" id="site-dp-url" class="inp" placeholder="https://..." />
+        </div>
+      </div>
+
+      <hr class="divider" />
+      <h3 style="margin-bottom:12px;">Hero Background &amp; Animation</h3>
       <div class="grid-2">
         <div class="field">
           <label for="hero-bg-file">Upload Hero Background Image (Max 20 MB)</label>
@@ -447,7 +556,11 @@
       <img id="hero-preview" alt="Hero preview" class="hero-preview" />
 
       <hr class="divider" />
-      <h3 style="margin-bottom:12px;">Hero Text Size &amp; Colors</h3>
+      <h3 style="margin-bottom:12px;">All Buttons Position (Left / Center / Right / Custom X,Y) &amp; Colors</h3>
+      <div class="grid-2" id="buttons-customizer-grid"></div>
+
+      <hr class="divider" />
+      <h3 style="margin-bottom:12px;">Text Size &amp; Colors</h3>
       <div class="grid-3">
         <div class="style-box">
           <div class="style-box-title">Hero Main Text (Size / Color)</div>
@@ -679,6 +792,7 @@
       const FS_DOC = "mainConfig";
       const FS_MEDIA_COL = "tharangaStudioLabMedia";
       const HERO_MEDIA_DOC = "heroBackground";
+      const BRAND_MEDIA_DOC = "brandAndDpMedia";
 
       const FIREBASE_CFG = {
         apiKey: "AIzaSyA4dKN0SFiEUqm_e0EufbdQCgokdgy9Uwk",
@@ -689,6 +803,29 @@
         appId: "1:593825200564:web:637237eed566e5c2339ae1",
         measurementId: "G-61RJ1V68PB"
       };
+
+      const BUTTON_DEFS = [
+        { key: "heroCta", label: "Hero Button (Explore Services)", defaultAlign: "left", defaultBg: "#dc2626", defaultColor: "#ffffff", defaultX: 0, defaultY: 0 },
+        { key: "heroWa", label: "Hero WhatsApp Button", defaultAlign: "left", defaultBg: "#ffffff", defaultColor: "#111114", defaultX: 0, defaultY: 0 },
+        { key: "serviceOrder", label: "Service Order Button (Tap Your Order)", defaultAlign: "right", defaultBg: "#dc2626", defaultColor: "#ffffff", defaultX: 0, defaultY: 0 },
+        { key: "copyPhone", label: "Copy Number Button", defaultAlign: "right", defaultBg: "#111114", defaultColor: "#ffffff", defaultX: 0, defaultY: 0 },
+        { key: "contactWa", label: "Contact WhatsApp Message Button", defaultAlign: "left", defaultBg: "#dc2626", defaultColor: "#ffffff", defaultX: 0, defaultY: 0 },
+        { key: "contactCall", label: "Contact Call Now Button", defaultAlign: "left", defaultBg: "#ffffff", defaultColor: "#dc2626", defaultX: 0, defaultY: 0 }
+      ];
+
+      function makeDefaultButtons() {
+        const out = {};
+        BUTTON_DEFS.forEach((d) => {
+          out[d.key] = {
+            align: d.defaultAlign,
+            bgColor: d.defaultBg,
+            textColor: d.defaultColor,
+            offsetX: d.defaultX,
+            offsetY: d.defaultY
+          };
+        });
+        return out;
+      }
 
       const DEFAULT_SERVICES = [
         { id: "online-id-card", name: "Online ID card", description: "නිවැරදි ප්‍රමාණ සහ පසුබිම් නියමයන්ට අනුව Online ID Card සඳහා ඡායාරූප සැකසීම සහ මුද්‍රණය.", descAlign: "left", orderText: "Tap Your Order", media: [] },
@@ -713,6 +850,8 @@
       const DEFAULT_CFG = {
         studioName: "Tharanga Studio And Digital Color Lab",
         pageTitle: "Tharanga Studio And Digital Color Lab",
+        brandLogoUrl: "",
+        siteDpUrl: "",
         whatsappNumber: "94705537057",
         phoneDisplay: "+94705537057",
         phoneCall: "+94705537057",
@@ -745,6 +884,7 @@
           serviceTitleSize: 26, serviceTitleColor: "#111114",
           serviceDescSize: 16, serviceDescColor: "#3f3f46"
         },
+        buttons: makeDefaultButtons(),
         effectMode: "smooth",
         adminAuth: { panelTitle: "THARANGA STUDIO CONTROL PANEL", username: "tharanga", passwordHash: null, defaultPass: "2026" },
         services: DEFAULT_SERVICES
@@ -755,6 +895,23 @@
       const esc = (s) => String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
       const isInlineData = (s) => typeof s === "string" && s.startsWith("data:");
 
+      function normButtons(rawBtns) {
+        const base = makeDefaultButtons();
+        if (!rawBtns || typeof rawBtns !== "object") return base;
+        BUTTON_DEFS.forEach((d) => {
+          const item = rawBtns[d.key] || {};
+          const al = String(item.align || d.defaultAlign).toLowerCase();
+          base[d.key] = {
+            align: ["left", "center", "right"].includes(al) ? al : d.defaultAlign,
+            bgColor: item.bgColor || d.defaultBg,
+            textColor: item.textColor || d.defaultColor,
+            offsetX: Number(item.offsetX) || 0,
+            offsetY: Number(item.offsetY) || 0
+          };
+        });
+        return base;
+      }
+
       function norm(raw) {
         const b = clone(DEFAULT_CFG);
         if (!raw || typeof raw !== "object") return b;
@@ -763,6 +920,7 @@
           ...raw,
           colors: { ...b.colors, ...(raw.colors || {}) },
           typography: { ...b.typography, ...(raw.typography || {}) },
+          buttons: normButtons(raw.buttons),
           adminAuth: { ...b.adminAuth, ...(raw.adminAuth || {}) },
           services: "services" in raw && raw.services !== null
             ? toArr(raw.services).map((s, i) => ({
@@ -780,6 +938,8 @@
       let cfg = clone(DEFAULT_CFG);
       let extraMediaByService = {};
       let heroBgStoredData = "";
+      let brandLogoStoredData = "";
+      let siteDpStoredData = "";
 
       try {
         const cached = localStorage.getItem(CACHE_KEY);
@@ -826,6 +986,74 @@
       function g(id) {
         const el = document.getElementById(id);
         return el ? el.value : "";
+      }
+
+      function applyFavicon(dpSrc) {
+        const link = document.getElementById("admin-favicon");
+        if (link && dpSrc) link.href = dpSrc;
+      }
+
+      function renderButtonsCustomizer() {
+        const grid = document.getElementById("buttons-customizer-grid");
+        if (!grid) return;
+        cfg.buttons = normButtons(cfg.buttons);
+
+        grid.innerHTML = BUTTON_DEFS.map((def) => {
+          const bCfg = cfg.buttons[def.key];
+          return `
+            <div class="btn-cfg-card" data-btn-key="${def.key}">
+              <div class="btn-cfg-head">
+                <span class="btn-cfg-title">${esc(def.label)}</span>
+                <div class="align-group">
+                  <button type="button" class="align-btn ${bCfg.align === "left" ? "active" : ""}" data-align="left">Left</button>
+                  <button type="button" class="align-btn ${bCfg.align === "center" ? "active" : ""}" data-align="center">Center</button>
+                  <button type="button" class="align-btn ${bCfg.align === "right" ? "active" : ""}" data-align="right">Right</button>
+                </div>
+              </div>
+              <div class="btn-cfg-colors">
+                <label>Button BG <input type="color" class="b-bg" value="${esc(bCfg.bgColor)}" /></label>
+                <label>Text Color <input type="color" class="b-txt" value="${esc(bCfg.textColor)}" /></label>
+              </div>
+              <div class="btn-cfg-offsets">
+                <div>
+                  <label>Custom X (px)</label>
+                  <input type="number" class="b-x" value="${Number(bCfg.offsetX) || 0}" step="5" min="-400" max="400" />
+                </div>
+                <div>
+                  <label>Custom Y (px)</label>
+                  <input type="number" class="b-y" value="${Number(bCfg.offsetY) || 0}" step="5" min="-300" max="300" />
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        grid.querySelectorAll(".btn-cfg-card").forEach((card) => {
+          const key = card.dataset.btnKey;
+          card.querySelectorAll(".align-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              cfg.buttons[key].align = btn.dataset.align;
+              card.querySelectorAll(".align-btn").forEach((x) => x.classList.toggle("active", x.dataset.align === btn.dataset.align));
+              autoSave();
+            });
+          });
+          card.querySelector(".b-bg")?.addEventListener("input", (e) => {
+            cfg.buttons[key].bgColor = e.target.value;
+            autoSave();
+          });
+          card.querySelector(".b-txt")?.addEventListener("input", (e) => {
+            cfg.buttons[key].textColor = e.target.value;
+            autoSave();
+          });
+          card.querySelector(".b-x")?.addEventListener("input", (e) => {
+            cfg.buttons[key].offsetX = Number(e.target.value) || 0;
+            autoSave();
+          });
+          card.querySelector(".b-y")?.addEventListener("input", (e) => {
+            cfg.buttons[key].offsetY = Number(e.target.value) || 0;
+            autoSave();
+          });
+        });
       }
 
       function syncAlignButtons() {
@@ -895,13 +1123,13 @@
         });
       }
 
-      async function processUploadFile(file) {
+      async function processUploadFile(file, maxW = 1024, quality = 0.72) {
         if (file.size > MAX_FILE_BYTES) {
           const mb = (file.size / (1024 * 1024)).toFixed(1);
           throw new Error(`"${file.name}" (${mb} MB) — උපරිම සීමාව ${MAX_FILE_MB} MB වේ.`);
         }
         if (file.type.startsWith("image/")) {
-          return await compressImageFile(file);
+          return await compressImageFile(file, maxW, quality);
         }
         throw new Error("Video files සඳහා YouTube / direct video link එකක් URL box එකේ දාන්න (Free Spark plan හි Storage bucket නැත).");
       }
@@ -931,6 +1159,17 @@
         }
       }
 
+      async function saveBrandAndDpDoc(logoVal, dpVal) {
+        brandLogoStoredData = isInlineData(logoVal) ? logoVal : "";
+        siteDpStoredData = isInlineData(dpVal) ? dpVal : "";
+        if (db) {
+          await db.collection(FS_MEDIA_COL).doc(BRAND_MEDIA_DOC).set({
+            brandLogo: brandLogoStoredData,
+            siteDp: siteDpStoredData
+          });
+        }
+      }
+
       async function loadAllExtraMedia() {
         if (!db) return;
         try {
@@ -942,6 +1181,12 @@
               heroBgStoredData = hd.src || "";
               return;
             }
+            if (doc.id === BRAND_MEDIA_DOC) {
+              const bd = doc.data() || {};
+              brandLogoStoredData = bd.brandLogo || "";
+              siteDpStoredData = bd.siteDp || "";
+              return;
+            }
             const d = doc.data() || {};
             map[doc.id] = toArr(d.items);
           });
@@ -951,15 +1196,33 @@
         }
       }
 
-      // Automatically offload any base64/inline media out of mainConfig into FS_MEDIA_COL so mainConfig stays small
       async function offloadInlineMediaFromMainCfg(targetCfg) {
-        if (!db) return targetCfg;
         const clean = clone(targetCfg);
+        let brandDocDirty = false;
 
         if (isInlineData(clean.heroBackground)) {
           heroBgStoredData = clean.heroBackground;
-          await db.collection(FS_MEDIA_COL).doc(HERO_MEDIA_DOC).set({ src: heroBgStoredData });
+          if (db) await db.collection(FS_MEDIA_COL).doc(HERO_MEDIA_DOC).set({ src: heroBgStoredData });
           clean.heroBackground = "";
+        }
+
+        if (isInlineData(clean.brandLogoUrl)) {
+          brandLogoStoredData = clean.brandLogoUrl;
+          clean.brandLogoUrl = "";
+          brandDocDirty = true;
+        }
+
+        if (isInlineData(clean.siteDpUrl)) {
+          siteDpStoredData = clean.siteDpUrl;
+          clean.siteDpUrl = "";
+          brandDocDirty = true;
+        }
+
+        if (brandDocDirty && db) {
+          await db.collection(FS_MEDIA_COL).doc(BRAND_MEDIA_DOC).set({
+            brandLogo: brandLogoStoredData,
+            siteDp: siteDpStoredData
+          });
         }
 
         for (let i = 0; i < (clean.services || []).length; i++) {
@@ -978,7 +1241,7 @@
               }
             }
             extraMediaByService[srv.id] = merged;
-            await db.collection(FS_MEDIA_COL).doc(srv.id).set({ serviceId: srv.id, items: merged });
+            if (db) await db.collection(FS_MEDIA_COL).doc(srv.id).set({ serviceId: srv.id, items: merged });
           }
           srv.media = keptItems;
         }
@@ -1154,6 +1417,17 @@
       }
 
       function fillForm() {
+        const displayLogo = cfg.brandLogoUrl || brandLogoStoredData || "";
+        val("brand-logo-url", isInlineData(displayLogo) ? "" : displayLogo);
+        const logoPrev = document.getElementById("brand-logo-preview");
+        if (logoPrev && displayLogo) { logoPrev.src = displayLogo; logoPrev.style.display = "block"; }
+
+        const displayDp = cfg.siteDpUrl || siteDpStoredData || "";
+        val("site-dp-url", isInlineData(displayDp) ? "" : displayDp);
+        const dpPrev = document.getElementById("site-dp-preview");
+        if (dpPrev && displayDp) { dpPrev.src = displayDp; dpPrev.style.display = "block"; }
+        applyFavicon(displayDp || displayLogo);
+
         const displayHeroBg = cfg.heroBackground || heroBgStoredData || "";
         val("hero-bg-url", isInlineData(displayHeroBg) ? "" : displayHeroBg);
         val("hero-overlay", cfg.heroOverlayOpacity);
@@ -1197,6 +1471,7 @@
         const pt = document.getElementById("panel-title");
         if (pt) pt.textContent = a.panelTitle || "THARANGA STUDIO CONTROL PANEL";
 
+        renderButtonsCustomizer();
         syncAlignButtons();
         applyInputAlignments();
         renderServices();
@@ -1205,6 +1480,21 @@
       async function saveNow(isAuto, customPopupMsg = "") {
         try {
           setStatus(isAuto ? "Auto Saving..." : "Saving...");
+
+          const logoUrlInput = g("brand-logo-url").trim();
+          if (logoUrlInput) {
+            cfg.brandLogoUrl = logoUrlInput;
+          } else if (!brandLogoStoredData) {
+            cfg.brandLogoUrl = "";
+          }
+
+          const dpUrlInput = g("site-dp-url").trim();
+          if (dpUrlInput) {
+            cfg.siteDpUrl = dpUrlInput;
+          } else if (!siteDpStoredData) {
+            cfg.siteDpUrl = "";
+          }
+
           const heroUrlInput = g("hero-bg-url").trim();
           if (heroUrlInput) {
             cfg.heroBackground = heroUrlInput;
@@ -1217,6 +1507,7 @@
 
           cfg.heroOverlayOpacity = Number(g("hero-overlay")) || 0.72;
           cfg.effectMode = g("effect-mode") || "smooth";
+          cfg.buttons = normButtons(cfg.buttons);
 
           cfg.colors = {
             bgColor: g("c-bg") || "#0b0b0d",
@@ -1278,7 +1569,11 @@
 
           const mainToSave = await offloadInlineMediaFromMainCfg(cfg);
           cfg.heroBackground = mainToSave.heroBackground;
+          cfg.brandLogoUrl = mainToSave.brandLogoUrl;
+          cfg.siteDpUrl = mainToSave.siteDpUrl;
           cfg.services = mainToSave.services;
+
+          applyFavicon(cfg.siteDpUrl || siteDpStoredData || cfg.brandLogoUrl || brandLogoStoredData || "");
 
           if (estimateDocBytes(mainToSave) > MAX_FIRESTORE_DOC_BYTES) {
             const errMsg = "Main settings size limit පිරී ඇත — Service descriptions ටිකක් කෙටි කරන්න.";
@@ -1378,10 +1673,55 @@
 
         document.getElementById("dashboard").addEventListener("input", (e) => {
           if (e.target.id === "t-admin-pass") return;
-          if (!e.target.closest("#services-editor")) autoSave();
+          if (!e.target.closest("#services-editor") && !e.target.closest("#buttons-customizer-grid")) autoSave();
         });
         document.getElementById("dashboard").addEventListener("change", (e) => {
-          if (e.target.id !== "hero-bg-file" && !e.target.closest("#services-editor")) autoSave();
+          if (!["hero-bg-file", "brand-logo-file", "site-dp-file"].includes(e.target.id) && !e.target.closest("#services-editor")) autoSave();
+        });
+
+        document.getElementById("brand-logo-file").addEventListener("change", async (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const prevStored = brandLogoStoredData;
+          try {
+            setStatus("Processing Round Logo...");
+            const imgData = await processUploadFile(f, 320, 0.78);
+            brandLogoStoredData = imgData;
+            cfg.brandLogoUrl = "";
+            val("brand-logo-url", "");
+            await saveBrandAndDpDoc(brandLogoStoredData, siteDpStoredData);
+            const prev = document.getElementById("brand-logo-preview");
+            if (prev) { prev.src = imgData; prev.style.display = "block"; }
+            await saveNow(true, "Round Logo Save වුණා!");
+          } catch (err) {
+            brandLogoStoredData = prevStored;
+            const msg = err.message || "Logo upload failed.";
+            setStatus(msg, true);
+            showToast(msg, true);
+          }
+        });
+
+        document.getElementById("site-dp-file").addEventListener("change", async (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const prevStored = siteDpStoredData;
+          try {
+            setStatus("Processing Site DP...");
+            const imgData = await processUploadFile(f, 256, 0.78);
+            siteDpStoredData = imgData;
+            cfg.siteDpUrl = "";
+            val("site-dp-url", "");
+            await saveBrandAndDpDoc(brandLogoStoredData, siteDpStoredData);
+            const prev = document.getElementById("site-dp-preview");
+            if (prev) { prev.src = imgData; prev.style.display = "block"; }
+            applyFavicon(imgData);
+            await saveNow(true, "Site DP Save වුණා!");
+          } catch (err) {
+            siteDpStoredData = prevStored;
+            const msg = err.message || "Site DP upload failed.";
+            setStatus(msg, true);
+            showToast(msg, true);
+          }
         });
 
         document.getElementById("hero-bg-file").addEventListener("change", async (e) => {

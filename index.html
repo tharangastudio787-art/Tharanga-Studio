@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tharanga Studio And Digital Color Lab</title>
+  <link id="site-favicon" rel="icon" href="data:," />
+  <link id="site-apple-icon" rel="apple-touch-icon" href="data:," />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Gemunu+Libre:wght@500;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -95,6 +97,16 @@
       flex-shrink: 0;
     }
 
+    .brand-round-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--primary-red);
+      flex-shrink: 0;
+      display: none;
+    }
+
     .brand-text {
       font-size: var(--brand-size);
       font-weight: 800;
@@ -134,14 +146,14 @@
       font-size: 0.96rem;
       text-decoration: none;
       cursor: pointer;
-      transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
     }
 
     .btn-red { background: var(--primary-red); color: #ffffff; border-color: var(--primary-red); }
-    .btn-red:hover { background: #b91c1c; border-color: #b91c1c; }
+    .btn-red:hover { filter: brightness(0.92); }
 
     .btn-white { background: #ffffff; color: #111114; border-color: #ffffff; }
-    .btn-white:hover { background: #f4f4f5; }
+    .btn-white:hover { filter: brightness(0.95); }
 
     .btn-black { background: #111114; color: #ffffff; border-color: #111114; }
     .btn-black:hover { background: var(--primary-red); border-color: var(--primary-red); }
@@ -211,8 +223,14 @@
 
     .hero-actions {
       display: flex;
+      flex-direction: column;
       gap: 14px;
-      flex-wrap: wrap;
+    }
+
+    .btn-slot {
+      display: flex;
+      justify-content: flex-start;
+      width: 100%;
     }
 
     /* Sections */
@@ -290,10 +308,8 @@
 
     .service-detail-top {
       display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 18px;
+      flex-direction: column;
+      gap: 16px;
       padding-bottom: 20px;
       border-bottom: 1px solid #e4e4e7;
     }
@@ -303,7 +319,7 @@
     }
 
     .service-detail-info {
-      flex: 1 1 420px;
+      width: 100%;
       min-width: 0;
     }
 
@@ -322,6 +338,12 @@
       text-align: left;
     }
 
+    .service-order-slot {
+      display: flex;
+      justify-content: flex-end;
+      width: 100%;
+    }
+
     .tap-order-btn {
       background: var(--primary-red);
       color: #ffffff;
@@ -333,9 +355,7 @@
     }
 
     .tap-order-btn:hover {
-      background: #111114;
-      border-color: #111114;
-      color: #ffffff;
+      filter: brightness(0.92);
     }
 
     .service-media-grid {
@@ -404,10 +424,8 @@
 
     .number-box {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
+      flex-direction: column;
+      gap: 10px;
       background: #f4f4f5;
       border: 1px solid #e4e4e7;
       border-radius: 10px;
@@ -431,8 +449,8 @@
 
     .contact-actions {
       display: flex;
+      flex-direction: column;
       gap: 12px;
-      flex-wrap: wrap;
       margin-top: 14px;
     }
 
@@ -495,7 +513,6 @@
     }
 
     html[data-effect="dynamic"] .btn:hover {
-      transform: translateY(-3px);
       box-shadow: 0 10px 24px rgba(220, 38, 38, 0.28);
     }
 
@@ -510,7 +527,6 @@
       .section-pad { padding: 48px 0; }
       .service-detail-box { padding: 18px; }
       .service-detail-title { font-size: clamp(1.2rem, 5.5vw, var(--service-title-size)); }
-      .tap-order-btn { width: 100%; }
       .footer-inner { flex-direction: column; text-align: center; }
     }
   </style>
@@ -519,7 +535,8 @@
   <header class="site-header">
     <div class="container nav-inner">
       <a href="#hero" class="brand-wrap">
-        <span class="brand-mark" aria-hidden="true"></span>
+        <img id="site-round-logo" alt="Studio Round Logo" class="brand-round-logo" />
+        <span class="brand-mark" id="site-brand-mark" aria-hidden="true"></span>
         <span class="brand-text" id="site-brand-name">Tharanga Studio And Digital Color Lab</span>
       </a>
 
@@ -538,8 +555,12 @@
         <h1 class="hero-title" id="hero-title">කලාත්මක උසස් නිමාවකින් යුත් කල්පවතින චායාරූප සදහා</h1>
         <p class="hero-sub" id="hero-sub">උසස් තත්ත්වයේ ඡායාරූපකරණය, ඩිජිටල් මුද්‍රණ සහ විශේෂිත තෑගි නිර්මාණ එකම තැනකින්.</p>
         <div class="hero-actions">
-          <a href="#services" class="btn btn-red" id="hero-cta-btn">Explore Services</a>
-          <a href="#" target="_blank" rel="noopener" class="btn btn-white" id="hero-wa-btn">WhatsApp Order</a>
+          <div class="btn-slot" id="slot-hero-cta">
+            <a href="#services" class="btn btn-red" id="hero-cta-btn">Explore Services</a>
+          </div>
+          <div class="btn-slot" id="slot-hero-wa">
+            <a href="#" target="_blank" rel="noopener" class="btn btn-white" id="hero-wa-btn">WhatsApp Order</a>
+          </div>
         </div>
       </div>
     </section>
@@ -570,13 +591,19 @@
             <div class="contact-label">WhatsApp &amp; Phone Number</div>
             <div class="number-box">
               <span class="number-value" id="contact-phone-display">+94705537057</span>
-              <button type="button" class="btn btn-black btn-sm" id="copy-phone-btn">Copy Number</button>
+              <div class="btn-slot" id="slot-copy-phone">
+                <button type="button" class="btn btn-black btn-sm" id="copy-phone-btn">Copy Number</button>
+              </div>
             </div>
             <p class="copy-status" id="copy-status" aria-live="polite"></p>
 
             <div class="contact-actions">
-              <a href="#" target="_blank" rel="noopener" class="btn btn-red" id="contact-wa-btn">WhatsApp Message</a>
-              <a href="tel:+94705537057" class="btn btn-outline-red" id="contact-call-btn">Call Now</a>
+              <div class="btn-slot" id="slot-contact-wa">
+                <a href="#" target="_blank" rel="noopener" class="btn btn-red" id="contact-wa-btn">WhatsApp Message</a>
+              </div>
+              <div class="btn-slot" id="slot-contact-call">
+                <a href="tel:+94705537057" class="btn btn-outline-red" id="contact-call-btn">Call Now</a>
+              </div>
             </div>
           </div>
 
@@ -605,6 +632,7 @@
       const FS_DOC = "mainConfig";
       const FS_MEDIA_COL = "tharangaStudioLabMedia";
       const HERO_MEDIA_DOC = "heroBackground";
+      const BRAND_MEDIA_DOC = "brandAndDpMedia";
 
       const FIREBASE_CFG = {
         apiKey: "AIzaSyA4dKN0SFiEUqm_e0EufbdQCgokdgy9Uwk",
@@ -625,6 +653,31 @@
 
       const ALLOWED_ALIGNS = new Set(["left", "center", "right"]);
       const normAlign = (a) => (ALLOWED_ALIGNS.has(String(a || "").toLowerCase()) ? String(a).toLowerCase() : "left");
+
+      const BUTTON_DEFAULTS = {
+        heroCta: { align: "left", bgColor: "#dc2626", textColor: "#ffffff", offsetX: 0, offsetY: 0 },
+        heroWa: { align: "left", bgColor: "#ffffff", textColor: "#111114", offsetX: 0, offsetY: 0 },
+        serviceOrder: { align: "right", bgColor: "#dc2626", textColor: "#ffffff", offsetX: 0, offsetY: 0 },
+        copyPhone: { align: "right", bgColor: "#111114", textColor: "#ffffff", offsetX: 0, offsetY: 0 },
+        contactWa: { align: "left", bgColor: "#dc2626", textColor: "#ffffff", offsetX: 0, offsetY: 0 },
+        contactCall: { align: "left", bgColor: "#ffffff", textColor: "#dc2626", offsetX: 0, offsetY: 0 }
+      };
+
+      function normButtons(rawBtns) {
+        const out = {};
+        Object.keys(BUTTON_DEFAULTS).forEach((k) => {
+          const def = BUTTON_DEFAULTS[k];
+          const item = (rawBtns && rawBtns[k]) || {};
+          out[k] = {
+            align: normAlign(item.align || def.align),
+            bgColor: item.bgColor || def.bgColor,
+            textColor: item.textColor || def.textColor,
+            offsetX: Number(item.offsetX) || 0,
+            offsetY: Number(item.offsetY) || 0
+          };
+        });
+        return out;
+      }
 
       const DEFAULT_SERVICES = [
         { id: "online-id-card", name: "Online ID card", description: "නිවැරදි ප්‍රමාණ සහ පසුබිම් නියමයන්ට අනුව Online ID Card සඳහා ඡායාරූප සැකසීම සහ මුද්‍රණය.", descAlign: "left", orderText: "Tap Your Order", media: [] },
@@ -649,6 +702,8 @@
       const DEFAULT_CFG = {
         studioName: "Tharanga Studio And Digital Color Lab",
         pageTitle: "Tharanga Studio And Digital Color Lab",
+        brandLogoUrl: "",
+        siteDpUrl: "",
         whatsappNumber: "94705537057",
         phoneDisplay: "+94705537057",
         phoneCall: "+94705537057",
@@ -681,6 +736,7 @@
           serviceTitleSize: 26, serviceTitleColor: "#111114",
           serviceDescSize: 16, serviceDescColor: "#3f3f46"
         },
+        buttons: normButtons(BUTTON_DEFAULTS),
         effectMode: "smooth",
         services: DEFAULT_SERVICES
       };
@@ -710,6 +766,7 @@
           infoCardAlign: normAlign(raw.infoCardAlign),
           colors: { ...b.colors, ...(raw.colors || {}) },
           typography: { ...b.typography, ...(raw.typography || {}) },
+          buttons: normButtons(raw.buttons),
           services: "services" in raw && raw.services !== null
             ? toArr(raw.services).map((s, i) => ({
                 id: s.id || `srv-${i + 1}`,
@@ -766,10 +823,60 @@
         return `<article class="media-card">${mediaTag}${cap ? `<div class="media-card-caption">${cap}</div>` : ""}</article>`;
       }
 
+      function styleButtonElement(btnEl, slotEl, bCfg) {
+        if (!btnEl || !bCfg) return;
+        const justifyMap = { left: "flex-start", center: "center", right: "flex-end" };
+        if (slotEl) {
+          slotEl.style.justifyContent = justifyMap[bCfg.align] || "flex-start";
+        }
+        btnEl.style.backgroundColor = bCfg.bgColor;
+        btnEl.style.borderColor = bCfg.bgColor;
+        btnEl.style.color = bCfg.textColor;
+        const x = Number(bCfg.offsetX) || 0;
+        const y = Number(bCfg.offsetY) || 0;
+        btnEl.style.transform = (x || y) ? `translate(${x}px, ${y}px)` : "";
+      }
+
+      function applyAllButtons(cfg) {
+        const b = normButtons(cfg.buttons);
+        styleButtonElement(document.getElementById("hero-cta-btn"), document.getElementById("slot-hero-cta"), b.heroCta);
+        styleButtonElement(document.getElementById("hero-wa-btn"), document.getElementById("slot-hero-wa"), b.heroWa);
+        styleButtonElement(document.getElementById("service-order-btn"), document.getElementById("slot-service-order"), b.serviceOrder);
+        styleButtonElement(document.getElementById("copy-phone-btn"), document.getElementById("slot-copy-phone"), b.copyPhone);
+        styleButtonElement(document.getElementById("contact-wa-btn"), document.getElementById("slot-contact-wa"), b.contactWa);
+        styleButtonElement(document.getElementById("contact-call-btn"), document.getElementById("slot-contact-call"), b.contactCall);
+      }
+
+      function applyBrandingAndDp(cfg) {
+        const effectiveLogo = cfg.brandLogoUrl || brandLogoStoredData || "";
+        const logoImg = document.getElementById("site-round-logo");
+        const markSpan = document.getElementById("site-brand-mark");
+        if (logoImg) {
+          if (effectiveLogo) {
+            logoImg.src = effectiveLogo;
+            logoImg.style.display = "block";
+            if (markSpan) markSpan.style.display = "none";
+          } else {
+            logoImg.style.display = "none";
+            if (markSpan) markSpan.style.display = "block";
+          }
+        }
+
+        const effectiveDp = cfg.siteDpUrl || siteDpStoredData || effectiveLogo || "";
+        if (effectiveDp) {
+          const fav = document.getElementById("site-favicon");
+          const appIcon = document.getElementById("site-apple-icon");
+          if (fav) fav.href = effectiveDp;
+          if (appIcon) appIcon.href = effectiveDp;
+        }
+      }
+
       let activeTabId = null;
       let currentCfg = loadLocal();
       let extraMediaByService = {};
       let heroBgStoredData = "";
+      let brandLogoStoredData = "";
+      let siteDpStoredData = "";
 
       function applyMultiLineAndAlign(cfg, activeSrv) {
         const bindings = [
@@ -840,14 +947,17 @@
               <h3 class="service-detail-title">${esc(cur.name)}</h3>
               <p class="service-detail-desc" id="service-detail-desc">${esc(cur.description || "")}</p>
             </div>
-            <a href="${esc(waUrl(cfg.whatsappNumber, cur.name))}" target="_blank" rel="noopener" class="btn tap-order-btn">
-              ${esc(cur.orderText || "Tap Your Order")}
-            </a>
+            <div class="btn-slot service-order-slot" id="slot-service-order">
+              <a href="${esc(waUrl(cfg.whatsappNumber, cur.name))}" target="_blank" rel="noopener" class="btn tap-order-btn" id="service-order-btn">
+                ${esc(cur.orderText || "Tap Your Order")}
+              </a>
+            </div>
           </div>
           <div class="service-media-grid">${mediaHtml}</div>
         `;
 
         applyMultiLineAndAlign(cfg, cur);
+        applyAllButtons(cfg);
       }
 
       function applyCfg(raw) {
@@ -889,6 +999,8 @@
 
         document.title = cfg.pageTitle || cfg.studioName || "Tharanga Studio And Digital Color Lab";
 
+        applyBrandingAndDp(cfg);
+
         const setT = (id, v) => {
           const el = document.getElementById(id);
           if (el && v !== undefined && v !== null) el.textContent = v;
@@ -919,6 +1031,7 @@
         if (cCall) cCall.href = `tel:${(cfg.phoneCall || cfg.phoneDisplay || "+94705537057").replace(/[^\d+]/g, "")}`;
 
         renderTabs(cfg);
+        applyAllButtons(cfg);
       }
 
       document.addEventListener("DOMContentLoaded", () => {
@@ -959,6 +1072,12 @@
                 if (doc.id === HERO_MEDIA_DOC) {
                   const hd = doc.data() || {};
                   heroBgStoredData = hd.src || "";
+                  return;
+                }
+                if (doc.id === BRAND_MEDIA_DOC) {
+                  const bd = doc.data() || {};
+                  brandLogoStoredData = bd.brandLogo || "";
+                  siteDpStoredData = bd.siteDp || "";
                   return;
                 }
                 const d = doc.data() || {};
