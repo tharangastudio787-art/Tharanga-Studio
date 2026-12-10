@@ -18,6 +18,52 @@
     }
     .hidden { display: none !important; }
 
+    /* Top Animated Save Toast Popup */
+    .top-toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translate(-50%, -140%);
+      z-index: 9999;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      background: #111114;
+      color: #ffffff;
+      border: 2px solid #22c55e;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      font-weight: 800;
+      font-size: 0.92rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+      max-width: calc(100vw - 24px);
+      text-align: center;
+    }
+    .top-toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+    .top-toast.error {
+      border-color: #ef4444;
+      background: #1c1012;
+      color: #fecaca;
+    }
+    .toast-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #22c55e;
+      flex-shrink: 0;
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.8);
+    }
+    .top-toast.error .toast-dot {
+      background: #ef4444;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.8);
+    }
+
     /* Login Card */
     .login-wrap {
       min-height: 100vh;
@@ -318,11 +364,17 @@
   </style>
 </head>
 <body>
+  <!-- TOP ANIMATED SAVE POPUP -->
+  <div id="top-toast" class="top-toast" role="status" aria-live="polite">
+    <span class="toast-dot" aria-hidden="true"></span>
+    <span id="top-toast-text">Save වුණා!</span>
+  </div>
+
   <!-- LOGIN SCREEN -->
   <div id="login-screen" class="login-wrap">
     <div class="login-card">
       <h2>Admin Login</h2>
-      <p class="login-sub">Username: <strong>tharanga</strong> &nbsp;|&nbsp; Password: <strong>2026</strong></p>
+      <p class="login-sub">Control Panel වෙත පිවිසෙන්න</p>
       <form id="login-form">
         <div class="field">
           <label for="login-user">Username</label>
@@ -330,7 +382,7 @@
         </div>
         <div class="field">
           <label for="login-pass">Password</label>
-          <input type="password" id="login-pass" class="inp" value="2026" required />
+          <input type="password" id="login-pass" class="inp" required />
         </div>
         <p id="login-err" style="color:#dc2626; font-weight:700; font-size:0.88rem; margin-bottom:10px;"></p>
         <button type="submit" class="btn btn-red" style="width:100%;">Open Control Panel</button>
@@ -604,7 +656,10 @@
         </div>
         <div class="field">
           <label for="t-admin-pass">New Password (වෙනස් කරන්නේ නම් පමණක්)</label>
-          <input type="password" id="t-admin-pass" class="inp" placeholder="Leave blank to keep current" />
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input type="password" id="t-admin-pass" class="inp" placeholder="අලුත් Password එක මෙහි ටයිප් කරන්න" />
+            <button type="button" id="save-pass-btn" class="btn btn-black btn-sm" style="white-space:nowrap;">Update Password</button>
+          </div>
         </div>
       </div>
     </section>
@@ -616,6 +671,7 @@
     (function () {
       const MAX_FILE_MB = 20;
       const MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024;
+      const MAX_FIRESTORE_DOC_BYTES = 920000; // Firestore 1,048,576 byte limit safe margin
 
       const CACHE_KEY = "tharanga_studio_lab_cache_v1";
       const AUTH_KEY = "tharanga_studio_admin_session_v1";
@@ -732,6 +788,22 @@
         }
       } catch {}
 
+      let toastTimer = null;
+      function showToast(msg, isError = false) {
+        const toast = document.getElementById("top-toast");
+        const textEl = document.getElementById("top-toast-text");
+        if (!toast || !textEl) return;
+        textEl.textContent = msg;
+        toast.classList.toggle("error", Boolean(isError));
+        toast.classList.remove("show");
+        void toast.offsetWidth; // trigger smooth animation
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove("show");
+        }, 2800);
+      }
+
       function setStatus(msg, err = false) {
         const el = document.getElementById("status-msg");
         if (!el) return;
@@ -776,7 +848,7 @@
         return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
       }
 
-      function compressImageFile(file, maxW = 1280, quality = 0.78) {
+      function compressImageFile(file, maxW = 1024, quality = 0.72) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = (ev) => {
@@ -794,8 +866,16 @@
               const ctx = canvas.getContext("2d");
               ctx.drawImage(img, 0, 0, w, h);
               let out = canvas.toDataURL("image/jpeg", quality);
-              if (out.length > 650000) {
-                out = canvas.toDataURL("image/jpeg", 0.55);
+              if (out.length > 360000) {
+                out = canvas.toDataURL("image/jpeg", 0.52);
+              }
+              if (out.length > 520000) {
+                const smallerW = 760;
+                const smallerH = Math.round((h * smallerW) / w);
+                canvas.width = smallerW;
+                canvas.height = smallerH;
+                ctx.drawImage(img, 0, 0, smallerW, smallerH);
+                out = canvas.toDataURL("image/jpeg", 0.5);
               }
               resolve(out);
             };
@@ -816,6 +896,10 @@
           return await compressImageFile(file);
         }
         throw new Error("Video files සඳහා YouTube / direct video link එකක් URL box එකේ දාන්න (Free Spark plan හි Storage bucket නැත).");
+      }
+
+      function estimateDocBytes(obj) {
+        return new TextEncoder().encode(JSON.stringify(obj)).length;
       }
 
       function renderServices() {
@@ -887,7 +971,7 @@
         box.querySelectorAll(".del-s").forEach((btn) => btn.addEventListener("click", async () => {
           cfg.services.splice(Number(btn.dataset.si), 1);
           renderServices();
-          await saveNow(false);
+          await saveNow(false, "Service Tab ඉවත් කර Save වුණා!");
         }));
 
         box.querySelectorAll(".add-m").forEach((btn) => btn.addEventListener("click", async () => {
@@ -900,7 +984,12 @@
           const files = Array.from(fInp.files || []);
           const uStr = uInp.value.trim();
           const cap = cInp.value.trim();
-          if (!files.length && !uStr) return setStatus("File එකක් තෝරන්න හෝ URL දාන්න.", true);
+          if (!files.length && !uStr) {
+            setStatus("File එකක් තෝරන්න හෝ URL දාන්න.", true);
+            showToast("File එකක් තෝරන්න හෝ URL දාන්න.", true);
+            return;
+          }
+          const prevMedia = clone(toArr(srv.media));
           try {
             setStatus(`Processing (Max ${MAX_FILE_MB} MB)...`);
             srv.media = toArr(srv.media);
@@ -919,16 +1008,20 @@
             }
             fInp.value = ""; uInp.value = ""; cInp.value = "";
             renderServices();
-            await saveNow(false);
+            await saveNow(false, "Media Save වුණා!");
           } catch (err) {
-            setStatus(err.message || "Media upload failed.", true);
+            srv.media = prevMedia;
+            renderServices();
+            const msg = err.message || "Media upload failed.";
+            setStatus(msg, true);
+            showToast(msg, true);
           }
         }));
 
         box.querySelectorAll(".del-m").forEach((btn) => btn.addEventListener("click", async () => {
           cfg.services[Number(btn.dataset.si)].media.splice(Number(btn.dataset.mi), 1);
           renderServices();
-          await saveNow(false);
+          await saveNow(false, "Media ඉවත් කර Save වුණා!");
         }));
       }
 
@@ -980,7 +1073,7 @@
         renderServices();
       }
 
-      async function saveNow(isAuto) {
+      async function saveNow(isAuto, customPopupMsg = "") {
         try {
           setStatus(isAuto ? "Auto Saving..." : "Saving...");
           cfg.heroBackground = g("hero-bg-url").trim();
@@ -1030,25 +1123,49 @@
           cfg.infoCardTitle = g("t-info-title");
           cfg.infoCardText = g("t-info-text");
 
+          cfg.adminAuth = cfg.adminAuth || {};
           cfg.adminAuth.panelTitle = g("t-panel-title") || "THARANGA STUDIO CONTROL PANEL";
           cfg.adminAuth.username = g("t-admin-user").trim() || "tharanga";
+          const pt = document.getElementById("panel-title");
+          if (pt) pt.textContent = cfg.adminAuth.panelTitle;
+
+          let passwordChanged = false;
           const newP = g("t-admin-pass").trim();
           if (newP) {
             cfg.adminAuth.passwordHash = await sha(newP);
             cfg.adminAuth.defaultPass = null;
-            if (!isAuto) val("t-admin-pass", "");
+            passwordChanged = true;
+            val("t-admin-pass", "");
+          }
+
+          if (estimateDocBytes(cfg) > MAX_FIRESTORE_DOC_BYTES) {
+            const errMsg = "Database size limit (1 MB) ඉක්මවා ඇත — Images කිහිපයක් Remove කරන්න.";
+            setStatus(errMsg, true);
+            showToast(errMsg, true);
+            return false;
           }
 
           try { localStorage.setItem(CACHE_KEY, JSON.stringify(cfg)); } catch {}
+
           if (fsDoc) {
             await fsDoc.set(cfg);
-            setStatus(isAuto ? "Auto Saved to Firebase" : "Saved to Firebase");
+            const doneMsg = isAuto ? "Auto Saved to Firebase" : "Saved to Firebase";
+            setStatus(doneMsg);
+            showToast(customPopupMsg || (passwordChanged ? "Password වෙනස් කර Firebase වල Save වුණා!" : "වෙනස් කළ දෑ Save වුණා!"));
+            return true;
           } else {
             setStatus("Saved locally (Firebase offline)");
+            showToast("Local Cache වල Save වුණා");
+            return true;
           }
         } catch (e) {
-          console.error(e);
-          setStatus("Save error (check Firestore)", true);
+          console.error("Firestore save error:", e);
+          const errMsg = e && e.code === "resource-exhausted"
+            ? "Database size limit පිරී ඇත — Photos කිහිපයක් ඉවත් කරන්න."
+            : "Save error (check Firestore)";
+          setStatus(errMsg, true);
+          showToast(errMsg, true);
+          return false;
         }
       }
 
@@ -1082,7 +1199,7 @@
             sessionStorage.setItem(AUTH_KEY, "1");
             openDash();
           } else {
-            document.getElementById("login-err").textContent = "Username හෝ Password වැරදියි (tharanga / 2026).";
+            document.getElementById("login-err").textContent = "Username හෝ Password වැරදියි.";
           }
         });
 
@@ -1110,8 +1227,17 @@
         });
 
         document.getElementById("save-btn").addEventListener("click", () => saveNow(false));
+        document.getElementById("save-pass-btn").addEventListener("click", async () => {
+          const newP = g("t-admin-pass").trim();
+          if (!newP) {
+            showToast("කරුණාකර අලුත් Password එකක් ටයිප් කරන්න.", true);
+            return;
+          }
+          await saveNow(false, "Password වෙනස් කර Database එකේ Save වුණා!");
+        });
 
         document.getElementById("dashboard").addEventListener("input", (e) => {
+          if (e.target.id === "t-admin-pass") return;
           if (!e.target.closest("#services-editor")) autoSave();
         });
         document.getElementById("dashboard").addEventListener("change", (e) => {
@@ -1121,26 +1247,37 @@
         document.getElementById("hero-bg-file").addEventListener("change", async (e) => {
           const f = e.target.files && e.target.files[0];
           if (!f) return;
+          const prevBg = cfg.heroBackground;
           try {
             setStatus(`Processing Hero Image (Max ${MAX_FILE_MB} MB)...`);
             const imgData = await processUploadFile(f);
             val("hero-bg-url", imgData);
             const prev = document.getElementById("hero-preview");
             if (prev) { prev.src = imgData; prev.style.display = "block"; }
-            await saveNow(true);
+            const ok = await saveNow(true, "Hero Background Save වුණා!");
+            if (!ok) {
+              cfg.heroBackground = prevBg;
+              val("hero-bg-url", prevBg);
+            }
           } catch (err) {
-            setStatus(err.message || "Hero image upload failed.", true);
+            const msg = err.message || "Hero image upload failed.";
+            setStatus(msg, true);
+            showToast(msg, true);
           }
         });
 
         document.getElementById("add-srv-btn").addEventListener("click", async () => {
           const n = g("new-srv-name").trim();
-          if (!n) return setStatus("නව Service Tab නමක් දාන්න.", true);
+          if (!n) {
+            setStatus("නව Service Tab නමක් දාන්න.", true);
+            showToast("නව Service Tab නමක් දාන්න.", true);
+            return;
+          }
           cfg.services = cfg.services || [];
           cfg.services.push({ id: `srv-${Date.now()}`, name: n, description: `${n} සේවාව පිළිබඳ විස්තරය.`, descAlign: "left", orderText: "Tap Your Order", media: [] });
           val("new-srv-name", "");
           renderServices();
-          await saveNow(false);
+          await saveNow(false, `"${n}" Tab එක Save වුණා!`);
         });
 
         if (fsDoc) {
